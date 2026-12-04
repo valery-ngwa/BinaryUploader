@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# PyInstaller / Inno Setup output
+build/
+dist/
+
+# Partial backups left by an interrupted read
+*.partial

@@ -1,0 +1,6 @@
+# Runtime: needed to run scripts/bench_flasher.py from source. esptool also installs pyserial and espefuse.
+esptool>=5.0,<6
+# Board Config tab: builds NVS partition images.
+esp-idf-nvs-partition-gen>=0.1.9
+# Wi-Fi OTA tab: finds ArduinoOTA boards on the network (mDNS).
+zeroconf>=0.130
