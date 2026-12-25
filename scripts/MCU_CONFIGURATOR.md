@@ -1,4 +1,4 @@
-# MCU Configurator in Bench Flasher 1.24.0
+# MCU Configurator in Bench Flasher 1.25.0
 
 ## Workspace
 
@@ -153,20 +153,96 @@ static void user_action(uint32_t id) {
 
 Set variables with `bench_set(BENCH_VAR_TEMPERATURE, 41)` and mark them unknown with `bench_invalidate`. Keep both functions and the main loop short, because buttons are read once per loop.
 
+### Calculated variables, functions and tasks
+
+Under **Rules > Variables** a variable can hold a calculation, such as `map(level, 100, 900, 0, 500)`. Calculations use whole numbers with `+ - * / %`, comparisons, `and`, `or`, `not` and the functions min, max, abs, if, known, fallback and map. A division drops the remainder. A result that does not fit in 32 bits, a division by zero or an unknown operand makes the variable unknown.
+
+A rule with the trigger **Function** can be called from several other rules. **Tasks** run your own code from `user.h` periodically or once. ESP32 boards run them as FreeRTOS tasks. Every other board calls them one after another from the main loop, so keep them short.
+
+### Protocols
+
+**Protocols** sends and receives binary frames over a UART: frames with start bytes, SLIP frames, or Modbus RTU as a server or client. Define messages and registers, then use **Example frame** and **Parse** to try them without a board. Rules can react to a received frame and send one.
+
+### Sensor measurements
+
+**Measurement...** on a variable takes readings from an ADC pin or another variable. You set the plausible range, the largest jump, a filter (average, median or low-pass) and a calibration curve of up to 16 points. The variable becomes unknown when the reading is missing, outside its range or outside the curve. Calibration records keep the instance, equipment, date and samples. **Thermistor...** calculates a curve from the data of the sensor.
+
 ### Known limits
 
-| Area | Not available in 1.24 |
+| Area | Not available in 1.25 |
 | --- | --- |
 | Buttons | Matrix keypads and encoders |
 | PWM | Phase, dead time and fault inputs outside the existing STM32 TIM1 settings, exact timing on frameworks that manage their timers |
 | Touch | Sliders and wheels, wake-up, external controllers such as MPR121 |
-| Rules | Drawing rules by dragging boxes, network and CAN triggers, FreeRTOS tasks |
+| Rules | Drawing rules by dragging boxes, network and CAN triggers |
+| Calculations | Fractions, local values and parameters of functions. Tasks are not simulated |
+| Protocols | TCP, MQTT, HTTP, BLE, ESP-NOW, USB and CAN. AVR C projects. Sending waits until the bytes are written. AVR boards handle Modbus frames up to 64 bytes |
+| Measurements | Sources other than an ADC pin or a variable, curves with fractions |
 | Storage | STM32, Pico and ESP8266, reading or comparing stored values from the PC, passwords |
 | Sleep | STM32 and Pico, waking from deep sleep with a pin |
-| Parts | Custom part profiles, a library manager, sensors on other boards |
-| Preview | Playback of recorded data |
+| Simulation | Your own callbacks, hardware and bus faults, random noise, temporary overrides. Stepping stops only at the next change of the selected signal |
 
-ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds, PWM waveforms, sleep current, sensor readings and stored values have not been checked on physical boards.
+ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds, PWM waveforms, sleep current, sensor readings, protocols and stored values have not been checked on physical boards.
+
+## Project tools
+
+### Import, compare and export
+
+**Configuration > Import existing project...** reads a PlatformIO or ESP-IDF project without running its scripts or changing its files. Each finding names its file and line and is marked Confirmed, Inferred, Unresolved or Conflict. A pin without a finding is not proven to be free. Correct findings before you use them.
+
+**Compare changes...** shows what differs between the last agreed configuration, the files on disk and the open project. **Export project...** writes a complete project, separate modules, or a library for another application. Files under `generated/` belong to Bench Flasher. The entry file and `user.h` are written once and then belong to you.
+
+### Libraries, own parts and driver packages
+
+**Libraries** lists the libraries of the project with their pinned versions. A part profile describes the wiring of a part without code.
+
+**Drivers** manages driver packages for I2C sensors in Arduino projects. A package holds only data: bytes to write, waits, bytes to read, an optional checksum and how to convert the answer into whole numbers. Bench Flasher writes the C code. Nothing in a package is run on this computer.
+
+1. Choose **New...** or select a package and choose **New version...**.
+2. Enter the steps from the datasheet, such as `write 24 00`, `wait 20` and `read 6`.
+3. Type an example answer from the datasheet and choose **Test**.
+4. Choose **Install**, then **Add to project...**. New variables receive the values.
+
+A failed measurement makes the variables unknown and the next one starts again with the setup. A project keeps its own copy of the package, so it still opens and builds on another computer. **Switch on or off** blocks a package on this computer. An installed version is never changed. Give a change a new version. SHT31 and LM75B are built in. They were written from the datasheets and have not been tried with a real sensor.
+
+### History, templates and other boards
+
+**History...** keeps saved revisions and named snapshots on this computer. **Templates...** inserts a reusable part of a configuration, and names are changed when they are already used. **Move to another board...** creates a separate project and lists what does not fit. **Device > Own boards...** describes a board of your own around a chip that Bench Flasher already knows. The base board still decides chip, memory, clock and framework.
+
+### Editor and debugger
+
+**Editor** opens the project, a file or a comparison in the editor that you choose. **Debug** writes `bench-debug.code-workspace` and `debug/bench.gdb` for the Cortex-Debug extension of VS Code. This covers the STM32, Nucleo and Pico boards with ST-LINK, CMSIS-DAP or J-Link, as listed in the window. The window also checks that the built program matches the project and translates crash addresses into source lines. For ESP32 boards use the ESP-IDF extension of Espressif.
+
+### Inspect and simulate
+
+**Inspect** records signals from a board or the offline simulation over time. Checks describe what must happen in a scenario and can be run together. A recording always says where it came from. Playing it back never sends anything to a board.
+
+### Wiring
+
+**Wiring** draws the board, its parts and the wires. Move the boxes, set colour, length and notes, and save the drawing as SVG or PDF. The other pages show the wire table, the parts list and assembly steps. **Compare with...** shows changed wires. The checks use the limits stored in the part profiles. They do not replace a review of the circuit.
+
+### Releases
+
+**Releases** keeps the built files of one version together with their checksums and settings. A release is never changed after it was made. Try it on one pilot device first. The batch only continues after you approve the pilot, and an interrupted batch can go on later. ESP boards can be programmed from this window. For other boards, enter the result by hand. **OTA check...** and **Rollback options...** explain what is possible before you use the OTA tab.
+
+### Keyboard, text size and recovery
+
+Every tool window can be used with Tab, Space, Enter and the arrow keys, and Escape closes it. The main window has **View > Text size** with 100, 125 and 150 %. It is used after a restart. A damaged settings file is kept as `settings.damaged.json`, and Bench Flasher starts with its defaults.
+
+[QUALIFICATION.md](QUALIFICATION.md) lists what was checked for each board family, the measured times and what is still open.
+
+### Limits of the project tools
+
+| Area | Not available in 1.25 |
+| --- | --- |
+| Templates | Comparing an inserted template with its newer version |
+| Own boards | Another chip, memory size or clock than the base board |
+| Driver packages | SPI, UART and analog sensors, displays, frameworks other than Arduino, actions such as starting a heater, packages with own code |
+| Debugger | Starting and stepping inside Bench Flasher. The attach settings were never tried with a probe |
+| Wiring | Supply and current values for the built-in parts, exchange with KiCad |
+| Releases | Signing, secure boot provisioning, programming boards other than ESP from the batch. The start check needs live diagnostics |
+| Accessibility | A check with a screen reader |
+| Installation | Automatic tests of repair, upgrade and uninstall |
 
 ## Profile coverage
 

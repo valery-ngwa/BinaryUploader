@@ -1,0 +1,5313 @@
+{
+"version": "1.25.0",
+"date": "2026-12-25",
+"results": {
+"esp32dev|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32dev|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32dev|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32dev|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32dev|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32dev|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32dev|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32dev|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"uno|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"uno|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"uno|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"uno|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Smallest project|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"uno|AVR C|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno|AVR C|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Rules and variables|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|AVR C|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"uno|AVR C|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Calculated variables|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|AVR C|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"uno|AVR C|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|AVR C|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"uno|AVR C|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"megaatmega2560|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"megaatmega2560|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"megaatmega2560|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Smallest project|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"megaatmega2560|AVR C|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"megaatmega2560|AVR C|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Rules and variables|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|AVR C|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Calculated variables|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|AVR C|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|AVR C|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nanoatmega328|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nanoatmega328|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nanoatmega328|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Smallest project|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nanoatmega328|AVR C|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nanoatmega328|AVR C|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|AVR C|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|AVR C|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|AVR C|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"bluepill_f103c8|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"bluepill_f103c8|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"bluepill_f103c8|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Smallest project|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"bluepill_f103c8|STM32Cube|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"bluepill_f103c8|STM32Cube|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Rules and variables|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|STM32Cube|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Calculated variables|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|STM32Cube|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|STM32Cube|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"blackpill_f401cc|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"blackpill_f401cc|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"blackpill_f401cc|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Smallest project|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"blackpill_f401cc|STM32Cube|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"blackpill_f401cc|STM32Cube|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Rules and variables|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|STM32Cube|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Calculated variables|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|STM32Cube|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|STM32Cube|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-s2-saola-1|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s2-saola-1|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c3-devkitm-1|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-c3-devkitm-1|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c3-devkitm-1|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c3-devkitm-1|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c3-devkitm-1|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c3-devkitm-1|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c3-devkitm-1|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Smallest project|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Rules and variables|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Calculated variables|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nodemcuv2|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nodemcuv2|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nodemcuv2|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"leonardo|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"leonardo|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"leonardo|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"micro|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"micro|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"micro|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"micro|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"micro|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"micro|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"pro16MHzatmega328|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pro16MHzatmega328|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pro16MHzatmega328|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Smallest project|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"pro16MHzatmega328|AVR C|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pro16MHzatmega328|AVR C|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Rules and variables|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|AVR C|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Calculated variables|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|AVR C|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|AVR C|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"uno_r4_minima|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno_r4_minima|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno_r4_minima|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"due|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"due|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"due|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"due|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"due|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"due|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"due|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"due|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"due|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"due|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nucleo_f072rb|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_f072rb|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_f072rb|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nucleo_f767zi|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_f767zi|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f767zi|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f767zi|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f767zi|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f767zi|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_f767zi|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nucleo_g071rb|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_g071rb|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_g071rb|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nucleo_h743zi|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_h743zi|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_h743zi|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_h743zi|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_h743zi|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_h743zi|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_h743zi|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"nucleo_l476rg|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_l476rg|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_l476rg|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Smallest project|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"pico|Pico SDK|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pico|Pico SDK|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Rules and variables|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico|Pico SDK|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Calculated variables|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico|Pico SDK|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico|Pico SDK|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Smallest project|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"pico2|Pico SDK|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pico2|Pico SDK|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Rules and variables|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico2|Pico SDK|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Calculated variables|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico2|Pico SDK|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico2|Pico SDK|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"uno_pic32|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno_pic32|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_pic32|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_pic32|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_pic32|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Driver package|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Driver package|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Driver package|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Driver package|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Driver package|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|Smallest project|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Smallest project|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Smallest project|Compilation": [
+"Pass",
+"Recorded sample build of 2026-12-25"
+],
+"adafruit_feather_nrf52840|Arduino|Smallest project|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"adafruit_feather_nrf52840|Arduino|Smallest project|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Smallest project|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Rules and variables|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Rules and variables|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Rules and variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Rules and variables|Simulation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Rules and variables|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Rules and variables|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Calculated variables|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Calculated variables|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Calculated variables|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Calculated variables|Simulation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Calculated variables|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Calculated variables|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Sensor measurement|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Sensor measurement|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Sensor measurement|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Sensor measurement|Simulation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Sensor measurement|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Sensor measurement|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Driver package|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Driver package|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Driver package|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Driver package|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"adafruit_feather_nrf52840|Arduino|Driver package|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+]
+},
+"speed": {
+"small": {
+"open": 0.3,
+"check": 0.4,
+"generate": 1.7,
+"wiring": 0.3,
+"simulate one minute": 26.2,
+"save": 0.6
+},
+"medium": {
+"open": 0.3,
+"check": 1.0,
+"generate": 4.2,
+"wiring": 0.3,
+"simulate one minute": 150.6,
+"save": 0.7
+},
+"large": {
+"open": 0.5,
+"check": 2.7,
+"generate": 8.7,
+"wiring": 0.3,
+"simulate one minute": 480.1,
+"save": 0.8
+}
+},
+"growth": 8612
+}

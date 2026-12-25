@@ -26,7 +26,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 # Single source of truth for the version. installer\build_installer.ps1 reads this line.
-APP_VERSION = "1.24.0"
+APP_VERSION = "1.25.0"
 APP_NAME = "Bench Flasher"
 log = logging.getLogger("bench_flasher")
 
@@ -722,17 +722,31 @@ def settings_path():
 
 
 def load_settings():
+    """Saved settings. A damaged file is kept as settings.damaged.json and the defaults are used."""
+    path = settings_path()
     try:
-        return json.loads(settings_path().read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, TypeError):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except OSError:
         return {}
+    except (ValueError, RecursionError):
+        pass
+    try:
+        os.replace(path, path.with_suffix(".damaged.json"))
+    except OSError:
+        log.warning("Could not set the damaged settings aside")
+    return {}
 
 
 def save_settings(data):
     try:
         path = settings_path()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        # Written next to it first, so that an interruption cannot damage the saved settings.
+        temp = path.with_suffix(".tmp")
+        temp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        os.replace(temp, path)
     except OSError:
         return
 
@@ -1093,6 +1107,7 @@ CONSOLE_BG = "#15202b"
 CONSOLE_FG = "#d6dee8"
 
 
+TEXT_SIZES = (100, 125, 150)
 LIGHT = {
     "bg": APP_BG,
     "text": TEXT,
@@ -1311,6 +1326,11 @@ class Flasher:
         self._paused_text = []
         self.dropped_elf = None
         self.themed = []
+        saved = load_settings()
+        size = saved.get("text_size")
+        self.text_size = tk.IntVar(value=size if type(size) is int and size in TEXT_SIZES else 100)
+        self.base_scaling = float(root.tk.call("tk", "scaling"))
+        root.tk.call("tk", "scaling", self.base_scaling * self.text_size.get() / 100)
         self.dark = tk.BooleanVar(value=False)
         self.palette = LIGHT
         self.session = PortSession(Monitor(self.events))
@@ -1407,7 +1427,7 @@ class Flasher:
         )
         self.status.pack(side="left", fill="x", expand=True)
         self.theme_widget(self.status, bg="status", fg="text")
-        self._apply_settings(load_settings())
+        self._apply_settings(saved)
         self._bind_shortcuts()
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.after(10, self.fit_notebook)
@@ -1446,6 +1466,9 @@ class Flasher:
         """Keep a plain Tk widget's colours (option=palette key) in step with the theme."""
         self.themed.append((widget, options))
         widget.configure(**{option: self.palette[key] for option, key in options.items()})
+
+    def text_size_changed(self):
+        messagebox.showinfo(APP_NAME, "The new text size is used after you restart Bench Flasher.")
 
     def set_theme(self, dark=None):
         if dark is not None:
@@ -1616,6 +1639,10 @@ class Flasher:
         menubar.add_cascade(label="File", menu=file_menu)
         view_menu = tk.Menu(menubar, tearoff=False)
         view_menu.add_checkbutton(label="Dark theme", variable=self.dark, command=self.set_theme)
+        text_menu = tk.Menu(view_menu, tearoff=False)
+        for size in TEXT_SIZES:
+            text_menu.add_radiobutton(label=f"{size} %", value=size, variable=self.text_size, command=self.text_size_changed)
+        view_menu.add_cascade(label="Text size", menu=text_menu)
         view_menu.add_command(label="New serial monitor window", command=self.new_monitor_window)
         menubar.add_cascade(label="View", menu=view_menu)
         help_menu = tk.Menu(menubar, tearoff=False)
@@ -2015,6 +2042,7 @@ class Flasher:
         return {
             **tabs,
             "dark": self.dark.get(),
+            "text_size": self.text_size.get(),
             "auto_reconnect": self.auto_reconnect.get(),
             "warn_downgrade": self.warn_downgrade.get(),
             "profiles": self.profiles,

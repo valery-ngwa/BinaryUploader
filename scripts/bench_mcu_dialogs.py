@@ -19,10 +19,12 @@ def window(ui, title, size=None):
     win.transient(ui.win)
     win.configure(background=ui.app.palette["bg"])
     if size:
-        width = min(size[0], win.winfo_screenwidth() - 40)
-        height = min(size[1], win.winfo_screenheight() - 100)
+        grow = max(1, ui.app.text_size.get() / 100)  # Larger text needs a larger window.
+        width = min(int(size[0] * grow), win.winfo_screenwidth() - 40)
+        height = min(int(size[1] * grow), win.winfo_screenheight() - 100)
         win.geometry(f"{width}x{height}")
     win.bind("<Escape>", lambda event: win.destroy())
+    win.focus_set()  # The keyboard works in the new window at once.
     return win
 
 
