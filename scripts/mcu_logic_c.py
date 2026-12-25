@@ -13,7 +13,7 @@ from mcu_devices import BOARDS
 HEADER = "src/bench_logic.h"
 UNUSED = "/* Not used by this configuration. */\n#pragma once\n"
 
-EVENT_NAMES = [e.upper().replace(" ", "_") for e in logic.EVENTS] + ["OVERFLOW"]
+EVENT_NAMES = [e.upper().replace(" ", "_") for e in logic.EVENTS] + ["OVERFLOW", "SAVED", "SAVE_FAILED", "SLEEP", "SLEEP_BLOCKED", "WAKE"]
 
 CORE = r"""
 typedef struct { uint32_t ms; uint8_t source, event, state; } bf_item;
@@ -129,8 +129,18 @@ static uint8_t bf_set(uint8_t i, int32_t value) {
   bf_variable *v = &bf_variables[i];
   uint8_t changed = !v->known || v->value != value;
   if (value < bf_low[i] || value > bf_high[i]) return 0;
+#ifdef BF_STATES
+  if (changed && v->known && bf_watch[i]) bf_emit(0xfd, i, (uint8_t)v->value, 0);
+#endif
   v->value = value; v->at = bf_clock; v->known = 1;
   if (changed) bf_emit((uint8_t)(0x80 | i), 0, 0, 0);
+#ifdef BF_STATES
+  if (changed) bf_entered[i] = bf_clock;
+  if (changed && bf_watch[i]) bf_emit(0xfe, i, (uint8_t)value, 0);
+#endif
+#ifdef BF_KEPT
+  if (changed && bf_keeps(i)) bf_changed = bf_clock;
+#endif
   return 1;
 }
 static inline void bf_add(uint8_t i, int32_t change) {
@@ -212,6 +222,9 @@ static void bf_release(bf_sequence *s) {
 static void bf_cancel(uint8_t i) {
   bf_sequence *s = &bf_sequences[i];
   if (s->running) bf_release(s);
+#ifdef BF_SLEEP
+  if (bf_rest && bf_rester == i) bf_rest = 0;
+#endif
   s->running = s->queued = 0;
 }
 static void bf_run(uint8_t i) {
@@ -238,6 +251,161 @@ static inline uint8_t bf_branch(uint8_t condition) { return condition == 1 ? 1 :
 """
 
 
+STORE = r"""
+/* Two records take turns, so a write that is interrupted leaves the previous one intact.
+   Record: 'B' 'F' version count, generation, (variable ID, value) pairs, CRC-32. Little endian. */
+#define BF_RECORD 268
+static int32_t bf_saved[BF_KEPT];
+static uint8_t bf_saves[BF_KEPT], bf_slot, bf_locked, bf_dirty, bf_failed;
+static uint32_t bf_generation, bf_waiting;
+static uint32_t bf_get32(const uint8_t *p) {
+  return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+static void bf_put32(uint8_t *p, uint32_t v) {
+  p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
+}
+static uint32_t bf_crc(const uint8_t *p, uint16_t n) {
+  uint32_t c = 0xffffffffUL;
+  while (n--) {
+    uint8_t k;
+    c ^= *p++;
+    for (k = 0; k < 8; ++k) c = c & 1 ? c >> 1 ^ 0xedb88320UL : c >> 1;
+  }
+  return ~c;
+}
+/* Returns 1 for a complete record, 2 for one of a later version, which is never overwritten. */
+static uint8_t bf_check(uint8_t slot, uint8_t *data) {
+  uint16_t size = bf_load(slot, data, BF_RECORD), used;
+  if (size < 12 || data[0] != 'B' || data[1] != 'F') return 0;
+  if (data[2] != 1) return data[2] != 0xff && data[2] ? 2 : 0;
+  used = (uint16_t)(8 + 8 * data[3]);
+  return data[3] <= 32 && size >= used + 4 && bf_get32(data + used) == bf_crc(data, used);
+}
+static void bf_restore(void) {
+  uint8_t data[BF_RECORD], slot, found = 0, state, n, k;
+  for (slot = 0; slot < 2; ++slot) {
+    state = bf_check(slot, data);
+    if (state == 2) bf_locked = 1;
+    if (state != 1 || (found && (int32_t)(bf_get32(data + 4) - bf_generation) < 0)) continue;
+    found = 1; bf_slot = slot; bf_generation = bf_get32(data + 4);
+  }
+  if (!found || bf_check(bf_slot, data) != 1) return;
+  for (n = 0; n < data[3]; ++n)
+    for (k = 0; k < BF_KEPT; ++k) {
+      uint8_t i = bf_kept[k];
+      int32_t value = (int32_t)bf_get32(data + 12 + 8 * n);
+      if (bf_get32(data + 8 + 8 * n) != bf_kept_ids[k] || value < bf_low[i] || value > bf_high[i]) continue;
+      bf_variables[i].value = bf_saved[k] = value;
+      bf_variables[i].known = bf_saves[k] = 1;
+    }
+}
+static uint8_t bf_unsaved(void) {
+  uint8_t k;
+  for (k = 0; k < BF_KEPT; ++k) {
+    const bf_variable *v = &bf_variables[bf_kept[k]];
+    if (v->known && (!bf_saves[k] || v->value != bf_saved[k])) return 1;
+  }
+  return 0;
+}
+static void bf_tell(uint8_t event, uint8_t state) {
+  bench_event e = {0, 0, 0, 0};
+  e.event = event; e.state = state;
+  user_event(&e);
+}
+/* Writes the stored variables if one changed. Returns 0 when that failed. */
+static uint8_t bf_commit(void) {
+  uint8_t data[BF_RECORD], n = 0, k, slot = !bf_slot, ok = 0;
+  uint16_t used;
+  bf_dirty = 0;
+  if (!bf_unsaved()) return 1;
+  if (!bf_locked) {
+    for (k = 0; k < BF_KEPT; ++k) {
+      const bf_variable *v = &bf_variables[bf_kept[k]];
+      if (!v->known && !bf_saves[k]) continue;
+      bf_put32(data + 8 + 8 * n, bf_kept_ids[k]);
+      bf_put32(data + 12 + 8 * n, (uint32_t)(v->known ? v->value : bf_saved[k]));
+      ++n;
+    }
+    data[0] = 'B'; data[1] = 'F'; data[2] = 1; data[3] = n;
+    bf_put32(data + 4, bf_generation + 1);
+    used = (uint16_t)(8 + 8 * n);
+    bf_put32(data + used, bf_crc(data, used));
+    bf_save(slot, data, (uint16_t)(used + 4));
+    ok = bf_check(slot, data) == 1 && bf_get32(data + 4) == bf_generation + 1;
+  }
+  if (ok) {
+    bf_slot = slot; ++bf_generation;
+    for (k = 0; k < BF_KEPT; ++k)
+      if (bf_variables[bf_kept[k]].known) { bf_saved[k] = bf_variables[bf_kept[k]].value; bf_saves[k] = 1; }
+  }
+  bf_failed = !ok; bf_waiting = bf_clock;
+  bf_tell(ok ? BENCH_EVENT_SAVED : BENCH_EVENT_SAVE_FAILED, ok);
+  return ok;
+}
+static void bf_store(void) {
+  if (!bf_unsaved()) { bf_dirty = bf_failed = 0; return; }
+  if (bf_failed) { if (bf_clock - bf_waiting >= BF_LATEST) bf_commit(); return; }
+  if (!bf_dirty) { bf_dirty = 1; bf_waiting = bf_clock; }
+  if (bf_clock - bf_changed >= BF_QUIET || bf_clock - bf_waiting >= BF_LATEST) bf_commit();
+}
+"""
+
+MESSAGE = r"""
+static char bf_line[48];
+static uint8_t bf_length;
+static void bf_message(void);
+static uint8_t bf_same(const char *a, const char *b, uint8_t n) {
+  while (n--) if (*a++ != *b++) return 0;
+  return 1;
+}
+/* Reads "TEXT 123". Returns 0 for anything else. */
+static inline uint8_t bf_number(const char *text, uint8_t n, int32_t *value) {
+  const char *p = bf_line + n;
+  uint8_t minus, digits = 0;
+  if (!bf_same(bf_line, text, n) || *p++ != ' ') return 0;
+  minus = *p == '-';
+  p += minus;
+  for (*value = 0; *p >= '0' && *p <= '9' && digits < 9; ++p, ++digits) *value = *value * 10 + (*p - '0');
+  if (minus) *value = -*value;
+  return digits && !*p;
+}
+/* For user.h. Takes one received character. A line ends with CR or LF. Lines over 47 characters are dropped. */
+static inline void bench_receive(char c) {
+  if (c == '\n' || c == '\r') {
+    if (bf_length && bf_length != 255) { bf_line[bf_length] = 0; bf_message(); }
+    bf_length = 0;
+  } else if (bf_length >= 47) bf_length = 255;
+  else bf_line[bf_length++] = c;
+}
+"""
+
+SLEEP = r"""
+/* Runs last in each poll. Sleep waits for pulses, ramps, pressed buttons and unsaved values. */
+static void bf_rest_poll(void) {
+  uint8_t busy = bf_count != 0, cause;
+  bench_event e = {0, 0, BENCH_EVENT_SLEEP, 0};
+  if (!bf_rest) return;
+%s  if (busy && bf_clock - bf_rest_at < %dUL) return;
+%s  if (busy) {
+    bf_rest = 0; e.event = BENCH_EVENT_SLEEP_BLOCKED;
+    user_event(&e);
+    return;
+  }
+  user_event(&e);
+  cause = bf_sleep(bf_rest == 2, bf_rest_ms);
+  bf_clock = bf_now();
+  bf_rest = 0;
+%s  /* state is 1 when an input ended the sleep. That press counts only after the input was released. */
+  e.event = BENCH_EVENT_WAKE; e.state = cause;
+  user_event(&e);
+}
+"""
+
+
+def quote(text):
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("?", "\\?") + '"'
+
+
 def number(value):
     return f"0x{value[4:12]}UL"
 
@@ -259,6 +427,11 @@ class Writer:
         self.variable = {v["id"]: i for i, v in enumerate(self.variables)}
         self.leader = logic.leaders(self.rules)
         self.first = [(i, r) for i, r in enumerate(self.rules) if self.leader[i] == i]
+        self.kept = logic.kept(d)
+        self.states = [(i, r) for i, r in self.first if r["trigger"]["type"] == "State"]
+        self.stays = [(i, r) for i, r in self.states if r["trigger"]["event"] == "After"]
+        self.messages = [(i, r) for i, r in self.first if r["trigger"]["type"] == "Message"]
+        self.sleeps = bool(logic.sleeps(d))
         self.rule = {r["id"]: i for i, r in enumerate(self.rules)}
         pin_id = lambda p: d["pins"][p]["id"]
         self.reading = {pin_id(p): i for i, p in enumerate(self.analog)}
@@ -335,8 +508,31 @@ class Writer:
             yield f"static bf_variable bf_variables[{count}] = {{{values}}};"
             for name, items in (("low", low), ("high", high)):
                 yield f"static const int32_t bf_{name}[{count}] = {{{', '.join(f'{x}L' for x in items)}}};"
+            if self.states:
+                watched = {
+                    self.variable[r["trigger"]["source"]]
+                    for _, r in self.states
+                    if r["trigger"]["event"] != "After"
+                }
+                yield "#define BF_STATES 1"
+                yield f"static uint32_t bf_entered[{count}];"
+                flags = ", ".join(str(int(i in watched)) for i in range(count))
+                yield f"static const uint8_t bf_watch[{count}] = {{{flags}}};"
+            if self.kept:
+                yield f"#define BF_KEPT {len(self.kept)}"
+                yield f"#define BF_QUIET {logic.SAVE_QUIET}UL\n#define BF_LATEST {logic.SAVE_LATEST}UL"
+                yield f"static const uint8_t bf_kept[BF_KEPT] = {{{', '.join(map(str, self.kept))}}};"
+                keys = ", ".join(constant(self.variables[i]["id"]) for i in self.kept)
+                yield f"static const uint32_t bf_kept_ids[BF_KEPT] = {{{keys}}};"
+                yield "static uint32_t bf_changed;"
+                yield (
+                    "static inline uint8_t bf_keeps(uint8_t i) {\n  uint8_t k;\n"
+                    "  for (k = 0; k < BF_KEPT; ++k) if (bf_kept[k] == i) return 1;\n  return 0;\n}"
+                )
             yield "static uint8_t bf_set" + tail
             yield self.access()
+            if self.kept:
+                yield STORE
         if self.analog:
             yield ANALOG % len(self.analog)
         crossing = [r for _, r in self.first if r["trigger"]["type"] == "Threshold"]
@@ -355,8 +551,39 @@ class Writer:
             values = ", ".join(f"{{{x}L, 0, 0, 0, 0, 0}}" for x in counts)
             yield f"static bf_dimmer bf_dimmers[BF_DIMMERS] = {{{values}}};"
             yield "static void bf_dim" + tail
+        if self.sleeps:
+            yield "#define BF_SLEEP 1"
+            yield "static uint8_t bf_rest, bf_rester;\nstatic uint32_t bf_rest_ms, bf_rest_at;"
+        if self.messages:
+            yield MESSAGE
+            yield "static void bf_message(void) {"
+            for i, r in self.messages:
+                t = r["trigger"]
+                text, size = quote(t["text"]), len(t["text"])
+                emit = f"bf_emit(0xff, {i}, 0, 0);"
+                if t["store"]:
+                    store = f"bf_set({self.variable[t['store']]}, value)"
+                    yield f"  {{ int32_t value; if (bf_number({text}, {size}, &value) && {store}) {emit} }}"
+                else:
+                    yield f"  if (bf_length == {size} && bf_same(bf_line, {text}, {size})) {emit}"
+            yield "}"
         if self.rules:
             yield from self.sequences()
+        if self.sleeps:
+            yield self.rest()
+
+    def rest(self):
+        busy = reset = ""
+        for i, (_, c, b) in enumerate(self.buttons):
+            x = f"bf_buttons[{i}]"
+            held = f" || {x}.stable" if b["mode"] == logic.BEHAVIOURS[0] else ""
+            busy += f"  if (!{x}.ready || {x}.raw != {x}.stable || {x}.clicks{held}) busy = 1;\n"
+            if c["mode"] == "Input":
+                reset += f"  {x}.ready = 0;\n"
+        busy += "  for (cause = 0; cause < BF_RULES; ++cause) if (bf_sequences[cause].pulse) busy = 1;\n"
+        if self.dimmed:
+            busy += "  for (cause = 0; cause < BF_DIMMERS; ++cause) if (bf_dimmers[cause].ms) busy = 1;\n"
+        return SLEEP % (busy, logic.SLEEP_PATIENCE, "  if (!busy) busy = !bf_commit();\n" if self.kept else "", reset)
 
     def access(self):
         cases = {
@@ -457,6 +684,21 @@ class Writer:
             if s["target"] == self.rules[index]["id"]:
                 return [f"bf_cancel({index}); return;"]
             return [f"bf_cancel({self.rule[s['target']]});"] if s["target"] in self.rule else [";"]
+        if do == "Send":
+            if not s["source"]:
+                return [f"bf_send({quote(s['text'])}, 0, 0);"]
+            v = f"bf_variables[{self.variable[s['source']]}]"
+            return [f"bf_send({quote(s['text'])}, {v}.known ? 1 : 2, {v}.value);"]
+        if do == "Save":
+            return ["bf_commit();"]
+        if do == "Sleep":
+            mode = 1 + (s["mode"] == "Deep")
+            return [
+                f"if (!bf_rest) {{ bf_rest = {mode}; bf_rester = {index}; bf_rest_ms = {s['ms']}UL; "
+                "bf_rest_at = bf_clock; }",
+                f"bf_wait(s, 0, {n}); return;",
+                f"case {n}: if (bf_rest) {{ bf_wait(s, 0, {n}); return; }}",
+            ]
         again = f"s->step = {entry}; continue;"
         if not s["count"]:
             return [again]
@@ -468,6 +710,8 @@ class Writer:
         starts = [i for i, r in self.first if r["trigger"]["type"] == "Start"]
         touches = [i for i, (_, c, _) in enumerate(self.buttons) if c["mode"] == "Touch"]
         sampled = bool(self.analog or touches)
+        if self.stays:
+            out.insert(0, f"static uint8_t bf_stays[{len(self.stays)}];")
         if timers:
             out.insert(0, f"static uint32_t bf_timers[{len(timers)}];")
         if sampled:
@@ -479,6 +723,13 @@ class Writer:
             out.append(f"    for (n = 0; n < {len(timers)}; ++n) bf_timers[n] = bf_clock;")
         for i, v in enumerate(self.variables):
             out.append(f"    bf_variables[{i}].at = bf_clock;")
+        if self.kept:
+            out.append("    bf_restore();")
+        if self.states:
+            out.append(f"    for (n = 0; n < {len(self.variables)}; ++n) {{")
+            out.append("      bf_entered[n] = bf_clock;")
+            out.append("      if (bf_watch[n] && bf_variables[n].known)")
+            out.append("        bf_emit(0xfe, n, (uint8_t)bf_variables[n].value, 0);\n    }")
         if sampled:
             out.append(f"    bf_sampled = bf_clock - {logic.SAMPLE_MS};")
         out += [f"    bf_emit(0xff, {i}, 0, 0);" for i in starts]
@@ -531,6 +782,9 @@ class Writer:
                 f"!({shifted} {t['op']} {t['level']}L), {t['dwell']}UL, {int(t['first'])});"
             )
             k += 1
+        for k, (i, r) in enumerate(self.stays):
+            out.append(f"  if (!({self.stayed(r['trigger'])})) bf_stays[{k}] = 0;")
+            out.append(f"  else if (!bf_stays[{k}]) {{ bf_stays[{k}] = 1; bf_emit(0xff, {i}, 0, 0); }}")
         for k, (i, r) in enumerate(timers):
             ms = r["trigger"]["ms"]
             out.append(
@@ -556,9 +810,16 @@ class Writer:
             "    bf_lost = 0;",
             "    user_event(&e);",
             "  }",
+            *(["  bf_store();"] if self.kept else []),
+            *(["  bf_rest_poll();"] if self.sleeps else []),
             "}",
         ]
         return "\n".join(out)
+
+    def stayed(self, t):
+        i = self.variable[t["source"]]
+        v = f"bf_variables[{i}]"
+        return f"{v}.known && {v}.value == {t['value']} && bf_clock - bf_entered[{i}] >= {t['ms']}UL"
 
     def dispatch(self):
         out = ["static void bf_dispatch(const bf_item *e) {"]
@@ -571,6 +832,12 @@ class Writer:
                 match = f"e->source == {self.input[t['source']]} && e->event == {event}"
             elif t["type"] == "Variable":
                 match = f"e->source == {0x80 | self.variable[t['source']]}"
+            elif t["type"] == "State" and t["event"] != "After":
+                source = "0xfe" if t["event"] == "Enter" else "0xfd"
+                match = f"e->source == {source} && e->event == {self.variable[t['source']]} && e->state == {t['value']}"
+            elif t["type"] == "State":
+                # An earlier event of this pass may have changed the state already.
+                match = f"e->source == 0xff && e->event == {self.leader[i]} && {self.stayed(t)}"
             else:
                 match = f"e->source == 0xff && e->event == {self.leader[i]}"
             out.append(f"  go[{i}] = {match} ? bf_branch({self.condition(r['when'])}) : 0;")
@@ -637,6 +904,71 @@ def user_code(d):
                 seen.add(s["id"])
                 lines.append(f"    case {constant(s['id'])}: /* {s['name']} */ break;")
     return "\n".join(lines + ["    default: break;", "  }", "}", "#endif", ""])
+
+
+NVS = """#include "nvs.h"
+#include "nvs_flash.h"
+static uint16_t bf_load(uint8_t slot, uint8_t *data, uint16_t size) {
+  nvs_handle_t h;
+  size_t n = size;
+  if (nvs_open("bench", NVS_READONLY, &h) != ESP_OK) return 0;
+  if (nvs_get_blob(h, slot ? "slot1" : "slot0", data, &n) != ESP_OK) n = 0;
+  nvs_close(h);
+  return (uint16_t)n;
+}
+static void bf_save(uint8_t slot, const uint8_t *data, uint16_t size) {
+  nvs_handle_t h;
+  if (nvs_open("bench", NVS_READWRITE, &h) != ESP_OK) return;
+  if (nvs_set_blob(h, slot ? "slot1" : "slot0", data, size) == ESP_OK) nvs_commit(h);
+  nvs_close(h);
+}"""
+EEPROM = """#include <avr/eeprom.h>
+static uint16_t bf_load(uint8_t slot, uint8_t *data, uint16_t size) {
+  eeprom_read_block(data, (const void *)(uintptr_t)(slot * 272u), size);
+  return size;
+}
+static void bf_save(uint8_t slot, const uint8_t *data, uint16_t size) {
+  eeprom_update_block(data, (void *)(uintptr_t)(slot * 272u), size);
+}"""
+
+
+def _services(d, b, w, code, init, name):
+    """Storage, serial and sleep functions, each only when the project needs it."""
+    arduino = d["framework"] == "Arduino"
+    talks = w.messages or logic.uses(d, "Send")
+    if w.kept:
+        code.append(NVS if b.family == "ESP" else EEPROM)
+        if d["framework"] == "ESP-IDF":
+            init.append("nvs_flash_init(); /* A failure is reported as BENCH_EVENT_SAVE_FAILED. */")
+    if talks and logic.serial(d) and not d["diagnostic"]:
+        init.append("Serial.begin(115200);")
+    if logic.uses(d, "Send"):
+        code.append("static void bf_send(const char *text, uint8_t kind, int32_t value) {")
+        if arduino:
+            code.append("  Serial.print(text);\n  if (kind == 1) { Serial.print(' '); Serial.print((long)value); }")
+            code.append('  if (kind == 2) Serial.print(" unknown");\n  Serial.println();\n}')
+        else:
+            code.append('  if (kind == 1) printf("%s %ld\\n", text, (long)value);')
+            code.append('  else printf("%s%s\\n", text, kind ? " unknown" : "");\n}')
+    if w.sleeps:
+        pins = [name(p) for p, c, _ in w.buttons if c["mode"] == "Input"]
+        cast = "(gpio_num_t)" if arduino else ""
+        code.append('#include "esp_sleep.h"\n#include "driver/gpio.h"')
+        code.append("static uint8_t bf_sleep(uint8_t deep, uint32_t ms) {")
+        if arduino and talks:
+            code.append("  Serial.flush();")
+        code.append("  esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);")
+        code.append("  if (ms) esp_sleep_enable_timer_wakeup((uint64_t)ms * 1000);")
+        code.append("  if (deep) esp_deep_sleep_start();")
+        for p in pins:  # Wake on any change from the present level.
+            code.append(
+                f"  gpio_wakeup_enable({cast}{p}, gpio_get_level({cast}{p}) ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL);"
+            )
+        if pins:
+            code.append("  esp_sleep_enable_gpio_wakeup();")
+        code.append("  esp_light_sleep_start();")
+        code.extend(f"  gpio_wakeup_disable({cast}{p});" for p in pins)
+        code.append("  return esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO;\n}")
 
 
 FALLBACK = """#ifndef BENCH_EVENTS
@@ -754,5 +1086,8 @@ def attach(d, b, out, code, init, symbol):
         switch("void bf_write(uint8_t i, uint8_t on)", [write(p) for p in w.digital], "break;")
     if w.dimmed:
         switch("void bf_drive(uint8_t i, int32_t value)", [drive(p) for p in w.dimmed], "break;")
+    _services(d, b, w, code, init, name)
     code.append('#include "bench_logic.h"')
+    if w.messages and logic.serial(d) and not d["diagnostic"]:
+        return [FALLBACK], "while (Serial.available()) bench_receive((char)Serial.read()); bench_poll(); "
     return [FALLBACK], "bench_poll(); "

@@ -892,6 +892,10 @@ COMPONENTS = {
     "Touchscreen controller": ("SPI", "CS output, initially HIGH", "XPT2046_Touchscreen"),
     "SD card module": ("SPI", "CS output, initially HIGH", "SD"),
     "RFID module": ("SPI", "CS output, initially HIGH", "MFRC522"),
+    "BME280 sensor": ("I2C", "Address 0x76 or 0x77", "Adafruit BME280"),
+    "DHT11 sensor": ("Input", "Data pin with pull-up", "DHT sensor library"),
+    "DHT22 sensor": ("Input", "Data pin with pull-up", "DHT sensor library"),
+    "DS18B20 sensor": ("Input", "Data pin with external 4.7 kohm pull-up", "DallasTemperature"),
 }
 
 

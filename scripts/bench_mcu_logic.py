@@ -1,11 +1,13 @@
 """Windows of the MCU Configurator for buttons, PWM timing, variables, rules and the offline preview."""
 
+import re
 import tkinter as tk
 from copy import deepcopy
-from tkinter import ttk
+from tkinter import colorchooser, ttk
 
 import mcu_logic as logic
 import mcu_model as model
+import mcu_power
 import mcu_project
 import mcu_pwm
 import mcu_sim
@@ -401,13 +403,247 @@ class PwmDialog:
         self.win.destroy()
 
 
+class CalibrateDialog:
+    """Touch thresholds from live readings. It only reads the pin and changes nothing on the board."""
+
+    WANTED = 40
+
+    def __init__(self, ui, pin):
+        self.ui, self.pin = ui, pin
+        self.samples = {"idle": [], "touched": []}
+        self.state = self.job = self.result = None
+        self.win = win = window(ui, "Touch calibration", (560, 400))
+        body = ttk.Frame(win, padding=14)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=ui.data["pins"][pin]["label"] or pin, font=("Segoe UI", 12, "bold")).pack(anchor="w")
+        row = footer(body, win, "Use thresholds", self.accept)
+        self.apply = row.winfo_children()[1]
+        self.apply.state(["disabled"])
+        ttk.Label(
+            body,
+            text="Flash this configuration with diagnostics and connect under Live test. Record the electrode "
+            "without touching it, then hold a finger on it and record again.",
+            wraplength=520,
+            justify="left",
+        ).pack(anchor="w", pady=8)
+        self.shown = {}
+        for state, text in (("idle", "Record idle"), ("touched", "Record touched")):
+            line = ttk.Frame(body)
+            line.pack(fill="x", pady=4)
+            ttk.Button(line, text=text, width=16, command=lambda s=state: self.record(s)).pack(side="left")
+            self.shown[state] = ttk.Label(line, text="No readings")
+            self.shown[state].pack(side="left", padx=10)
+        self.note = ttk.Label(body, wraplength=520, justify="left")
+        self.note.pack(anchor="w", pady=(10, 0))
+        ui.calibration = self
+        win.bind("<Destroy>", self.closed)
+
+    def closed(self, event):
+        if event.widget is self.win:
+            if self.job:
+                self.win.after_cancel(self.job)
+                self.job = None
+            if self.ui.calibration is self:
+                self.ui.calibration = None
+
+    def record(self, state):
+        if self.job:
+            self.win.after_cancel(self.job)
+            self.job = None
+        if not self.ui.connected:
+            return self.ui.error("Connect to matching firmware under Live test first.")
+        self.state, self.samples[state], self.left = state, [], self.WANTED * 3
+        self.ask()
+
+    def ask(self):
+        self.job = None
+        done = len(self.samples[self.state]) >= self.WANTED
+        if done or not self.left or not self.ui.connected:
+            self.state = None
+            return self.finish("" if done else "Too few readings arrived. Check the connection and record again.")
+        self.left -= 1
+        try:
+            self.ui.app.session.monitor.send(f"BF1 {self.ui.connected[1]} READ {self.pin}", "LF")
+        except RuntimeError:
+            self.state = None
+            return self.finish("The serial connection was lost.")
+        self.job = self.win.after(60, self.ask)
+
+    def take(self, line):
+        found = re.fullmatch(rf"BF1 {re.escape(self.pin)}=(-?[0-9]+)", line)
+        if found and self.state:
+            items = self.samples[self.state]
+            items.append(int(found[1]))
+            self.shown[self.state].configure(
+                text=f"{len(items)} readings, {min(items)} to {max(items)}, last {items[-1]}"
+            )
+
+    def finish(self, problem):
+        self.result = None
+        text = problem
+        if not problem and all(self.samples.values()):
+            try:
+                r = self.result = logic.calibrate(self.samples["idle"], self.samples["touched"])
+                text = (
+                    f"Press at {r['press']} counts, release at {r['release']} counts, the value is "
+                    f"{r['direction'].lower()} on touch. Build and flash again to use them."
+                )
+            except ValueError as exc:
+                text = f"{exc} Record again, or use a larger electrode."
+        self.note.configure(text=text)
+        self.apply.state(["!disabled" if self.result else "disabled"])
+
+    def accept(self):
+        if self.result:
+            d = deepcopy(self.ui.data)
+            pin = d["pins"].get(self.pin, {})
+            if pin.get("mode") != "Touch":
+                return self.ui.error("This pin is no longer a touch input.")
+            pin["touch"] = {**pin.get("touch", {}), **self.result}
+            self.ui.commit(d)
+            self.win.destroy()
+
+
+class PowerDialog:
+    """Average current and battery life of one repeating cycle."""
+
+    def __init__(self, ui):
+        self.ui = ui
+        p = {**mcu_power.DEFAULT, **deepcopy(ui.data.get("power", {}))}
+        self.states = [{**mcu_power.STATE, **s} for s in p["states"]]
+        self.win = win = window(ui, "Power budget", (720, 600))
+        body = ttk.Frame(win, padding=14)
+        body.pack(fill="both", expand=True)
+        footer(body, win, "Apply", self.accept)
+        ttk.Label(
+            body,
+            text="List the states of one repeating cycle with the current of the whole board. This is a calculation.",
+        ).pack(anchor="w")
+        self.view = tree(
+            body,
+            {"name": ("State", 200), "ma": ("Current mA", 120), "ms": ("Duration ms", 120), "source": ("Source", 140)},
+            6,
+        )
+        self.view.panel.pack(fill="both", expand=True, pady=8)
+        self.view.bind("<<TreeviewSelect>>", lambda event: self.load())
+        line = ttk.Frame(body)
+        line.pack(fill="x")
+        self.vars = {}
+        for key, text, width in (("name", "State", 16), ("ma", "mA", 9), ("ms", "ms", 9)):
+            ttk.Label(line, text=text).pack(side="left", padx=(0, 4))
+            self.vars[key] = tk.StringVar()
+            ttk.Entry(line, textvariable=self.vars[key], width=width).pack(side="left", padx=(0, 10))
+        self.vars["source"] = tk.StringVar(value="Estimate")
+        ttk.Combobox(
+            line, textvariable=self.vars["source"], values=mcu_power.SOURCES, state="readonly", width=11
+        ).pack(side="left")
+        buttons_row(
+            body, ("Add", self.add), ("Update", self.update), ("Remove", self.remove)
+        ).pack(anchor="w", pady=8)
+        self.form = Form(body)
+        self.form.frame.pack(anchor="w")
+        self.form.add("battery", "Battery capacity", f"{p['battery']:g}", note="mAh, 0 without a battery")
+        self.form.add("usable", "Usable share", f"{p['usable']:g}", note="%")
+        self.note = ttk.Label(body, wraplength=680, justify="left")
+        self.note.pack(anchor="w", pady=(8, 0))
+        self.form.watch(self.refresh)
+        self.show()
+
+    @staticmethod
+    def number(text, what):
+        try:
+            return float(text.replace(",", "."))
+        except ValueError:
+            raise ValueError(f"Use a number for the {what}.") from None
+
+    def entry(self):
+        ma = self.vars["ma"].get().strip()
+        s = dict(
+            name=self.vars["name"].get().strip() or "State",
+            ma=self.number(ma, "current") if ma else None,
+            ms=self.number(self.vars["ms"].get(), "duration"),
+            source=self.vars["source"].get() if ma else "Unknown",
+        )
+        mcu_power.check(dict(states=[s]))
+        return s
+
+    def collect(self):
+        v = self.form.get()
+        p = dict(
+            battery=self.number(v["battery"], "battery capacity"),
+            usable=self.number(v["usable"], "usable share"),
+            states=self.states,
+        )
+        mcu_power.check(p)
+        return p
+
+    def show(self):
+        self.view.delete(*self.view.get_children())
+        for i, s in enumerate(self.states):
+            ma = "unknown" if s["ma"] is None else f"{s['ma']:g}"
+            self.view.insert("", "end", iid=str(i), values=(s["name"], ma, f"{s['ms']:g}", s["source"]))
+        self.refresh()
+
+    def refresh(self):
+        try:
+            text = "\n".join(mcu_power.describe(self.collect()))
+        except ValueError as exc:
+            text = str(exc)
+        self.note.configure(text=text)
+
+    def selected(self):
+        found = self.view.selection()
+        return int(found[0]) if found else None
+
+    def load(self):
+        i = self.selected()
+        if i is not None:
+            s = self.states[i]
+            self.vars["name"].set(s["name"])
+            self.vars["ma"].set("" if s["ma"] is None else f"{s['ma']:g}")
+            self.vars["ms"].set(f"{s['ms']:g}")
+            self.vars["source"].set(s["source"])
+
+    def add(self):
+        try:
+            self.states.append(self.entry())
+        except ValueError as exc:
+            return self.ui.error(exc)
+        self.show()
+
+    def update(self):
+        i = self.selected()
+        if i is not None:
+            try:
+                self.states[i] = self.entry()
+            except ValueError as exc:
+                return self.ui.error(exc)
+            self.show()
+
+    def remove(self):
+        i = self.selected()
+        if i is not None:
+            del self.states[i]
+            self.show()
+
+    def accept(self):
+        try:
+            p = self.collect()
+        except ValueError as exc:
+            return self.ui.error(exc)
+        d = deepcopy(self.ui.data)
+        d["power"] = {**d.get("power", {}), **p}
+        self.ui.commit(d)
+        self.win.destroy()
+
+
 # ---- rules -------------------------------------------------------------------------------------------
 
 
 def names(d, *kinds):
     """Shown text to ID of everything a rule can refer to.
 
-    kinds: button, adc, output, pwm, number (variables), rule
+    kinds: button, adc, output, pwm, number (variables), value (variables except states), rule
     """
     out = {}
 
@@ -426,13 +662,24 @@ def names(d, *kinds):
         )
         if wanted:
             put(text, c["id"])
-    if "number" in kinds:
+    if "number" in kinds or "value" in kinds:
         for v in d.get("variables", []):
-            put(v["name"], v["id"])
+            if "number" in kinds or v.get("type") != "State":
+                put(v["name"], v["id"])
     if "rule" in kinds:
         for r in d.get("rules", []):
             put(f"rule {r['name']}", r["id"])
     return out
+
+
+def places(d):
+    """Shown text to (variable ID, value) of every state."""
+    return {
+        f"{v['name']}: {choice}": (v["id"], i)
+        for v in logic.variables(d)
+        if v["type"] == "State"
+        for i, choice in enumerate(v.get("choices", []))
+    }
 
 
 def first(table):
@@ -475,6 +722,15 @@ class StepDialog:
             f.add("name", "Name", s["name"], note="letters, digits, _")
         if do == "Cancel":
             f.add("target", "Cancel", s["target"], names(d, "rule"))
+        if do == "Send":
+            f.add("text", "Text", s["text"])
+            f.add("source", "Add the value of", s["source"], {"Nothing": "", **names(d, "number")})
+        if do == "Save":
+            text = "Writes the stored variables now instead of a few seconds after a change."
+            ttk.Label(body, text=text, wraplength=420).pack(anchor="w")
+        if do == "Sleep":
+            f.add("mode", "Sleep", s["mode"], {"Light, continues here": "Light", "Deep, restarts": "Deep"})
+            f.add("ms", "Wake after", s["ms"], note="ms, 0 only when an input changes")
         if do == "Repeat":
             f.add("count", "Runs in total", s["count"], note="0 until cancelled")
         win.grab_set()
@@ -718,6 +974,8 @@ class RuleDialog:
         self.new_step.set(logic.STEPS[0])
         self.new_step.pack(side="left", padx=(16, 6))
         ttk.Button(line, text="Add...", command=self.add_step).pack(side="left")
+        if len(names(self.d, "pwm")) >= 3:
+            ttk.Button(line, text="Add colour...", command=self.add_colour).pack(side="left", padx=6)
         foot = buttons_row(
             actions,
             ("Edit...", self.edit_step),
@@ -765,6 +1023,15 @@ class RuleDialog:
         if kind == "Variable":
             table = names(self.d, "number")
             f.add("source", "Change of", t["source"] or first(table), table)
+        if kind == "State":
+            table = places(self.d)
+            at = (t["source"], t["value"])
+            f.add("at", "State", at if at in table.values() else first(table), table)
+            f.add("event", "When it is", t["event"], {"Entered": "Enter", "Left": "Leave", "Kept for a time": "After"})
+            f.add("ms", "Kept for", t["ms"], note="ms")
+        if kind == "Message":
+            f.add("text", "Text", t["text"], note="one line")
+            f.add("store", "Number after it", t["store"], {"None": "", **names(self.d, "value")})
         if kind == "Start":
             ttk.Label(self.slot, text="Once, when the program starts.").pack(anchor="w", pady=6)
 
@@ -807,6 +1074,15 @@ class RuleDialog:
             self.items().insert(at, result)
             self.show_steps(at)
 
+    def add_colour(self):
+        dialog = ColourDialog(self, self.d)
+        self.win.wait_window(dialog.win)
+        if dialog.result:
+            at = self.selected()
+            at = len(self.items()) if at is None else at + 1
+            self.items()[at:at] = dialog.result
+            self.show_steps(at + len(dialog.result) - 1)
+
     def ask(self, step):
         if step["do"] == "Check":
             dialog = CheckDialog(self, self.d, step)
@@ -837,6 +1113,8 @@ class RuleDialog:
 
     def collect(self):
         trigger = {"type": self.kind.get(), **self.trigger.get()}
+        if "at" in trigger:
+            trigger["source"], trigger["value"] = trigger.pop("at") or ("", 0)
         return {**self.rule, **self.form.get(), "trigger": trigger, "when": self.condition.value}
 
     def accept(self):
@@ -860,6 +1138,64 @@ class RuleDialog:
             )
         self.ui.commit(d)
         self.win.destroy()
+
+
+class ColourDialog:
+    """Turns one colour into PWM steps for a red, a green, a blue and possibly a white channel."""
+
+    def __init__(self, owner, d):
+        self.ui, self.d, self.result, self.rgb = owner.ui, d, None, (255, 160, 64)
+        self.win = win = window(owner.ui, "Colour", (440, 330))
+        win.transient(owner.win)
+        body = ttk.Frame(win, padding=14)
+        body.pack(fill="both", expand=True)
+        footer(body, win, "OK", self.accept)
+        table = names(d, "pwm")
+        found = list(table.values())
+        self.form = f = Form(body)
+        f.frame.pack(fill="x")
+        for i, key in enumerate(("Red", "Green", "Blue")):
+            f.add(key, key, found[i], table)
+        f.add("White", "White", "", {"None": "", **table})
+        f.add("level", "Brightness", 100, note="%")
+        line = ttk.Frame(body)
+        line.pack(fill="x", pady=8)
+        ttk.Button(line, text="Choose colour...", command=self.choose).pack(side="left")
+        self.sample = tk.Label(line, width=12, background="#ffa040")
+        self.sample.pack(side="left", padx=10, fill="y")
+        win.grab_set()
+
+    def choose(self):
+        rgb, name = colorchooser.askcolor(self.sample.cget("background"), parent=self.win)
+        if rgb:
+            self.rgb = tuple(map(int, rgb))
+            self.sample.configure(background=name)
+
+    def accept(self):
+        try:
+            v = self.form.get()
+            pins = [v[k] for k in ("Red", "Green", "Blue", "White") if v[k]]
+            if len(set(pins)) != len(pins):
+                raise ValueError("Choose a different output for each colour.")
+            if not 0 <= v["level"] <= 100:
+                raise ValueError("Use a brightness from 0 to 100 %.")
+        except ValueError as exc:
+            return self.ui.error(exc)
+        self.result = colour_steps(self.rgb, v["level"], pins)
+        self.win.destroy()
+
+
+def colour_steps(rgb, level, pins):
+    """With a white channel, the part that all three colours share moves to it."""
+    parts = list(rgb)
+    if len(pins) == 4:
+        white = min(rgb)
+        parts = [x - white for x in rgb] + [white]
+    # The eye sees brightness roughly as the power 2.2 of the duty.
+    return [
+        dict(do="PWM", target=p, value=round(1000 * (x / 255 * level / 100) ** 2.2), unit="percent", ms=0)
+        for p, x in zip(pins, parts)
+    ]
 
 
 class CheckDialog:
@@ -887,7 +1223,7 @@ class VariableDialog:
     def __init__(self, ui, variable):
         self.ui = ui
         self.variable = v = logic.full(variable, logic.VARIABLE)
-        self.win = win = window(ui, "Variable", (520, 440))
+        self.win = win = window(ui, "Variable", (520, 480))
         body = ttk.Frame(win, padding=14)
         body.pack(fill="both", expand=True)
         footer(body, win, "Apply", self.accept)
@@ -901,6 +1237,7 @@ class VariableDialog:
         f.add("choices", "States", ", ".join(v.get("choices", [])), note="separated by commas")
         f.add("initial", "Start value", v["initial"], note="a State counts from 0")
         f.add("known", "Known at start", v["known"])
+        f.add("keep", "Keep after restart", v["keep"])
         f.add("age", "Expires after", v["age"], note="ms, 0 never")
         ttk.Label(
             body,
@@ -940,6 +1277,7 @@ class LogicWindow:
         tabs = self.tabs = ttk.Notebook(win)
         tabs.pack(fill="both", expand=True, padx=12, pady=12)
         self.make_rules()
+        self.make_diagram()
         self.make_variables()
         self.make_preview()
         self.refresh()
@@ -982,6 +1320,91 @@ class LogicWindow:
         self.rules.panel.pack(fill="both", expand=True)
         self.rules.bind("<<TreeviewSelect>>", lambda event: self.show_detail())
         self.rules.bind("<Double-1>", lambda event: self.edit_rule())
+
+    def make_diagram(self):
+        page = ttk.Frame(self.tabs, padding=10)
+        self.tabs.add(page, text="Diagram")
+        line = ttk.Frame(page)
+        line.pack(fill="x", pady=(0, 8))
+        ttk.Label(line, text="Rule").pack(side="left")
+        self.drawn = ttk.Combobox(line, state="readonly", width=30)
+        self.drawn.pack(side="left", padx=8)
+        self.drawn.bind("<<ComboboxSelected>>", lambda event: self.draw_choice())
+        ttk.Label(line, text="Double-click a box to edit it.").pack(side="left")
+        pal = self.ui.app.palette
+        frame = ttk.Frame(page)
+        frame.pack(fill="both", expand=True)
+        self.diagram = c = tk.Canvas(frame, background=pal["field"], highlightthickness=0)
+        across = ttk.Scrollbar(frame, orient="horizontal", command=c.xview)
+        down = ttk.Scrollbar(frame, command=c.yview)
+        c.configure(xscrollcommand=across.set, yscrollcommand=down.set)
+        across.pack(side="bottom", fill="x")
+        down.pack(side="right", fill="y")
+        c.pack(fill="both", expand=True)
+        c.bind("<Double-1>", self.open_box)
+
+    def draw_choice(self):
+        """The diagram and the table show the same selected rule."""
+        self.query.set("")
+        key = self.ui.data["rules"][self.drawn.current()]["id"]
+        self.rules.selection_set(key)
+        self.rules.see(key)
+        self.draw_rule()
+
+    def draw_rule(self):
+        d, c, pal = self.ui.data, self.diagram, self.ui.app.palette
+        c.delete("all")
+        self.boxes = {}
+        items = d.get("rules", [])
+        self.drawn.configure(values=[r["name"] for r in items])
+        i = self.index("rules", self.rules)
+        if i is None and items:
+            i = 0
+        if i is None:
+            self.drawn.set("")
+            return
+        self.drawn.current(i)
+        self.shown_rule = items[i]["id"]
+        nodes, links = logic.diagram(d, items[i])
+        width, high, gap, step = 200, 46, 50, 72
+        place = lambda n: (20 + n["column"] * (width + gap), 20 + n["row"] * step)
+        for a, b, text in links:
+            x1, y1 = place(nodes[a])
+            x2, y2 = place(nodes[b])
+            y1, y2 = y1 + high / 2, y2 + high / 2
+            middle = x1 + width + gap / 2
+            if x2 > x1:
+                points = (x1 + width, y1, middle, y1, middle, y2, x2, y2)
+            else:  # Back to the first step.
+                low = max(y1, y2) + high / 2 + 10
+                points = (x1 + width / 2, y1 + high / 2, x1 + width / 2, low, x2 + width / 2, low, x2 + width / 2, y2 + high / 2)
+            c.create_line(*points, fill=pal["muted"], arrow="last", width=2)
+            if text:
+                c.create_text(x2 - 6, y2 - 4, text=text, anchor="se", fill=pal["text"], font=("Segoe UI", 8))
+        for n in nodes:
+            x, y = place(n)
+            outline = pal["accent"] if n["kind"] in ("trigger", "condition") else pal["border"]
+            box = c.create_rectangle(x, y, x + width, y + high, fill=pal["bg"], outline=outline, width=2)
+            text = c.create_text(
+                x + width / 2, y + high / 2, text=n["text"], width=width - 12, fill=pal["text"], font=("Segoe UI", 9)
+            )
+            self.boxes[box] = self.boxes[text] = n["at"]
+            while c.bbox(text)[3] - c.bbox(text)[1] > high - 4 and len(c.itemcget(text, "text")) > 8:
+                c.itemconfigure(text, text=c.itemcget(text, "text").rstrip(".")[:-4].rstrip() + "...")
+        left, top, right, bottom = c.bbox("all")
+        c.configure(scrollregion=(0, 0, right + 20, bottom + 20))
+
+    def open_box(self, event):
+        found = self.diagram.find_overlapping(*[f(v) for f, v in (
+            (self.diagram.canvasx, event.x), (self.diagram.canvasy, event.y)
+        )] * 2)
+        at = next((self.boxes[i] for i in reversed(found) if i in self.boxes), None)
+        rule = next((r for r in self.ui.data.get("rules", []) if r["id"] == self.shown_rule), None) if at else None
+        if rule:
+            self.editor = RuleDialog(self.ui, rule)
+            if at[0] in logic.BRANCHES:
+                self.editor.branch.set(next(k for k, v in BRANCH_NAMES.items() if v == at[0]))
+                self.editor.show_steps(at[1])
 
     def make_variables(self):
         page = ttk.Frame(self.tabs, padding=10)
@@ -1070,6 +1493,8 @@ class LogicWindow:
             low, high = logic.bounds(v)
             span = ", ".join(v["choices"]) if v["type"] == "State" else f"{low} to {high} {v['unit']}"
             start = logic.value_text(d, v["id"], v["initial"]) if v["known"] else "unknown"
+            if v["keep"]:
+                start += ", then the stored value"
             used = ", ".join(logic.where_used(d, v["id"]))
             self.variables.insert("", "end", iid=v["id"], values=(v["name"], v["type"], span, start, used))
         self.restore(self.variables, chosen)
@@ -1098,6 +1523,7 @@ class LogicWindow:
             if status != "OK":
                 text += "\n" + status
         self.detail.configure(text=text)
+        self.draw_rule()
 
     # ---- edits
 

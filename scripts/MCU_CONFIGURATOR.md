@@ -1,4 +1,4 @@
-# MCU Configurator in Bench Flasher 1.23.0
+# MCU Configurator in Bench Flasher 1.24.0
 
 ## Workspace
 
@@ -62,6 +62,8 @@ A button held through a reset is ignored until it is released. Single is reporte
 
 Touch pins also have a press and a release threshold, counted from the idle value that the firmware tracks. Read the electrode under **Live test**, idle and touched, and set both thresholds between the two. The original ESP32 counts down on touch. The ESP32-S2 and S3 count up.
 
+**Calibrate touch** sets the thresholds for you. Flash the project with diagnostics, connect under **Live test**, then record the electrode idle and touched. It suggests nothing if the two do not separate clearly. Build and flash again to use the new values.
+
 ### PWM timing
 
 Select a **PWM** pin and press **PWM timing**. Choose a preset for an LED, fan, DC motor, servo or passive buzzer, or enter frequency, resolution, start value and limits. The window shows the achievable frequency, period, resolution and active time. The waveform is calculated, not measured. With **Pulse width**, the pulse stays the same when the frequency changes. If pins share a timer, one checkbox applies the timing to all of them.
@@ -74,15 +76,54 @@ Open **Rules** from the menu, or select a button and press **Add rule**. A rule 
 
 | Part | Choices |
 | --- | --- |
-| When | A button or touch event, a value crossing a threshold, a timer, start-up, or a changed variable |
+| When | A button or touch event, a value crossing a threshold, a timer, start-up, a changed variable, a state, or a received message |
 | If | Comparisons in nested **All of**, **Any of** and **Not** groups |
-| Then, Otherwise, If unavailable | Output, pulse, PWM value or ramp, wait, check again, change a variable, call your code, cancel another rule, repeat |
+| Then, Otherwise, If unavailable | Output, pulse, PWM value or ramp, wait, check again, change a variable, call your code, cancel another rule, send text, save, sleep, repeat |
 
 New and duplicated rules start disabled. Rules for the same event run by priority, then in list order, and all of them see the values from before the event. Waits do not block the firmware. **If still running** decides whether a new event is ignored, starts the rule again or runs it once more afterwards.
 
 A value is unavailable if it is unknown or has expired. A condition that depends on it runs **If unavailable**, never **Otherwise**. Export is blocked if rules conflict over an output, trigger each other endlessly or refer to something that was deleted.
 
-**Variables** hold whole numbers, yes or no, or named states. They start from their initial value after each reset.
+**Variables** hold whole numbers, yes or no, or named states. They start from their initial value after each reset, unless **Keep after restart** is on.
+
+The **Diagram** tab draws the selected rule. Double-click a box to edit it. With three or more PWM outputs, **Add colour** in the rule editor turns a colour into one PWM step per channel.
+
+### State machines
+
+Create a variable of type **State** and list its states. The trigger **State** starts a rule when a state is entered, left, or kept for a time. Change the state with a **Variable** step. Rules for leaving the old state run before those for entering the new one. If a change and a timeout happen together, the change wins.
+
+### Messages
+
+The trigger **Message** compares a received line with a text. It can also store a whole number that follows, so `LEVEL 42` sets a variable to 42. Lines over 47 characters are dropped. **Send** writes a text and optionally a value.
+
+With Arduino both use Serial at 115200 baud, together with the live test if diagnostics are on. With other frameworks, or if the project uses a UART bus, pass received characters to `bench_receive` in `user_loop`. **Send** also works with ESP-IDF.
+
+### Stored variables
+
+**Keep after restart** stores a variable on ESP32 and ATmega boards. Changes are written two seconds after the last one, and at least once a minute while the value keeps changing. Unchanged values are never written again. Two copies take turns, so an interrupted write leaves the previous values. ATmega boards use EEPROM addresses 0 to 543 and pause for up to about a second while writing. Your code receives `BENCH_EVENT_SAVED` or `BENCH_EVENT_SAVE_FAILED`.
+
+EEPROM and flash wear out. Do not store values that change all the time.
+
+### Sleep
+
+The **Sleep** step is available for ESP32 boards without diagnostics.
+
+| Mode | Wakes | Then |
+| --- | --- | --- |
+| Light | After a time, or when an input with button behaviour changes | The rule continues |
+| Deep | After a time | The program restarts |
+
+Sleep waits until pulses, ramps and button presses have ended and stored variables are saved. After ten seconds it gives up and reports `BENCH_EVENT_SLEEP_BLOCKED`. The press that wakes the chip does not count as a click.
+
+### Sensors and displays
+
+With Arduino on ATmega and ESP32 boards, the **Parts** page offers BME280, DHT11, DHT22 and DS18B20. Create the variables first, then choose one for each reading. **Multiply by** 10 keeps one decimal, so 23.4 is stored as 234. A failed or out-of-range reading makes the variable unknown. An SSD1306 display can show four variables and a 16x2 LCD two.
+
+Reading a DHT sensor blocks the program for about 25 ms.
+
+### Power budget
+
+**Power budget** in the menu calculates average current and battery life from the states of one cycle. If a current is unknown, it shows no battery life. The project stores the table, and reports include it.
 
 ### Offline preview
 
@@ -114,15 +155,18 @@ Set variables with `bench_set(BENCH_VAR_TEMPERATURE, 41)` and mark them unknown 
 
 ### Known limits
 
-| Area | Not available in 1.23 |
+| Area | Not available in 1.24 |
 | --- | --- |
 | Buttons | Matrix keypads and encoders |
-| PWM | Phase, dead time and fault inputs outside the existing STM32 TIM1 settings, colour groups, exact timing on frameworks that manage their timers |
-| Touch | Guided calibration, sliders and wheels, wake-up, external controllers such as MPR121 |
-| Rules | Graphical diagram, state machines with entry and exit actions, serial and network triggers, FreeRTOS tasks, stored variables |
+| PWM | Phase, dead time and fault inputs outside the existing STM32 TIM1 settings, exact timing on frameworks that manage their timers |
+| Touch | Sliders and wheels, wake-up, external controllers such as MPR121 |
+| Rules | Drawing rules by dragging boxes, network and CAN triggers, FreeRTOS tasks |
+| Storage | STM32, Pico and ESP8266, reading or comparing stored values from the PC, passwords |
+| Sleep | STM32 and Pico, waking from deep sleep with a pin |
+| Parts | Custom part profiles, a library manager, sensors on other boards |
 | Preview | Playback of recorded data |
 
-ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds and PWM waveforms have not been checked on physical boards.
+ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds, PWM waveforms, sleep current, sensor readings and stored values have not been checked on physical boards.
 
 ## Profile coverage
 

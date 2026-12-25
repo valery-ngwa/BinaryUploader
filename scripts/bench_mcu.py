@@ -26,7 +26,8 @@ import mcu_ports
 from mcu_view import Pinout
 import mcu_logic
 import mcu_pwm
-from bench_mcu_logic import ButtonDialog, LogicWindow, PwmDialog
+import bench_mcu_logic
+from bench_mcu_logic import ButtonDialog, CalibrateDialog, LogicWindow, PowerDialog, PwmDialog
 from bench_mcu_dialogs import (
     CompatibilityWindow,
     MoveDialog,
@@ -73,6 +74,7 @@ class Configurator:
         self.draft = None
         self.draft_timer = None
         self.logic = None
+        self.calibration = None
         self.stale_job = None  # A job started for a project that is no longer open.
         self.built = ""
         self.pin = ""
@@ -109,6 +111,7 @@ class Configurator:
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         menu.add_command(label="Rules", command=self.rules)
+        menu.add_command(label="Power budget", command=lambda: PowerDialog(self))
         self.win.configure(menu=menu)
         self.update_recent()
         for key, fn in [
@@ -801,6 +804,10 @@ class Configurator:
         if used:
             text += ("\n" if text else "") + "Used by rules: " + ", ".join(used)
         row.pack(pady=2)
+        if c["mode"] == "Touch" and "button" in c and self.data["diagnostic"]:
+            row = ttk.Frame(frame)
+            button(row, "Calibrate touch...", lambda: CalibrateDialog(self, p))
+            row.pack(pady=2)
         if text:
             ttk.Label(frame, text=text, wraplength=270, justify="left").pack(anchor="w", pady=4)
 
@@ -2541,7 +2548,7 @@ class Configurator:
             item = dict(type=kind.get(), pin=pin.get(), value=value.get(), driver=driver.get())
             if model.COMPONENTS[kind.get()][0] == "I2C":
                 item["pin"] = "I2C"
-            if kind.get() in model.AUX:
+            if kind.get() in {*model.AUX, *mcu_parts.SENSORS, *mcu_parts.SCREENS}:
                 self.part_settings(item)
             else:
                 self.commit(dict(self.data, components=self.data["components"] + [item]))
@@ -2629,11 +2636,35 @@ class Configurator:
                 opts.get(key, ""),
                 [""] + [p for p, c in self.data["pins"].items() if c["mode"] == mode],
             )
-        ttk.Label(panel, text="Set bus speed under Buses. Add touch separately.").pack(pady=8)
+        links = {}
+        numbers = {"": "", **bench_mcu_logic.names(self.data, "value")}
+        every = {"": "", **bench_mcu_logic.names(self.data, "number")}
+
+        def link(key, text, table):
+            shown = next((n for n, v in table.items() if v == opts.get(key, "")), "")
+            links[key] = field(panel, text, shown, list(table)), table
+
+        if kind in mcu_parts.SENSORS:
+            readings, shortest = mcu_parts.SENSORS[kind]
+            for key, unit, _ in readings:
+                link(key, f"{key.title()} {unit}", numbers)
+            values["scale"] = field(panel, "Multiply by", opts.get("scale", "1"), mcu_parts.SCALES)
+            values["interval"] = field(panel, "Read every ms", opts.get("interval", str(max(2000, shortest))))
+        for n in range(1, mcu_parts.SCREENS.get(kind, 0) + 1):
+            link(f"line{n}", f"Line {n} shows", every)
+        if links and len(every) == 1:
+            ttk.Label(panel, text="Add variables under Rules > Variables first.").pack()
+        text = "Choose the variable for each reading." if kind in mcu_parts.SENSORS else ""
+        ttk.Label(panel, text=text or "Set bus speed under Buses. Add touch separately.").pack(pady=8)
 
         def accept():
             item.update(driver=init.get(), value=note.get(), pin=signal.get() if signal else "I2C")
             item["options"] = {**opts, **{k: v.get() for k, v in values.items()}}
+            for key, (v, table) in links.items():
+                if table.get(v.get()):
+                    item["options"][key] = table[v.get()]
+                else:
+                    item["options"].pop(key, None)
             parts = self.data["components"].copy()
             if index is None:
                 parts.append(item)
@@ -2727,6 +2758,8 @@ class Configurator:
                 else:
                     self.record_memory(line.strip())
                     self.record_sample(line.strip())
+                    if self.calibration is not None:
+                        self.calibration.take(line.strip())
         self.serial_buffer = self.serial_buffer[-200:]
 
     def loopback_ports(self):

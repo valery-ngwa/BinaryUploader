@@ -15,11 +15,13 @@ import mcu_codegen as gen
 import mcu_logic as logic
 import mcu_logic_c
 import mcu_model as m
+import mcu_power
 import mcu_project as project
 import mcu_pwm
 import mcu_sim
 from bench_mcu import Configurator
-from bench_mcu_logic import ButtonDialog, ConditionEditor, PwmDialog, RuleDialog, StepDialog, VariableDialog
+from bench_mcu_logic import ButtonDialog, CalibrateDialog, ConditionEditor, PowerDialog, PwmDialog, RuleDialog, StepDialog, VariableDialog
+from bench_mcu_logic import colour_steps
 from test_bench_flasher import close_window, make_app
 from test_mcu_project import Folder
 
@@ -388,6 +390,169 @@ class Rules(unittest.TestCase):
                 mcu_sim.parse(d, bad)
 
 
+class Services(unittest.TestCase):
+    """State machines, messages, stored variables, sleep and the power budget."""
+
+    def machine(self):
+        d = make("esp32dev", "Arduino", IO4=m.pin_config("Output"))
+        mode = variable(d, "mode", type="State", choices=["idle", "run", "fault"])
+        call = lambda name: [dict(do="Callback", id=project.fresh("action"), name=name)]
+        for event, value in (("Enter", 0), ("Leave", 0), ("Enter", 1), ("Leave", 1)):
+            name = f"{event}_{value}"
+            rule(d, dict(type="State", source=mode, event=event, value=value), call(name), name=name)
+        late = [dict(do="Variable", target=mode, op="Set", value=2)]
+        rule(d, dict(type="State", source=mode, event="After", value=1, ms=100), late, name="late")
+        return d, mode
+
+    def test_state_machine_order_and_timeout(self):
+        d, mode = self.machine()
+        self.assertEqual(errors(d), [])
+        found = mcu_sim.run(d, [(10, mode, 1)], 300)
+        lines = [(t, x) for t, x in found.trace if x.startswith(("Callback", "mode"))]
+        self.assertEqual(
+            [f"{t} {x}" for t, x in lines],
+            ["0 Callback Enter_0", "10 mode = run", "10 Callback Leave_0", "10 Callback Enter_1"]
+            + ["110 mode = fault", "111 Callback Leave_1"],
+        )
+
+    def test_transition_wins_over_its_timeout(self):
+        d, mode = self.machine()
+        rule(d, dict(type="Message", text="stop"), [dict(do="Variable", target=mode, op="Set", value=0)], name="stop")
+        found = mcu_sim.run(d, [(10, mode, 1), (110, "message", "stop")], 300)
+        self.assertNotIn("mode = fault", [x for _, x in found.trace])
+
+    def test_state_loops_are_found(self):
+        d, mode = self.machine()
+        for a, b in ((0, 1), (1, 0)):
+            step = [dict(do="Variable", target=mode, op="Set", value=b)]
+            rule(d, dict(type="State", source=mode, event="Enter", value=a), step, name=f"go{a}")
+        self.assertTrue(any("without a delay" in e for e in errors(d)))
+
+    def test_messages(self):
+        d = make("esp32dev", "Arduino")
+        level = variable(d, "level")
+        rule(d, dict(type="Message", text="LEVEL", store=level), [dict(do="Send", text="now", source=level)])
+        self.assertEqual(errors(d), [])
+        engine = mcu_sim.Engine(d)
+        engine.poll(0)
+        for part in ("LEV", "EL 42\n", "LEVEL 4x\n", "level 9\n", "LEVEL 101\n", "x" * 60 + "LEVEL 5\n", "LEVEL\n"):
+            engine.receive(part)
+        engine.poll(1)
+        self.assertEqual([e[2] for e in engine.log if e[1] == "send"], ["now 42"])
+        for text in ("BF1 x", " a", "", "a" * 41, "\u00e9"):
+            d["rules"][0]["trigger"]["text"] = text
+            self.assertTrue(errors(d), text)
+        for diagnostic in (False, True):
+            d["rules"][0]["trigger"]["text"] = "LEVEL"
+            code = gen.files(dict(d, diagnostic=diagnostic))["src/main.cpp"]
+            self.assertEqual(code.count("Serial.begin"), 1)
+            self.assertIn("bench_receive", code)
+
+    def test_deferred_save(self):
+        d = make("esp32dev", "Arduino")
+        v = variable(d, "speed", keep=True)
+        engine = mcu_sim.Engine(d)
+        for t in range(10000):
+            engine.clock = t
+            if t < 1000 and not t % 10:
+                engine.set(v, 1 + t // 10)
+            if t == 6000:
+                engine.set(v, 100)
+            engine.poll(t)
+        self.assertEqual((engine.writes, engine.stored), (1, {v: 100}))
+        again = mcu_sim.Engine(d, 0, engine.stored)
+        again.poll(0)
+        self.assertEqual(again.variables[v].value, 100)
+        plain = make("bluepill_f103c8")
+        variable(plain, "speed", keep=True)
+        self.assertTrue(any("ESP32 and ATmega" in e for e in errors(plain)))
+
+    def test_sleep(self):
+        d = make("esp32dev", "Arduino", IO18=button(("Press",)), IO19=m.pin_config("Output"))
+        key, out = (d["pins"][p]["id"] for p in ("IO18", "IO19"))
+        steps = [dict(do="Pulse", target=out, ms=50), dict(do="Sleep", ms=5000), dict(do="Output", target=out, value="On")]
+        r = rule(d, dict(type="Start"), steps, name="nap")
+        self.assertEqual(errors(d), [])
+        timed = mcu_sim.run(d, [], 7000)
+        self.assertEqual([e[:3] for e in timed.log if e[1] in ("sleep", "wake")], [(50, "sleep"), (5050, "wake", 0)])
+        pressed = mcu_sim.run(d, [(1000, key, 1), (1500, key, 0), (2000, key, 1)], 7000)
+        self.assertEqual([e[:3] for e in pressed.log if e[1] == "wake"], [(1000, "wake", 1)])
+        # The press that woke the chip is no gesture. The next one is.
+        self.assertEqual([e[0] for e in pressed.log if e[1] == "event"], [2030])
+        held = mcu_sim.run(d, [(20, key, 1)], 20000)
+        self.assertEqual([e[:2] for e in held.log if e[1] in ("sleep", "blocked")], [(10050, "blocked")])
+        r["then"][1]["mode"] = "Deep"
+        deep = mcu_sim.run(d, [], 6000)
+        self.assertEqual([t for t, x in deep.trace if x.startswith("Restart")], [5050])
+        for change in (dict(diagnostic=True), dict(board="uno")):
+            self.assertTrue(errors(dict(d, **change)))
+
+    def test_calibration_numbers(self):
+        idle = [1000 + i % 5 for i in range(40)]
+        up = logic.calibrate(idle, [1102] * 40)
+        self.assertEqual(up, dict(press=60, release=30, direction="Rising"))
+        self.assertEqual(logic.calibrate(idle, [902] * 40)["direction"], "Falling")
+        for touched in ([1008] * 40, [1102] * 5, idle):
+            with self.assertRaises(ValueError):
+                logic.calibrate(idle, touched)
+
+    def test_power_numbers(self):
+        states = [dict(name="on", ma=50, ms=100, source="Measured"), dict(name="idle", ma=1, ms=900, source="Measured")]
+        b = mcu_power.budget(dict(states=states, battery=1000, usable=59))
+        self.assertAlmostEqual(b["average"], 5.9)
+        self.assertAlmostEqual(b["hours"], 100)
+        states[1]["ma"] = None
+        self.assertIsNone(mcu_power.budget(dict(states=states, battery=1000))["hours"])
+        for bad in (dict(battery=float("nan")), dict(usable=0), dict(states=[dict(ma=-1)]), dict(states=[dict(ms=0)])):
+            with self.assertRaises(ValueError):
+                mcu_power.check(bad)
+
+    def test_colours(self):
+        steps = colour_steps((255, 255, 0), 100, ["r", "g", "b"])
+        self.assertEqual([s["value"] for s in steps], [1000, 1000, 0])
+        self.assertEqual([s["value"] for s in colour_steps((255, 255, 255), 100, list("rgbw"))], [0, 0, 0, 1000])
+
+
+class Sensors(unittest.TestCase):
+    def setUp(self):
+        self.d = d = make("uno", D2=m.pin_config("Input"), D4=m.pin_config("Output"))
+        d["buses"]["I2C"] = dict(pins=["A4", "A5"], rate=100000)
+        self.t = variable(d, "temp", known=False)
+        self.h = variable(d, "hum", known=False)
+        d["components"] = [
+            dict(type="DHT22 sensor", pin="D2", value="", driver=True, options=dict(temperature=self.t)),
+            dict(type="I2C LCD", pin="I2C", value="0x27", driver=True, options=dict(line1=self.t)),
+        ]
+        project.fill_ids(d)
+
+    def test_reading_reaches_variable_and_display(self):
+        self.assertEqual(errors(self.d), [])
+        code = gen.files(self.d)["src/main.cpp"]
+        self.assertIn(f"bf_report({mcu_logic_c.number(self.t)}, (bf_part_0.readTemperature()) * 1)", code)
+        self.assertIn("bf_show_1(); bench_poll();", code)
+        self.assertEqual(logic.where_used(self.d, self.t), ["DHT22 sensor", "I2C LCD"])
+        copy = project.duplicate(self.d, "Copy")
+        self.assertEqual(copy["components"][0]["options"]["temperature"], copy["variables"][0]["id"])
+
+    def test_wrong_links_are_blocked(self):
+        sensor = self.d["components"][0]
+        for change, text in (
+            (dict(temperature="var_" + "0" * 16), "no longer exists"),
+            (dict(temperature=""), "Choose a variable"),
+            (dict(humidity=self.t), "separate variable"),
+            (dict(interval="500"), "interval"),
+            (dict(scale="3"), "Multiply"),
+        ):
+            trial = json.loads(json.dumps(self.d))
+            trial["components"][0]["options"] = {**sensor["options"], **change}
+            self.assertTrue(any(text in e for e in errors(trial)), (change, errors(trial)))
+        bme = dict(sensor, type="BME280 sensor", pin="I2C", value="0x76", id=project.fresh("component"))
+        self.d["components"].append(bme)
+        self.assertTrue(any("same variable" in e for e in errors(self.d)))
+        bme.update(options=dict(temperature=self.h), value="0x20")
+        self.assertTrue(any("0x76" in e for e in errors(self.d)))
+
+
 class Touches(unittest.TestCase):
     def feel(self, direction, strengths, **values):
         t = mcu_sim.Touch(dict(logic.TOUCH, press=30, release=15, direction=direction, **values))
@@ -414,6 +579,8 @@ class Touches(unittest.TestCase):
 
 HARNESS = """
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <stdint.h>
 static uint32_t clock_ms; static uint8_t level[8]; static int32_t reading[8], feeling[8];
 static uint32_t bf_now(void) { return clock_ms; }
@@ -422,31 +589,71 @@ static int32_t bf_sample(uint8_t i) { return reading[i]; }
 static int32_t bf_touch_raw(uint8_t i) { return feeling[i]; }
 static void bf_write(uint8_t i, uint8_t on) { printf("%lu out %u %u\\n", (unsigned long)clock_ms, i, on); }
 static void bf_drive(uint8_t i, int32_t v) { printf("%lu pwm %u %ld\\n", (unsigned long)clock_ms, i, (long)v); }
+static void bf_send(const char *t, uint8_t kind, int32_t v) {
+  printf("%lu send %s", (unsigned long)clock_ms, t);
+  if (kind == 1) printf(" %ld", (long)v);
+  puts(kind == 2 ? " unknown" : "");
+}
+static uint8_t rom[2][268]; static long budget = -1;
+static uint16_t bf_load(uint8_t slot, uint8_t *data, uint16_t size) { memcpy(data, rom[slot], size); return size; }
+static void bf_save(uint8_t slot, const uint8_t *data, uint16_t size) {
+  uint16_t i;
+  for (i = 0; i < size; ++i) if (budget < 0 || budget-- > 0) rom[slot][i] = data[i]; else budget = 0;
+}
+static uint8_t bf_sleep(uint8_t deep, uint32_t ms);
 #include "bench_logic.h"
+static const char *const lines[] = {"go", "go ", "set 7", "set -3", "set", "set 7x", "set 99", "set 1234567890",
+  "a line that is much too long to fit into the buffer of the firmware", "reset"};
 static void user_event(const bench_event *e) {
+  static const char *const extra[] = {"saved", "failed", "sleep", "blocked"};
+  if (e->event == BENCH_EVENT_WAKE) { printf("%lu wake %u\\n", (unsigned long)clock_ms, e->state); return; }
+  if (e->event > BENCH_EVENT_OVERFLOW) {
+    printf("%lu %s\\n", (unsigned long)clock_ms, extra[e->event - BENCH_EVENT_SAVED]); return;
+  }
   if (e->event == BENCH_EVENT_OVERFLOW) { printf("%lu overflow\\n", (unsigned long)clock_ms); return; }
   printf("%lu event %08lx %u %u %lu\\n", (unsigned long)clock_ms, (unsigned long)e->id, e->event, e->state,
          (unsigned long)e->ms);
 }
 static inline void user_action(uint32_t id) { printf("%lu action %08lx\\n", (unsigned long)clock_ms, (unsigned long)id); }
-int main(void) {
+static void show(void) {
+  for (unsigned i = 0; i < VARS; ++i) printf(" %ld/%u", (long)bf_variables[i].value, bf_variables[i].known);
+  printf("\\n");
+}
+static int step(void) {
   char kind; unsigned long a; long b;
-  while (scanf(" %c %lu %ld", &kind, &a, &b) == 3) {
+  if (scanf(" %c %lu %ld", &kind, &a, &b) != 3) return 0;
+  {
     if (kind == 'l') level[a] = (uint8_t)b;
     if (kind == 'r') reading[a] = (int32_t)b;
     if (kind == 'f') feeling[a] = (int32_t)b;
     if (kind == 'c') clock_ms = (uint32_t)a;
     if (kind == 'v') bench_set((uint32_t)a, (int32_t)b);
     if (kind == 'x') bench_invalidate((uint32_t)a);
-    if (kind == 'p') {
-      bench_poll();
-      for (unsigned i = 0; i < VARS; ++i) printf(" %ld/%u", (long)bf_variables[i].value, bf_variables[i].known);
-      printf("\\n");
-    }
+    if (kind == 'm') { const char *p = lines[a]; while (*p) bench_receive(*p++); bench_receive('\\n'); }
   }
+  return kind == 'p' ? 2 : 1;
+}
+static uint8_t bf_sleep(uint8_t deep, uint32_t ms) {
+  uint32_t since = clock_ms; uint8_t before[8]; int r;
+  (void)deep; memcpy(before, level, 8); show();
+  while ((r = step()) != 0) {
+    if (r != 2) continue;
+    if (memcmp(before, level, 8)) return 1;
+    if (ms && clock_ms - since >= ms) return 0;
+    show();
+  }
+  exit(0);
+}
+int main(void) {
+  int r;
+  while ((r = step()) != 0) if (r == 2) { bench_poll(); show(); }
   return 0;
 }
 """
+
+
+LINES = ["go", "go ", "set 7", "set -3", "set", "set 7x", "set 99", "set 1234567890"]
+LINES += ["a line that is much too long to fit into the buffer of the firmware", "reset"]
 
 
 def random_project(rng):
@@ -467,7 +674,10 @@ def random_project(rng):
     pid = lambda p: d["pins"][p]["id"]
     inputs, digital = ["IO13", "IO14", "IO16", "IO4"], ["IO18", "IO19"]
     numbers = [variable(d, f"n{i}", low=-20, high=20, age=rng.choice((0, 90))) for i in range(3)]
-    flag = variable(d, "flag", type="Yes / No", known=rng.random() < 0.5)
+    flag = variable(d, "flag", type="Yes / No", known=rng.random() < 0.5, keep=True)
+    mode = variable(d, "mode", type="State", choices=["a", "b", "c"], keep=rng.random() < 0.5)
+    rule(d, dict(type="Message", text="go"), [dict(do="Send", text="ok", source=flag)], id=project.fresh("rule"))
+    d["rules"][0]["name"] = "message"
     ids = [project.fresh("rule") for _ in range(8)]
 
     def condition(depth=0):
@@ -494,6 +704,8 @@ def random_project(rng):
             return dict(do=do, target=pid("IO22" if servo else "IO21"), value=value, unit=unit, ms=rng.choice((0, ms)))
         if do == "Variable":
             if rng.random() < 0.3:
+                return dict(do=do, target=mode, op="Set", value=rng.randint(0, 2))
+            if rng.random() < 0.3:
                 return dict(do=do, target=flag, op="Set", value=rng.randint(0, 1))
             return dict(do=do, target=rng.choice(numbers), op=rng.choice(("Set", "Add")), value=rng.randint(-9, 9))
         return {
@@ -501,6 +713,9 @@ def random_project(rng):
             "Pulse": dict(do=do, target=pid(rng.choice(digital)), ms=ms),
             "Wait": dict(do=do, ms=ms),
             "Check": dict(do=do, when=condition()),
+            "Send": dict(do=do, text='say "hi"?', source=rng.choice(["", flag, *numbers])),
+            "Save": dict(do=do),
+            "Sleep": dict(do=do, mode="Light", ms=rng.choice((0, 40, 300))),
             "Callback": dict(do=do, id=ids[0].replace("rul", "act"), name="shared"),
             "Cancel": dict(do=do, target=rng.choice(ids)),
         }[do]
@@ -524,6 +739,14 @@ def random_project(rng):
         return {
             "Timer": dict(type=kind, ms=rng.choice((3, 25, 110))),
             "Start": dict(type=kind),
+            "State": dict(
+                type=kind,
+                source=mode,
+                event=rng.choice(logic.MOVES),
+                value=rng.randint(0, 2),
+                ms=rng.choice((1, 60, 200)),
+            ),
+            "Message": rng.choice((dict(type=kind, text="go"), dict(type=kind, text="set", store=numbers[0]))),
             "Variable": dict(type=kind, source=rng.choice(numbers + [flag])),
         }[kind]
 
@@ -568,6 +791,8 @@ def random_trace(rng, d, engine_ids, length=2500):
             yield ("v", rng.choice(variables), rng.randint(-25, 25))
         if rng.random() < 0.002:
             yield from (("v", variables[i % 3], i % 2 - (i // 3) % 3) for i in range(60))
+        if rng.random() < 0.02:
+            yield ("m", rng.randint(0, len(LINES) - 1), 0)
         if rng.random() < 0.004:
             yield ("x", rng.choice(variables), 0)
         yield ("p", 0, 0)
@@ -591,6 +816,8 @@ def preview(d, trace):
         # The firmware reads the clock at the start of each poll, so earlier calls still see the old one.
         if kind == "v":
             engine.set(a, b)
+        if kind == "m":
+            engine.receive(LINES[a] + "\n")
         if kind == "x":
             engine.invalidate(a)
         if kind == "p":
@@ -607,18 +834,72 @@ def preview(d, trace):
                     lines.append(f"{t} event {rest[0][4:12]} {event} {rest[2]} {rest[3]}")
                 if what == "action":
                     lines.append(f"{t} action {rest[0][4:12]}")
-                if what == "overflow":
-                    lines.append(f"{t} overflow")
+                if what in ("overflow", "saved", "sleep", "blocked"):
+                    lines.append(f"{t} {what}")
+                if what in ("send", "wake"):
+                    lines.append(f"{t} {what} {rest[0]}")
             lines.append("".join(f" {v.value}/{v.known}" for v in engine.variables.values()))
     return lines
+
+
+STORAGE = """
+static void user_event(const bench_event *e) { (void)e; }
+static inline void user_action(uint32_t id) { (void)id; }
+static void restart(void) {
+  bf_started = 0; bf_slot = bf_locked = bf_dirty = bf_failed = 0; bf_generation = 0;
+  for (int k = 0; k < 2; ++k) {
+    bf_saves[k] = 0; bf_saved[k] = 0; bf_variables[bf_kept[k]].value = 0; bf_variables[bf_kept[k]].known = 1;
+  }
+  clock_ms += 5; bench_poll();
+}
+static int pair(int a, int b) { return bf_variables[0].value == a && bf_variables[1].value == b; }
+static void put(int a, int b) { bf_set(0, a); bf_set(1, b); clock_ms += 3000; bench_poll(); }
+int main(void) {
+  int cut, bad = 0, complete = 0;
+  uint8_t copy[2][268];
+  memset(rom, 0xff, sizeof rom);
+  restart(); bad += !pair(0, 0);
+  put(1, 2); put(3, 4); put(5, 6);
+  restart(); bad += !pair(5, 6);
+  memcpy(copy, rom, sizeof rom);
+  for (cut = 0; cut <= 28; ++cut) {
+    memcpy(rom, copy, sizeof rom); restart();
+    budget = cut; put(7, 8); budget = -1;
+    restart();
+    if (pair(7, 8)) ++complete; else bad += !pair(5, 6);
+    put(9, 10); restart(); bad += !pair(9, 10);
+  }
+  bad += complete != 1;
+  rom[0][2] = 9; memcpy(copy, rom, sizeof rom); /* A later version is left alone. */
+  restart(); put(11, 12); bad += memcmp(copy, rom, sizeof rom) != 0;
+  printf("%d", bad);
+  return 0;
+}
+"""
 
 
 @unittest.skipUnless(shutil.which("gcc") and shutil.which("g++"), "needs a host compiler")
 class Firmware(unittest.TestCase):
     def test_matches_the_preview(self):
         with TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
-            seen = set().union(*pool.map(lambda seed: self.compare(seed, Path(tmp) / str(seed)), range(24)))
-        self.assertLessEqual({"out", "pwm", "event", "action", "overflow"}, seen)
+            seen = set().union(*pool.map(lambda seed: self.compare(seed, Path(tmp) / str(seed)), range(48)))
+        self.assertLessEqual({"out", "pwm", "event", "action", "overflow", "saved", "sleep", "wake", "send"}, seen)
+
+    def test_storage_survives_power_loss_at_every_byte(self):
+        d = make("esp32dev", "Arduino")
+        for name in "ab":
+            variable(d, name, keep=True)
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "bench_logic.h").write_text(mcu_logic_c.generate(d))
+            head = HARNESS.split("static uint8_t bf_sleep")[0]
+            (folder / "main.c").write_text(head + '#include "bench_logic.h"\n' + STORAGE)
+            exe = folder / "run.exe"
+            built = subprocess.run(
+                [shutil.which("gcc"), "-Wall", "-o", str(exe), str(folder / "main.c")], capture_output=True, text=True
+            )
+            self.assertEqual(built.returncode, 0, built.stderr[:2000])
+            self.assertEqual(subprocess.run([str(exe)], capture_output=True, text=True).stdout, "0")
 
     def compare(self, seed, folder):
         rng = random.Random(seed)
@@ -807,6 +1088,7 @@ class Editors(Folder):
         ui = self.ui
         d = make("esp32dev", "Arduino", IO4=button(), IO18=m.pin_config("Output"), IO19=m.pin_config("PWM"))
         variable(d, "count")
+        variable(d, "mode", type="State", choices=["a", "b"])
         rule(d, dict(type="Start"), [dict(do="Wait", ms=5)], name="other")
         self.load(d)
         editor = RuleDialog(ui, logic.fresh_rule(d, "all"))
@@ -830,6 +1112,60 @@ class Editors(Folder):
             dialog.accept()
             self.assertEqual(dialog.result["do"], do)
         self.assertEqual(self.errors, [])
+
+    def test_touch_calibration(self):
+        ui = self.ui
+        self.load(dict(make("esp32dev", IO4=dict(m.pin_config("Touch"), button=dict(logic.BUTTON))), diagnostic=True))
+        ui.select("IO4")
+        dialog = CalibrateDialog(ui, "IO4")
+        dialog.record("idle")
+        self.assertIn("Live test", self.errors.pop())
+        for state, values in (("idle", range(800, 804)), ("touched", range(400, 404))):
+            dialog.state = state
+            for i in range(40):
+                dialog.take(f"BF1 IO4={values[i % 4]}")
+            dialog.take("BF1 IO5=7")
+        dialog.finish("")
+        dialog.accept()
+        self.assertEqual(ui.data["pins"]["IO4"]["touch"]["direction"], "Falling")
+        self.assertEqual(errors(ui.data), [])
+        self.assertIsNone(ui.calibration)
+
+    def test_power_budget(self):
+        self.load(make())
+        token = gen.token(self.ui.data)
+        dialog = PowerDialog(self.ui)
+        for name, ma, ms in (("On", "50", "100"), ("Idle", "", "900")):
+            for key, value in (("name", name), ("ma", ma), ("ms", ms)):
+                dialog.vars[key].set(value)
+            dialog.add()
+        self.assertIn("Idle is unknown", dialog.note.cget("text"))
+        dialog.view.selection_set("1")
+        self.root.update()
+        dialog.vars["ma"].set("1")
+        dialog.update()
+        self.assertIn("5.9 mA", dialog.note.cget("text"))
+        dialog.accept()
+        self.assertEqual(self.errors, [])
+        self.assertEqual(gen.token(self.ui.data), token)
+        self.assertEqual(m.decode(json.dumps(self.ui.data)), self.ui.data)
+
+    def test_diagram(self):
+        d = make(D2=button(), D4=m.pin_config("Output"))
+        key, out = (d["pins"][p]["id"] for p in ("D2", "D4"))
+        on, off = (dict(do="Output", target=out, value=x) for x in ("On", "Off"))
+        when = dict(left=key, op="is", right=1)
+        steps = [on, dict(do="Wait", ms=5), dict(do="Repeat", count=3)]
+        rule(d, dict(type="Start"), steps, name="blink", when=when, **{"else": [off]})
+        nodes, links = logic.diagram(d, d["rules"][0])
+        self.assertEqual([n["at"][0] for n in nodes], ["trigger", "when", "then", "then", "then", "else"])
+        self.assertEqual([x[2] for x in links if x[2]], ["True", "False"])
+        self.assertIn((4, 2, ""), links)
+        self.load(d)
+        window = self.ui.rules()
+        self.assertEqual({tuple(at) for at in window.boxes.values()}, {n["at"] for n in nodes})
+        self.assertEqual(window.drawn.get(), "blink")
+        window.close()
 
     def test_condition_tree(self):
         d = make(D2=button())

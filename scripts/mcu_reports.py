@@ -5,8 +5,10 @@ import mcu_clocks
 import mcu_tim
 import mcu_advanced
 import mcu_logic
+import mcu_parts
 import mcu_resources
 import json
+from collections import Counter
 from pathlib import Path
 from mcu_devices import BOARDS
 from mcu_model import validate, signals, COMPONENTS
@@ -132,6 +134,11 @@ def notes(d):
     for c in d["components"]:
         if c.get("options"):
             yield c["type"] + " " + json.dumps(c["options"])
+    for c in d["components"]:
+        for name, unit, _, value in mcu_parts.bound(c):
+            yield f"{c['type']} {name} in {unit} x {c['options'].get('scale', '1')} goes to {mcu_logic.label(d, value)}"
+    counts = Counter(c["type"] for c in d["components"])
+    yield from (f"Bill of materials: {n} x {name}" for name, n in counts.items())
     yield from mcu_logic.notes(d)
     for claim in mcu_resources.allocations(d):
         if claim.kind != "pin":

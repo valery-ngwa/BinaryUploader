@@ -132,6 +132,10 @@ def identity(d):
     # Rules refer to objects by ID, so those IDs have to stay while the firmware contains rules.
     firmware = [r for r in spec.pop("rules", []) if r.get("enabled")]
     variables = spec.pop("variables", [])
+    for v in variables:
+        if v.get("keep") is False:
+            del v["keep"]
+    spec.pop("power", None)  # The power budget is a calculation, not firmware.
     if firmware or variables:
         spec["logic"] = dict(
             rules=[{k: v for k, v in r.items() if k not in ("name", "enabled")} for r in firmware],
@@ -159,7 +163,7 @@ def unknown(d):
     import mcu_model
     import mcu_tim
 
-    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules"}
+    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power"}
     yield from (k for k in d if k not in known)
     pin = {*mcu_model.pin_config(), "id", "button", "touch", "pwm"}
     for kind, key, c in objects(d):

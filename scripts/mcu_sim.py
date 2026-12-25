@@ -4,6 +4,8 @@ Engine follows bench_logic.h step by step, with the same order and the same inte
 test_mcu_logic.py feeds both the same input and compares every output.
 """
 
+import re
+
 import mcu_logic as logic
 import mcu_project
 import mcu_pwm
@@ -151,13 +153,21 @@ class Sequence:
         self.running = self.loops = self.at = self.wait = self.owner = 0
         self.branch, self.step = "", 0
         self.queued = self.pulse = self.ramp = None
+        self.resting = False
 
 
 class Engine:
     """levels maps pins to 0 or 1, readings maps pins to ADC or touch values (None when unavailable)."""
 
-    def __init__(self, d, start=0):
+    def __init__(self, d, start=0, stored=None):
         self.d = d
+        self.stored = dict(stored or {})  # Values of stored variables, by ID. They survive a restart.
+        self.writes = 0
+        self.dirty = False
+        self.changed = self.waiting = 0
+        self.rest = self.asleep = None
+        self.line = ""
+        self.stays = {}
         self.clock = start % WRAP
         self.inputs = logic.buttons(d)
         self.rules = logic.rules(d)
@@ -192,6 +202,13 @@ class Engine:
         self.sequences = {r["id"]: Sequence() for r in self.rules}
         self.crossing = {r["id"]: [0, 0] for r in self.rules}
         self.timers = {}
+        self.watched = {
+            r["trigger"]["source"]
+            for r in self.rules
+            if r["trigger"]["type"] == "State" and r["trigger"]["event"] != "After"
+        }
+        self.entered = {}
+        self.keep = [v["id"] for v in logic.variables(d) if v["keep"]]
         self.queue = []
         self.started = self.lost = False
         self.sample_at = 0
@@ -216,9 +233,17 @@ class Engine:
         changed = not v.known or v.value != value
         if not v.low <= value <= v.high:
             return False
+        watched = value_id in self.watched
+        if changed and v.known and watched:
+            self.emit("leave", value_id, v.value, 0)
         v.value, v.at, v.known = value, self.clock, 1
         if changed:
             self.emit(value_id, "", 0, 0)
+            self.entered[value_id] = self.clock
+            if watched:
+                self.emit("enter", value_id, value, 0)
+            if value_id in self.keep:
+                self.changed = self.clock
             text = f"{logic.label(self.d, value_id)} = {logic.value_text(self.d, value_id, value)}"
             self.record("set", value_id, value, text=text)
         return True
@@ -256,6 +281,88 @@ class Engine:
             return int(running == right)
         known, value = self.read(left)
         return int(OPS[c["op"]](value, right)) if known else 2
+
+    # ---- messages, storage and sleep
+
+    def receive(self, text):
+        """Take received characters like bench_receive."""
+        for c in text:
+            if c in "\r\n":
+                if 0 < len(self.line) <= 47:
+                    self.message(self.line)
+                self.line = ""
+            elif len(self.line) <= 47:
+                self.line += c
+
+    def message(self, line):
+        for r in self.first:
+            t = r["trigger"]
+            if t["type"] != "Message":
+                continue
+            if t["store"]:
+                found = re.fullmatch(re.escape(t["text"]) + " (-?[0-9]{1,9})", line)
+                if found and self.set(t["store"], int(found[1])):
+                    self.emit("rule", r["id"], 0, 0)
+            elif line == t["text"]:
+                self.emit("rule", r["id"], 0, 0)
+
+    def unsaved(self):
+        return any(self.variables[k].known and self.stored.get(k) != self.variables[k].value for k in self.keep)
+
+    def commit(self):
+        self.dirty = False
+        if self.unsaved():
+            self.stored.update({k: self.variables[k].value for k in self.keep if self.variables[k].known})
+            self.writes += 1
+            self.waiting = self.clock
+            self.record("saved", text="Stored variables saved")
+
+    def store(self):
+        if not self.unsaved():
+            self.dirty = False
+            return
+        if not self.dirty:
+            self.dirty, self.waiting = True, self.clock
+        quiet = elapsed(self.clock, self.changed) >= logic.SAVE_QUIET
+        if quiet or elapsed(self.clock, self.waiting) >= logic.SAVE_LATEST:
+            self.commit()
+
+    def restful(self):
+        """Go to sleep when a rule asked for it and nothing is in progress."""
+        step, _, since = self.rest
+        busy = bool(self.queue) or any(s.pulse for s in self.sequences.values())
+        busy = busy or any(x.ms for x in self.dimmers.values())
+        busy = busy or any(
+            not b.ready or b.raw != b.stable or b.clicks or (b.mode == 0 and b.stable) for b in self.buttons
+        )
+        if busy:
+            if elapsed(self.clock, since) >= logic.SLEEP_PATIENCE:
+                self.rest = None
+                self.record("blocked", text="Sleep given up, something was still in progress")
+            return
+        self.commit()
+        self.record("sleep", text=f"{step['mode']} sleep")
+        self.asleep = self.clock, dict(self.levels)
+
+    def wake(self, now):
+        """False while the chip still sleeps."""
+        step = self.rest[0]
+        since, levels = self.asleep
+        moved = step["mode"] == "Light" and self.levels != levels
+        if not moved and not (step["ms"] and elapsed(now, since) >= step["ms"]):
+            return False
+        if step["mode"] == "Deep":
+            log, trace, levels, readings = self.log, self.trace, self.levels, self.readings
+            self.__init__(self.d, now, self.stored)
+            self.log, self.trace, self.levels, self.readings = log, trace, levels, readings
+            self.trace.append((self.clock, "Restart after deep sleep"))
+            return True
+        self.clock, self.rest, self.asleep = now, None, None
+        for i, b in enumerate(self.buttons):
+            if i not in self.touches:
+                b.ready = 0
+        self.record("wake", int(moved), text="Awake, " + ("an input changed" if moved else "time is over"))
+        return True
 
     # ---- outputs
 
@@ -306,6 +413,8 @@ class Engine:
         if s.running:
             self.release(s)
             self.trace.append((self.clock, f"Rule {logic.label(self.d, key)} cancelled"))
+        if self.rest and self.rest[1] == key:
+            self.rest = None
         s.running, s.queued = 0, None
 
     def start(self, r, branch):
@@ -320,7 +429,7 @@ class Engine:
                 s.queued = branch
                 return
             self.cancel(r["id"])
-        s.branch, s.step, s.loops, s.running = branch, 0, 0, 1
+        s.branch, s.step, s.loops, s.running, s.resting = branch, 0, 0, 1, False
         self.trace.append((self.clock, f"Rule {r['name']} runs {branch}"))
         self.run(r)
 
@@ -328,7 +437,7 @@ class Engine:
         s = self.sequences[r["id"]]
         self.steps(r, s)
         if not s.running and s.queued:
-            s.branch, s.queued, s.step, s.loops, s.running = s.queued, None, 0, 0, 1
+            s.branch, s.queued, s.step, s.loops, s.running, s.resting = s.queued, None, 0, 0, 1, False
             self.steps(r, s)
 
     def pause(self, s, ms):
@@ -377,6 +486,21 @@ class Engine:
                 self.cancel(step["target"])
                 if step["target"] == r["id"]:
                     return
+            elif do == "Send":
+                known, value = self.read(step["source"]) if step["source"] else (1, None)
+                text = step["text"] + (" unknown" if not known else "" if value is None else f" {value}")
+                self.record("send", text, text=f'Send "{text}"')
+            elif do == "Save":
+                self.commit()
+            elif do == "Sleep":
+                if not s.resting:
+                    s.resting = True
+                    if not self.rest:
+                        self.rest = step, r["id"], self.clock
+                if self.rest:
+                    s.at, s.wait = self.clock, 0
+                    return
+                s.resting = False
             elif do == "Repeat":
                 s.loops += 1
                 if not step["count"] or s.loops < step["count"]:
@@ -417,13 +541,22 @@ class Engine:
         elif state[0] == 3 and rearm:
             state[0] = 1
 
-    def matches(self, r, source, event):
+    def matches(self, r, source, event, state):
         t = r["trigger"]
         if t["type"] == "Button":
             return isinstance(source, int) and self.inputs[source][1]["id"] == t["source"] and event == t["event"]
         if t["type"] == "Variable":
             return source == t["source"]
-        return source == "rule" and event == self.leader[r["id"]]
+        if t["type"] == "State" and t["event"] != "After":
+            return source == t["event"].lower() and event == t["source"] and state == t["value"]
+        found = source == "rule" and event == self.leader[r["id"]]
+        return found and (t["type"] != "State" or self.stayed(t))
+
+    def stayed(self, t):
+        v = self.variables[t["source"]]
+        return bool(
+            v.known and v.value == t["value"] and elapsed(self.clock, self.entered[t["source"]]) >= t["ms"]
+        )
 
     def dispatch(self, item):
         source, event, state, ms = item
@@ -431,7 +564,7 @@ class Engine:
         go = [
             (r, ("else", "then", "unavailable")[self.test(r["when"])])
             for r in self.rules
-            if self.matches(r, source, event)
+            if self.matches(r, source, event, state)
         ]
         if isinstance(source, int):
             pin, c, _ = self.inputs[source]
@@ -440,12 +573,23 @@ class Engine:
             self.start(r, branch)
 
     def poll(self, now=None):
+        if self.asleep:
+            self.wake(self.clock if now is None else now % WRAP)
+            return
         if now is not None:
             self.clock = now % WRAP
         if not self.started:
             self.timers = {r["id"]: self.clock for r in self.first if r["trigger"]["type"] == "Timer"}
             for v in self.variables.values():
                 v.at = self.clock
+            for key in self.keep:
+                v = self.variables[key]
+                if key in self.stored and v.low <= self.stored[key] <= v.high:
+                    v.value, v.known = self.stored[key], 1
+            for key, v in self.variables.items():
+                self.entered[key] = self.clock
+                if key in self.watched and v.known:
+                    self.emit("enter", key, v.value, 0)
             self.sample_at = (self.clock - logic.SAMPLE_MS) % WRAP
             for r in self.first:
                 if r["trigger"]["type"] == "Start":
@@ -470,6 +614,12 @@ class Engine:
             if r["trigger"]["type"] == "Threshold":
                 self.cross(r)
         for r in self.first:
+            if r["trigger"]["type"] == "State" and r["trigger"]["event"] == "After":
+                stayed = self.stayed(r["trigger"])
+                if stayed and not self.stays.get(r["id"]):
+                    self.emit("rule", r["id"], 0, 0)
+                self.stays[r["id"]] = stayed
+        for r in self.first:
             if r["trigger"]["type"] == "Timer":
                 late, ms = elapsed(self.clock, self.timers[r["id"]]), r["trigger"]["ms"]
                 if late >= ms:
@@ -486,13 +636,17 @@ class Engine:
         if self.lost:
             self.lost = False
             self.record("overflow", text="Event queue full, events were lost")
+        if self.keep:
+            self.store()
+        if self.rest:
+            self.restful()
 
 
 # ---- scripted preview ------------------------------------------------------------------------------
 
 HELP = (
     "One line per change: time in ms, name, value. Buttons take press or release, ADC and touch inputs a "
-    "number, variables a value or unknown. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
+    "number, variables a value or unknown. message is received text. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
 )
 
 
@@ -513,12 +667,15 @@ def parse(d, text):
             continue
         try:
             when = int(words[0])
-            target, value = names[words[1].lower()], words[2].strip().lower()
+            if words[1].lower() == "message" and "message" not in names:
+                target, value = "message", words[2].strip()
+            else:
+                target, value = names[words[1].lower()], words[2].strip().lower()
         except (ValueError, IndexError, KeyError):
             raise ValueError(f"Line {n}: use a time in ms, a known name and a value.") from None
         if not 0 <= when <= 3600000:
             raise ValueError(f"Line {n}: use a time from 0 to 3600000 ms.")
-        out.append((when, target, _value(d, target, value, n)))
+        out.append((when, target, value if target == "message" else _value(d, target, value, n)))
     return sorted(out, key=lambda x: x[0])
 
 
@@ -552,9 +709,15 @@ def play(d, script, length):
     active = {p: b["active"] == "HIGH" for p, _, b in logic.buttons(d)}
     waiting = list(script)
     for now in range(length + 1):
-        engine.clock = now
+        if not engine.asleep:
+            engine.clock = now
         while waiting and waiting[0][0] <= now:
             _, target, value = waiting.pop(0)
+            if target == "message":
+                engine.trace.append((now, f'Message "{value}"' + (" lost during sleep" if engine.asleep else "")))
+                if not engine.asleep:
+                    engine.receive(value + "\n")
+                continue
             kind, key = ids[target]
             if kind == "variable":
                 if value is None:

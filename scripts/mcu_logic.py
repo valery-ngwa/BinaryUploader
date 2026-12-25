@@ -11,6 +11,7 @@ Rule
 
 from copy import deepcopy
 
+import mcu_power
 import mcu_project
 import mcu_pwm
 from mcu_devices import BOARDS
@@ -33,18 +34,23 @@ BUTTON = dict(
 TOUCH = dict(press=20, release=10, direction="Falling")
 
 TYPES = ("Whole number", "Yes / No", "State")
-VARIABLE = dict(name="value", type="Whole number", low=0, high=100, initial=0, known=True, age=0, unit="")
+VARIABLE = dict(name="value", type="Whole number", low=0, high=100, initial=0, known=True, age=0, unit="", keep=False)
 
-TRIGGERS = ("Button", "Threshold", "Timer", "Start", "Variable")
+TRIGGERS = ("Button", "Threshold", "Timer", "Start", "Variable", "State", "Message")
+MOVES = ("Enter", "Leave", "After")
 OPS = (">", ">=", "<", "<=")
 COMPARE = ("==", "!=") + OPS
-STEPS = ("Output", "Pulse", "PWM", "Wait", "Check", "Variable", "Callback", "Cancel", "Repeat")
+STEPS = ("Output", "Pulse", "PWM", "Wait", "Check", "Variable", "Callback", "Cancel", "Send", "Save", "Sleep", "Repeat")
 POLICIES = ("Ignore", "Restart", "Queue")
 BRANCHES = ("then", "else", "unavailable")
 RULE = dict(name="rule", enabled=False, priority=50, policy="Ignore")
 SAMPLE_MS = 20  # ADC and touch sampling period of the generated firmware.
 LONGEST = 86400000  # One day. Keeps every elapsed time far below the wrap of the millisecond counter.
 RAMP = 60000
+SAVE_QUIET = 2000  # Stored variables are written this long after their last change,
+SAVE_LATEST = 60000  # or this long after the first unsaved change. A failed write is repeated after it too.
+SLEEP_PATIENCE = 10000  # How long a pulse, ramp or pressed button may delay sleep.
+MESSAGE = 40
 RULES = VARIABLES = LENGTH = 32
 
 
@@ -111,6 +117,9 @@ STEP = dict(
     Variable=dict(target="", op="Set", value=0),
     Callback=dict(id="", name="my_action"),
     Cancel=dict(target=""),
+    Send=dict(text="hello", source=""),
+    Save=dict(),
+    Sleep=dict(mode="Light", ms=10000),
     Repeat=dict(count=0),
 )
 TRIGGER = dict(
@@ -119,6 +128,8 @@ TRIGGER = dict(
     Timer=dict(ms=1000),
     Start=dict(),
     Variable=dict(source=""),
+    State=dict(source="", event="Enter", value=0, ms=1000),
+    Message=dict(text="", store=""),
 )
 
 
@@ -133,6 +144,8 @@ def check(d):
             _shape(c["touch"], TOUCH, f"touch settings for {p}")
         if "pwm" in c:
             mcu_pwm.check(c["pwm"])
+    if "power" in d:
+        mcu_power.check(d["power"])
     for key in ("variables", "rules"):
         items = d.get(key, [])
         if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
@@ -266,6 +279,42 @@ def outputs(d):
     )
 
 
+def sleeps(d):
+    """Sleep steps of the enabled rules."""
+    return [s for r in rules(d) for _, _, s in steps(r) if s["do"] == "Sleep"]
+
+
+def kept(d):
+    """Indexes of the variables that survive a restart."""
+    return [i for i, v in enumerate(variables(d)) if v["keep"]]
+
+
+def uses(d, kind):
+    """True when an enabled rule has this trigger or step."""
+    return any(r["trigger"]["type"] == kind or any(s["do"] == kind for _, _, s in steps(r)) for r in rules(d))
+
+
+def serial(d):
+    """True when the generated firmware connects Message and Send to the serial port by itself."""
+    return d["framework"] == "Arduino" and (d["diagnostic"] or "UART" not in d["buses"])
+
+
+def calibrate(idle, touched):
+    """Touch settings from raw readings. Raises ValueError when they do not separate clearly."""
+    if min(len(idle), len(touched)) < 20:
+        raise ValueError("Collect at least 20 readings in each state.")
+    middle = lambda x: sorted(x)[len(x) // 2]
+    base, noise = middle(idle), max(idle) - min(idle)
+    rising = middle(touched) > base
+    # The weakest reading while touched decides, apart from the few taken while the finger moved.
+    strengths = sorted((x - base) * (1 if rising else -1) for x in touched)
+    weakest = strengths[len(strengths) // 10]
+    press, release = weakest * 6 // 10, weakest * 3 // 10
+    if weakest < 6 or release <= noise:
+        raise ValueError(f"Touch changes the value by {weakest}, but it also moves by {noise} while idle.")
+    return dict(press=press, release=release, direction="Rising" if rising else "Falling")
+
+
 def label(d, value):
     """Readable name for an ID."""
     kind, key = mcu_project.ids(d).get(value, ("", ""))
@@ -336,6 +385,13 @@ def trigger_text(d, t):
         return "every " + duration(t["ms"])
     if kind == "Variable":
         return label(d, t["source"]) + " changes"
+    if kind == "State":
+        name, value = label(d, t["source"]), value_text(d, t["source"], t["value"])
+        if t["event"] == "After":
+            return f"{name} was {value} for {duration(t['ms'])}"
+        return f"{name} {t['event'].lower()}s {value}"
+    if kind == "Message":
+        return f'message "{t["text"]}"' + (f" with a number for {label(d, t['store'])}" if t["store"] else "")
     return "start-up"
 
 
@@ -363,6 +419,12 @@ def step_text(d, s):
         return f"call {s['name']}"
     if do == "Cancel":
         return f"cancel {name}"
+    if do == "Send":
+        return f'send "{s["text"]}"' + (f" and {label(d, s['source'])}" if s["source"] else "")
+    if do == "Save":
+        return "save the stored variables"
+    if do == "Sleep":
+        return f"{s['mode'].lower()} sleep " + (f"for {duration(s['ms'])}" if s["ms"] else "until an input changes")
     return f"run this {s['count']} times in total" if s["count"] else "repeat until cancelled"
 
 
@@ -377,6 +439,46 @@ def rule_text(d, r):
     return text + "."
 
 
+def diagram(d, r):
+    """Boxes and arrows of a rule. Returns nodes {kind, text, column, row, at} and links (from, to, label).
+
+    The layout is computed from the rule, so the table and the diagram can never disagree.
+    """
+    r = _complete(r)
+    nodes = [dict(kind="trigger", text=trigger_text(d, r["trigger"]), column=0, row=0, at=("trigger", 0))]
+    links = []
+    source = 0
+    if r["when"]:
+        nodes.append(dict(kind="condition", text=condition_text(d, r["when"]), column=1, row=0, at=("when", 0)))
+        links.append((0, 1, ""))
+        source = 1
+    row = 0
+    entry = {}
+    checks = []
+    for branch, word in zip(BRANCHES, ("True", "False", "Unavailable")):
+        before, text = source, word if r["when"] else ""
+        if branch != "then" and not r["when"]:
+            before = None  # Reached only from a check.
+        for i, s in enumerate(r[branch]):
+            node = dict(kind="step", text=step_text(d, s), column=source + 1 + i, row=row, at=(branch, i))
+            nodes.append(node)
+            here = len(nodes) - 1
+            entry.setdefault(branch, here)
+            if before is not None:
+                links.append((before, here, text))
+            if s["do"] == "Check" and branch != "unavailable":
+                checks.append(here)
+            if s["do"] == "Repeat" and i:
+                links.append((here, entry[branch], ""))
+            before, text = here, ""
+        row += bool(r[branch])
+    if "unavailable" in entry:
+        # A check in the first column of its branch has no room for an arrow, so it is only noted.
+        for n in checks:
+            nodes[n]["text"] += " (else: unavailable branch)"
+    return nodes, links
+
+
 def where_used(d, value):
     """Names of the rules, enabled or not, that mention an ID."""
     out = []
@@ -385,6 +487,7 @@ def where_used(d, value):
         mcu_project._collect({k: v for k, v in r.items() if k != "id"}, found)
         if value in found:
             out.append(r["name"])
+    out += [c["type"] for c in d["components"] if value in c.get("options", {}).values()]
     return out
 
 
@@ -400,7 +503,7 @@ def duplicate_rule(d, index):
 
 def busy_steps(items):
     """True when a list of steps takes time, so that repeating it cannot block the main loop."""
-    return any(s["do"] in ("Wait", "Pulse") or (s["do"] == "PWM" and s["ms"]) for s in items)
+    return any(s["do"] in ("Wait", "Pulse", "Sleep") or (s["do"] == "PWM" and s["ms"]) for s in items)
 
 
 def _immediate(r):
@@ -410,7 +513,7 @@ def _immediate(r):
             if busy_steps([s]):
                 break
             if s["do"] == "Variable":
-                yield s["target"]
+                yield s["target"], s["value"] if s["op"] == "Set" else None
 
 
 def cycles(d):
@@ -418,9 +521,18 @@ def cycles(d):
     active = rules(d)
     listens = {}
     for r in active:
-        if r["trigger"]["type"] in ("Variable", "Threshold") and not r["trigger"].get("dwell"):
-            listens.setdefault(r["trigger"]["source"], []).append(r["id"])
-    edges = {r["id"]: [q for v in _immediate(r) for q in listens.get(v, [])] for r in active}
+        t = r["trigger"]
+        if t["type"] in ("Variable", "Threshold") and not t.get("dwell"):
+            listens.setdefault(t["source"], []).append((r["id"], None))
+        if t["type"] == "State" and t["event"] != "After":
+            # Entering needs exactly this value. Leaving needs any other value.
+            only = t["value"]
+            test = (lambda x, v=only: x == v) if t["event"] == "Enter" else (lambda x, v=only: x != v)
+            listens.setdefault(t["source"], []).append((r["id"], test))
+    edges = {
+        r["id"]: [q for v, x in _immediate(r) for q, test in listens.get(v, []) if test is None or test(x)]
+        for r in active
+    }
     names = {r["id"]: r["name"] for r in active}
     found, done = [], set()
 
@@ -527,6 +639,23 @@ def _check_trigger(d, t):
         raise ValueError("needs a timer period from 1 ms to one day")
     if kind == "Variable":
         _target(d, t["source"], ("variable",))
+    if kind == "State":
+        if full(_target(d, t["source"], ("variable",)), VARIABLE)["type"] != "State":
+            raise ValueError(f"needs a State variable instead of {label(d, t['source'])}")
+        _in_range(d, t["source"], t["value"])
+        if t["event"] not in MOVES or not 1 <= t["ms"] <= LONGEST:
+            raise ValueError("has invalid state settings")
+    if kind == "Message":
+        _check_text(t["text"])
+        if t["store"] and full(_target(d, t["store"], ("variable",)), VARIABLE)["type"] == "State":
+            raise ValueError("cannot store a received number in a State variable")
+
+
+def _check_text(text):
+    if not 1 <= len(text) <= MESSAGE or text != text.strip() or not (text.isascii() and text.isprintable()):
+        raise ValueError(f"needs a text of 1 to {MESSAGE} plain characters without outer spaces")
+    if text.upper().startswith("BF1"):
+        raise ValueError("uses BF1, which is reserved for the live test")
 
 
 def _check_step(d, s, last):
@@ -574,8 +703,34 @@ def _check_step(d, s, last):
             raise ValueError("has a callback without an ID")
         if not valid_label(s["name"]):
             raise ValueError("needs a callback name with only letters, digits and underscores")
+    if do == "Send":
+        _check_text(s["text"])
+        if s["source"]:
+            _target(d, s["source"], ("variable",))
+        if not serial(d) and d["framework"] != "ESP-IDF":
+            raise ValueError("can send only with Arduino, without a UART bus, or with ESP-IDF")
+    if do == "Save" and not kept(d):
+        raise ValueError("saves, but no variable is set to survive a restart")
+    if do == "Sleep":
+        _check_sleep(d, s)
     if do == "Repeat" and (not last or not 0 <= s["count"] <= 60000):
         raise ValueError("can repeat only as the last step, at most 60000 times")
+
+
+def _check_sleep(d, s):
+    if s["mode"] not in ("Light", "Deep") or not (0 if s["mode"] == "Light" else 10) <= s["ms"] <= LONGEST:
+        raise ValueError("needs a sleep time from 10 ms to one day, or 0 for light sleep until an input changes")
+    if BOARDS[d["board"]].family != "ESP":
+        raise ValueError("sleeps, which is available for ESP32 boards only")
+    if d["diagnostic"]:
+        raise ValueError("sleeps, which would disconnect the live test. Turn off diagnostics")
+    if d["system"].get("watchdog"):
+        raise ValueError("sleeps, which is not possible with the task watchdog")
+    inputs = [c for _, c, _ in buttons(d) if c["mode"] == "Input"]
+    if not s["ms"] and not inputs:
+        raise ValueError("sleeps until an input changes, but there is no input with button behaviour")
+    if any(c["irq"] != "None" for c in inputs):
+        raise ValueError("sleeps, but an input that wakes the chip also has an interrupt")
 
 
 def _writers(d, r):
@@ -645,6 +800,11 @@ def validate(d, error, warn):
             error("", text + " has an invalid range or initial value.")
         if not 0 <= v["age"] <= LONGEST:
             error("", text + " has an invalid maximum age.")
+        if v["keep"]:
+            if v["age"]:
+                error("", text + " cannot both expire and survive a restart.")
+            if not BOARDS[d["board"]].family.startswith("AVR") and BOARDS[d["board"]].family != "ESP":
+                error("", text + " can survive a restart only on ESP32 and ATmega boards.")
     if not used(d):
         return
     reason = unsupported(d)
@@ -698,6 +858,21 @@ def validate(d, error, warn):
     for loop in cycles(d):
         error("", "Rules trigger each other without a delay: " + " > ".join(loop + loop[:1]) + ".")
     _conflicts(d, active, error, warn)
+    if kept(d) and BOARDS[d["board"]].family.startswith("AVR"):
+        warn("", "Stored variables use EEPROM addresses 0 to 543. Keep other EEPROM data above them.")
+    if uses(d, "Message") and not serial(d):
+        warn("", "Pass received characters to bench_receive in user.h. This framework has no automatic input.")
+    if (uses(d, "Message") or uses(d, "Send")) and serial(d) and not d["diagnostic"]:
+        for p in BOARDS[d["board"]].routes.get("UART", "").split():
+            if p in d["pins"]:
+                error(p, "Messages use Serial, which needs this pin.")
+    if sleeps(d):
+        if any(c["mode"] == "PWM" for c in d["pins"].values()):
+            warn("", "PWM signals stop while the chip sleeps.")
+        if any(s["mode"] == "Deep" for s in sleeps(d)):
+            warn("", "Deep sleep restarts the program. Outputs float until then, so check the circuit.")
+        if uses(d, "Message"):
+            warn("", "Messages that arrive during sleep are lost.")
 
 
 def _conflicts(d, active, error, warn):
@@ -733,6 +908,8 @@ def memory(d):
         + 20 * len(dimmed)
         + 6 * len(analog(d))
         + 20
+        + (50 if uses(d, "Message") else 0)
+        + (5 * len(kept(d)) + 24 if kept(d) else 0)
     )
 
 
@@ -762,5 +939,7 @@ def notes(d):
     for r in d.get("rules", []):
         state = "" if r.get("enabled") else " (disabled)"
         yield f"Rule {r['name']}{state}: {rule_text(d, r)}"
+    if d.get("power", {}).get("states"):
+        yield from ("Power budget: " + line for line in mcu_power.describe(d["power"]))
     if used(d):
         yield f"Event runtime uses about {memory(d)} bytes of RAM (estimate)"

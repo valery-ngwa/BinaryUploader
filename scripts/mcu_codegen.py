@@ -230,16 +230,17 @@ def arduino(d, b, out):
         if c["type"] in DISPLAYS:
             for k in ("width", "height", "rotation"):
                 head.append(f"constexpr int bf_{k}_{i} = {int(opts.get(k,'0'))};")
-        if c["type"] in ("I2C LCD", "OLED display"):
+        if c["type"] in ("I2C LCD", "OLED display", "BME280 sensor"):
             head.append(f"constexpr uint8_t bf_address_{i} = {int(c['value'],0)};")
         mcu_parts.generate(i, c, head, init, d)
     if d["diagnostic"]:
         head.append(diagnostics(d))
     service = mcu_ports.arduino(d, head, init)
     after, events = mcu_logic_c.attach(d, b, out, head, init, symbol)
-    head.extend(['#include "user.h"'] + after)
+    sensing, calls = mcu_parts.services(d)
+    head.extend(['#include "user.h"'] + after + sensing)
     init.append("user_setup();")
-    loop = ("bf_poll(); " if d["diagnostic"] else "") + events
+    loop = ("bf_poll(); " if d["diagnostic"] else "") + calls + events
     return (
         "\n".join(head)
         + "\n\nvoid setup() {\n  "
@@ -381,12 +382,23 @@ def hal(d, b, out):
 
 def diagnostics(d):
     out = [
+        *(["static void bench_receive(char c);"] if mcu_logic.uses(d, "Message") else []),
         "static void bf_poll() {",
         "  if (!Serial.available()) return;",
         "  String cmd = Serial.readStringUntil('\\n'); cmd.trim();",
         '  if (cmd == "BF1 HELLO") { Serial.println("BF1 READY '
         + token(d)
         + '"); Serial.println("BF1 CAPS MEMORY"); return; }',
+        *(
+            [
+                '  if (!cmd.startsWith("BF1")) {',
+                "    for (unsigned i = 0; i < cmd.length(); ++i) bench_receive(cmd[i]);",
+                "    bench_receive('\\n'); return;",
+                "  }",
+            ]
+            if mcu_logic.uses(d, "Message")
+            else []
+        ),
         '  if (!cmd.startsWith("BF1 ' + token(d) + ' ")) return;',
         "  cmd.remove(0, 21);",
     ]
