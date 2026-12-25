@@ -1,4 +1,4 @@
-# MCU Configurator in Bench Flasher 1.21.0
+# MCU Configurator in Bench Flasher 1.22.0
 
 ## Workspace
 
@@ -18,9 +18,27 @@ F1 selects Device. F2 toggles the left panel and F3 toggles the right panel. F4 
 4. Add optional wiring templates under **Parts**. Configure each signal first. SPI devices need separate chip selects configured as outputs initially HIGH. Display settings record controller, dimensions, rotation and control pins. Touch uses a separate template. I2C devices share one bus and need distinct addresses.
 5. **Validate** checks applied settings. Select a pin-specific issue to locate it. Resolve errors before generation. Warnings call out shared hardware and boot pins. Check power, external circuitry, pin limits, boot conditions and actual board wiring independently.
 6. **Save** stores the editable JSON configuration. Keep this outside your generated folder. **Report** writes a printable PDF with a connector diagram, a CSV table, Markdown or JSON. **Generate** opens a searchable file preview. **Export** takes a parent directory and creates a project subfolder.
-7. Put custom initialization and loop code in `src/user.h`. Regeneration preserves that file and rejects edits to other managed files. Keep a backup. Use a fresh folder for a different framework. Review any existing code before building it.
+7. Put custom initialization and loop code in `src/user.h`. Regeneration preserves that file and rejects edits to other managed files. See [Saving, regenerating and recovery](#saving-regenerating-and-recovery). Use a fresh folder for a different framework. Review any existing code before building it.
 8. **Device > Toolchain settings** checks PlatformIO. Change the executable via **Build & Upload** in the main window. **Build** selects the generated project there and starts a background compilation. Check the **Build** panel for errors and memory usage. PlatformIO downloads missing packages on demand. The offline pack includes Core. Board compilers and frameworks may need internet access.
 9. **Flash** compiles and uploads after confirmation. Check the selected port for AVR and ESP. Generated projects use the board profile's upload speed. STM32 uses the PlatformIO project uploader and requires the correct probe. The app checks the environment and available ESP chip information. It cannot prove which physical board is attached.
+
+## Saving, regenerating and recovery
+
+**Moving a signal.** Select a configured pin and press **Move**. The list shows every pin that can take the signal, and the reason why the others cannot. Its label, settings and the parts wired to it move along. One **Undo** reverts the whole change.
+
+**Older projects.** Version 1.22 stores a permanent ID with each signal, bus and part. Projects from earlier versions open normally and their file stays unchanged. The first **Save** asks whether to upgrade the file, which keeps the original as `name.format1.json`, or to save an upgraded copy. Firmware that is already on a board still matches after the upgrade. Versions before 1.22 cannot open an upgraded project. A project from a newer version opens as read-only text.
+
+**Unknown settings.** Fields that this version does not know are kept in the file and listed as warnings. They have no effect on the generated code.
+
+**Exporting again.** When an export would replace files, a review window lists each file with its differences. Nothing is written until you press **Apply changes**. `src/user.h` is never replaced. An export is blocked if a generated file was edited elsewhere or if the folder belongs to a different project. A duplicated project counts as different, so export it to its own folder. If a write fails, the previous files are restored. **Configuration > Restore previous export** undoes the last write to a folder and keeps files that you edited since.
+
+**Changes by other programs.** If another window or editor changed the project file after you opened it, **Save** does not overwrite it and offers to save your version separately.
+
+**Recovering edits.** Unsaved edits are stored about a second after each change. After a crash or power loss the configurator lists them at the next start. **Compare** shows the differences to the saved file, **Recover as copy** opens the draft without touching the original, and **Discard** deletes it.
+
+Drafts and the last 20 backups of each folder are in `%LOCALAPPDATA%\BenchFlasher\mcu`.
+
+The **Summary** panel starts with a list of used pins, timers, DMA channels and other resources. **Device > Compatibility matrix** shows what each board and framework offers and which builds were recorded. Background and known gaps are in [PHASE_5A_AUDIT.md](PHASE_5A_AUDIT.md).
 
 ## Profile coverage
 
@@ -138,7 +156,7 @@ The AVR timers and Uno32 SPI use their native peripheral hardware. General DMA c
 
 ### Alternate routes on additional boards
 
-Choose **Buses**, select a bus, choose its signals and click **Enable**. Use **System > Peripherals / DMA** to choose DMA resources after enabling the corresponding buses. Validate with F4 before exporting. Review PINS.md and check the board revision before connecting hardware.
+Choose **Buses**, select a bus, choose its signals and click **Enable**. Use **System > Peripherals / DMA** to choose DMA resources after enabling the corresponding buses. Validate with F4 before exporting. Export a **Report** and check the board revision before connecting hardware.
 
 | Target | Available routes |
 | --- | --- |
@@ -259,7 +277,7 @@ The 30 profiles expose selected routes. Full alternate-function matrices, arbitr
 
 For **ESP-IDF**, select the board and ESP-IDF framework, turn off sleep, then enable **Live test > Generate diagnostics**. Build and flash the project. Connect the board's UART0 USB-to-serial bridge at 115200 8N1. On boards with two USB connectors, use the one labeled UART. Native USB CDC and USB Serial/JTAG do not carry these commands. Close other serial programs, select the COM port and press **Handshake**. Keep UART0 dedicated to diagnostics. The project ID changes when you edit the configuration. Rebuild and flash again after changes.
 
-Use READ for digital inputs, output pad levels and raw ADC readings. HIGH, LOW and TOGGLE affect push-pull outputs. PWM accepts 0–255 and HZ changes the shared LEDC timer for all configured PWM channels from 100 to 40000 Hz. SCAN probes 7-bit I²C addresses 8–119. UART checks an extra port with flow control disabled. CAN reads one pending TWAI frame when configured. Live changes are temporary. Review PINS.md and disconnect external loads before flashing. Keep user_loop short so the firmware can answer the heartbeat.
+Use READ for digital inputs, output pad levels and raw ADC readings. HIGH, LOW and TOGGLE affect push-pull outputs. PWM accepts 0–255 and HZ changes the shared LEDC timer for all configured PWM channels from 100 to 40000 Hz. SCAN probes 7-bit I²C addresses 8–119. UART checks an extra port with flow control disabled. CAN reads one pending TWAI frame when configured. Live changes are temporary. Review the **Report** and disconnect external loads before flashing. Keep user_loop short so the firmware can answer the heartbeat.
 
 For Pico SDK projects, enable **Live test > Generate diagnostics**, disable sleep, flash with BOOTSEL, then select the new USB serial port after reboot. USB CDC leaves both hardware UARTs available. Test a UART with TX connected to RX and flow control disabled. SCAN uses I2C0. ADC DMA reads report the final sample of the last block. The handshake validates the project ID before enabling commands. This ID detects configuration mismatches and provides no authentication.
 
@@ -294,7 +312,7 @@ While connected, Bench Flasher repeats the BF1 handshake every three seconds. A 
 
 ### Protocol
 
-Messages are ASCII with LF termination. The host sends `BF1 HELLO`. Firmware responds with `BF1 READY <id>`. The ID is the first 16 hexadecimal characters of SHA-256 over Python's sorted JSON configuration with both timestamps omitted. It identifies configuration compatibility only. Reconnects require another handshake.
+Messages are ASCII with LF termination. The host sends `BF1 HELLO`. Firmware responds with `BF1 READY <id>`. The ID is the first 16 hexadecimal characters of SHA-256 over Python's sorted JSON configuration in project format 1, with both timestamps and all object IDs omitted. It identifies configuration compatibility only. Reconnects require another handshake.
 
 Rebuild and flash diagnostics after migrating a 1.6 or 1.7 project. New configuration fields affect the compatibility ID.
 
@@ -305,4 +323,5 @@ After a match send `BF1 <id> <command>`. Valid examples for appropriately config
 1. Register a Board in `mcu_devices.py` under its Target ID. Record the revision and references, ordered connectors, numbered package pads, memory, voltage, reserved pins, boot warnings, and supported functions and routes. Check both the schematic and the framework variant.
 2. For new package geometries extend `mcu_view.layout`. For new families supply framework and platform mappings, safe clock presets in `mcu_clocks.py`, constraints in `mcu_model.py` and tested generator code in `mcu_codegen.py`. Check the upload transport in `bench_mcu.py` before enabling Flash.
 3. Add package and known-pin assertions in `test_mcu.py`. Run `python -m unittest discover -s scripts`. Compile representative exports with `pio run` for every enabled framework. Verify real hardware separately, including boot, uploads, serial reconnects, pin levels, timers and peripheral traffic.
-4. Install `requirements-build.txt` in the packaging interpreter. ReportLab handles PDFs. Rebuild with `installer\build_installer.ps1` in PowerShell.
+4. A new setting must keep old projects valid. Give it a default, leave it out of `mcu_project.identity` while it has that default, and add a step to `mcu_project.STEPS` if stored data has to change. Record builds with `python scripts/mcu_compat.py harvest <log folder>`.
+5. Install `requirements-build.txt` in the packaging interpreter. ReportLab handles PDFs. Rebuild with `installer\build_installer.ps1` in PowerShell.
