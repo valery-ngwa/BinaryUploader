@@ -364,6 +364,7 @@ for cls in (Releases, Batches, RealBuild):
     for name in dir(test_mcu_project.Folder):
         if name.startswith("test_") and name not in vars(cls):
             setattr(cls, name, None)
+del cls  # Otherwise the last class is found and run twice.
 
 
 if __name__ == "__main__":

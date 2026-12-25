@@ -895,7 +895,7 @@ def validate_resources(d, b, error, result):
     for text, owners, others in mcu_catalog.requirements(d, b):
         for other in others:
             result.append(("Warning", "", f"{', '.join(owners)}: {other} was requested, but {text} is used."))
-    mcu_parts.validate(d, b, error)
+    mcu_parts.validate(d, b, error, lambda p, msg: result.append(("Warning", p, msg)))
 
 
 # Optional driver generation is explicit per component.

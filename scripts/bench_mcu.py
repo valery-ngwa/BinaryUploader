@@ -139,6 +139,7 @@ class Configurator:
         ]:
             editor.add_command(label=title, command=lambda n=name: getattr(self.desk, n)())
         menu.add_cascade(label="Editor", menu=editor)
+        menu.add_command(label="Drivers", command=self.drivers)
         menu.add_command(label="Wiring", command=self.wiring)
         menu.add_command(label="Debug", command=self.debug)
         menu.add_command(label="Releases", command=self.releases)
@@ -343,6 +344,23 @@ class Configurator:
             self.inspector = bench_mcu_track.InspectWindow(self)
         self.inspector.win.lift()
         return self.inspector
+
+    def driver_settings(self, index):
+        import mcu_driver
+        from types import SimpleNamespace
+
+        from bench_mcu_driver import UseDialog
+
+        try:
+            p = mcu_driver.check(self.data["components"][index]["package"])
+        except ValueError as exc:
+            return self.error(f"This driver package cannot be changed here. {exc}")
+        UseDialog(SimpleNamespace(ui=self, fill=lambda: None), p, index)
+
+    def drivers(self):
+        from bench_mcu_driver import DriversWindow
+
+        return DriversWindow(self)
 
     def wiring(self):
         from bench_mcu_wiring import WiringWindow
@@ -2682,6 +2700,8 @@ class Configurator:
             if items.curselection():
                 index = items.curselection()[0]
                 item = self.data["components"][index]
+                if "package" in item:
+                    return self.driver_settings(index)
                 if item["type"] == custom:
                     return bench_mcu_project.CustomPart(self, index)
                 self.part_settings(deepcopy(item), index)

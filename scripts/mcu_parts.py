@@ -1,6 +1,7 @@
 """Opt-in Arduino drivers. Only known dependencies and checked values enter source files."""
 
 import mcu_catalog
+import mcu_driver
 
 DRIVERS = {
     "OLED display": ("SSD1306", "adafruit/Adafruit SSD1306@2.5.13"),
@@ -38,6 +39,8 @@ SCREENS = {"OLED display": 4, "I2C LCD": 2}  # Lines that can show a variable.
 
 def bound(c):
     """(option, unit, call, variable ID) of each reading that goes to a variable."""
+    if mcu_driver.KEY in c:
+        return mcu_driver.bound(c)
     o = c.get("options", {})
     return [(*r, o[r[0]]) for r in SENSORS.get(c["type"], ([], 0))[0] if o.get(r[0])]
 
@@ -87,17 +90,20 @@ def supported(kind, b):
     return kind in DRIVERS
 
 
-def validate(d, b, error):
+def validate(d, b, error, warn=lambda pin, text: None):
     seen = set()
     owners = {}
     for c in d["components"]:
-        _check_links(d, c, error)
+        if mcu_driver.KEY in c:
+            mcu_driver.validate(d, c, b, error, warn)
+        else:
+            _check_links(d, c, error)
         for *_, value in bound(c) if c.get("driver") else ():
             if value in owners:
                 error(c["pin"], "Two sensors write the same variable.")
             owners[value] = c
     for c in d["components"]:
-        if not c.get("driver"):
+        if not c.get("driver") or mcu_driver.KEY in c:
             continue
         kind = c["type"]
         p = c["pin"]
@@ -201,6 +207,11 @@ def services(d):
             "  if (isnan(value) || fabs(value) > 1e8f || !bench_set(id, lround(value))) bench_invalidate(id);\n}"
         )
     for i, c in parts:
+        if mcu_driver.KEY in c:
+            text, call = mcu_driver.generate(i, c)
+            code.append(text)
+            calls += call
+            continue
         obj = f"bf_part_{i}"
         if c["type"] in SENSORS:
             o = c.get("options", {})

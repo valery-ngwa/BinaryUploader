@@ -32,7 +32,7 @@ BUS_FIELDS = {
     *("id", "pins", "rate", "mode", "dma", "target", "width", "address_bits", "cs", "pullups"),
     *("format", "order", "rx", "tx", "RTS", "CTS"),
 }
-COMPONENT_FIELDS = {"id", "type", "pin", "value", "driver", "options", "profile"}
+COMPONENT_FIELDS = {"id", "type", "pin", "value", "driver", "options", "profile", "package"}
 
 
 class NewerSchema(ValueError):
