@@ -152,11 +152,11 @@ def differences(old, new):
 
 def wiring(old, new):
     """Rows (signal, old pin, old contact, new pin, new contact) for everything that is wired differently."""
-    from mcu_devices import BOARDS
+    import mcu_board
     from mcu_model import roles
 
     def places(d):
-        b, out = BOARDS[d["board"]], {}
+        b, out = mcu_board.of(d), {}
         for p, c in d["pins"].items():
             out[c["id"], ""] = (c["label"] or p, p, b.position(p))
         for bus, c in d["buses"].items():

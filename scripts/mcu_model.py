@@ -162,6 +162,10 @@ def decode(raw):
         raise ValueError("Invalid advanced settings.")
     if d.get("layout", "") not in ("", mcu_export.MODULES):
         raise ValueError("Unknown export layout.")
+    if "board_profile" in d:
+        import mcu_board
+
+        mcu_board.check(d["board_profile"])
     if type(d.get("trace", False)) is not bool:
         raise ValueError("Invalid trace setting.")
     if not isinstance(d.get("libraries", []), list):
@@ -341,6 +345,10 @@ def validate(d):
     validate_resources(d, b, error, result)
     if d["schema"] > 1:
         mcu_logic.validate(d, error, lambda p, msg: result.append(("Warning", p, msg)))
+    if "board_profile" in d:
+        import mcu_board
+
+        mcu_board.validate(d, error, lambda p, msg: result.append(("Warning", p, msg)))
     import mcu_resources
 
     reported = {p for level, p, _ in result if level == "Error"}

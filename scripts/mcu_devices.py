@@ -36,6 +36,7 @@ class Board:
     chip: str = ""
     analog_only: tuple = ()
     ball_ids: str = ""
+    places: tuple = ()  # Contacts of an own board: (x, y, contact, signal)
     pins: list = field(init=False)
 
     def __post_init__(self):
@@ -64,7 +65,7 @@ class Board:
         )
 
     def position(self, pin):
-        if self.family == "Pico":
+        if self.family == "Pico" and not self.places:
             return ", ".join(
                 str(i if k == "Left" else 41 - i)
                 for k, row in self.rows.items()

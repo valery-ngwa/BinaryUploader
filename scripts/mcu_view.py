@@ -48,6 +48,9 @@ def layout(b, package):
                 x, y = n - i, 0
             yield x, y, str(i + 1), p
         return
+    if b.places:
+        yield from b.places
+        return
     for col, (key, row) in enumerate(b.rows.items()):
         for i, p in enumerate(row):
             x, y = col * 7, i
@@ -77,6 +80,8 @@ def category(b, p, d, errors, signals):
     if p in ("GND", "VSS", "VSSA", "AGND"):
         return "Ground"
     if p in ("VIN", "VBAT", "VBUS", "VSYS", "RAW", "5V", "3V3", "VDD", "VCC", "AVCC", "VDDA", "IOREF"):
+        return "Power"
+    if b.places and p not in b.pins and p != "NC":
         return "Power"
     if p in b.reserved or p not in b.pins:
         return "Reserved"
@@ -297,13 +302,13 @@ class Pinout:
                     font=("Segoe UI", -min(11, int(step * 0.85))),
                     tags=tag,
                 )
-            if i == "1":
+            if i == "1" or b.places and i.endswith(".1"):
                 c.create_oval(X - width - 5, Y - 2, X - width - 1, Y + 2, fill="#ffca28", outline="")
             for item in c.find_withtag(tag):
                 self.targets[(item,)] = (p, tip)
 
         # Measure the center label against the actual pin rectangles after rotation.
-        if len(b.rows) <= 2 or self.view.get() == "Package":
+        if len(b.rows) <= 2 and not b.places or self.view.get() == "Package":
             caption = b.package if self.view.get() == "Package" else "Header map"
             lines = b.model.rsplit("-", 2)
             short = lines[0] + "\n" + "-".join(lines[1:]) if len(lines) == 3 else b.model

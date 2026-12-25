@@ -23,11 +23,13 @@ import mcu_parts
 import bench_icons
 import mcu_tim
 import mcu_advanced
+import mcu_board
 import mcu_idf
 import mcu_ports
 from mcu_view import Pinout
 import mcu_logic
 import mcu_pwm
+import bench_mcu_board
 import bench_mcu_desk
 import bench_mcu_logic
 import bench_mcu_project
@@ -80,6 +82,7 @@ class Configurator:
         self.draft_timer = None
         self.logic = None
         self.calibration = None
+        self.own_board = None, None
         self.stale_job = None  # A job started for a project that is no longer open.
         self.built = ""
         self.pin = ""
@@ -119,6 +122,7 @@ class Configurator:
             label="Profile sources",
             command=lambda: self.error_info(self.board.sources + "\n" + self.board.docs),
         )
+        device.add_command(label="Own boards...", command=lambda: bench_mcu_board.BoardsWindow(self))
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         menu.add_command(label="Rules", command=self.rules)
@@ -620,7 +624,11 @@ class Configurator:
 
     @property
     def board(self):
-        return BOARDS[self.data["board"]]
+        if mcu_board.KEY not in self.data:
+            return BOARDS[self.data["board"]]
+        if self.own_board[0] is not self.data:
+            self.own_board = self.data, mcu_board.of(self.data)
+        return self.own_board[1]
 
     def filter(self):
         self.ids = [

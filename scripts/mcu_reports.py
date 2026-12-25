@@ -5,19 +5,19 @@ import mcu_clocks
 import mcu_tim
 import mcu_advanced
 import mcu_logic
+import mcu_board
 import mcu_catalog
 import mcu_parts
 import mcu_resources
 import json
 from collections import Counter
 from pathlib import Path
-from mcu_devices import BOARDS
 from mcu_model import validate, signals, roles, AUX, COMPONENTS
 from mcu_view import layout, category, COLORS
 
 
 def rows(d):
-    b = BOARDS[d["board"]]
+    b = mcu_board.of(d)
     buses = signals(d)
     yield [
         "Physical pin",
@@ -55,7 +55,7 @@ def rows(d):
 
 def wiring(d):
     """One row per terminal of each part. Supply and ground are listed, but they are not GPIO."""
-    b = BOARDS[d["board"]]
+    b = mcu_board.of(d)
     yield ["Part", "Terminal", "Board pin", "Position", "Signal", "Connection", "Notes"]
     for n, c in enumerate(d["components"], 1):
         kind = COMPONENTS.get(c["type"], ("", "", ""))[0]
@@ -99,7 +99,7 @@ def inventory(d):
 
 
 def notes(d):
-    b = BOARDS[d["board"]]
+    b = mcu_board.of(d)
     yield d["name"] + " / " + d["framework"] + " / " + str(d["clock"]) + " MHz"
     yield from b.summary().splitlines()
     yield b.sources
@@ -241,7 +241,7 @@ def pdf(d, path):
     from reportlab.lib.colors import HexColor
 
     c = Canvas(str(path), pagesize=(842, 595), invariant=1)
-    b = BOARDS[d["board"]]
+    b = mcu_board.of(d)
 
     def title(text):
         c.setFillColor(HexColor("#16324f"))

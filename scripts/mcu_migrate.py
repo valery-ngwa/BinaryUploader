@@ -91,6 +91,8 @@ def migrate(d, board, fw, locks=None, cancelled=lambda: False):
         items.append(Item("", "Logic voltage", f"{a.volts} V", f"{b.volts} V", ADAPT, "Check every connected part. A higher level can damage the new board."))
     if d["framework"] != fw:
         items.append(Item("", "Framework", d["framework"], fw, ADAPT, "Your own code in user.h may use functions that the new framework does not have. It is not copied."))
+    if "board_profile" in d:
+        items.append(Item("", "Own board", d["board_profile"]["name"], "", UNKNOWN, "The new project starts with the plain device. Choose an own board for it under Device."))
     if not same_chip:
         lost = [k for k in ("system", "dividers", "advanced", "tim2") if d[k] and d[k] != model.new(d["board"])[k]]
         if lost:
