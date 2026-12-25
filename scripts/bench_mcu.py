@@ -139,6 +139,7 @@ class Configurator:
         ]:
             editor.add_command(label=title, command=lambda n=name: getattr(self.desk, n)())
         menu.add_cascade(label="Editor", menu=editor)
+        menu.add_command(label="Wiring", command=self.wiring)
         menu.add_command(label="Debug", command=self.debug)
         menu.add_command(label="Libraries", command=lambda: bench_mcu_project.LibraryWindow(self))
         menu.add_command(label="Power budget", command=lambda: PowerDialog(self))
@@ -341,6 +342,11 @@ class Configurator:
             self.inspector = bench_mcu_track.InspectWindow(self)
         self.inspector.win.lift()
         return self.inspector
+
+    def wiring(self):
+        from bench_mcu_wiring import WiringWindow
+
+        return WiringWindow(self)
 
     def debug(self):
         import os

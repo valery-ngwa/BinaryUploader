@@ -154,6 +154,10 @@ def check(d):
             mcu_pwm.check(c["pwm"])
     if "power" in d:
         mcu_power.check(d["power"])
+    if "wiring" in d:
+        import mcu_wiring
+
+        mcu_wiring.check(d["wiring"])
     mcu_tasks.check(d)
     mcu_link.check(d)
     mcu_measure.check_records(d.get("calibrations", []))
