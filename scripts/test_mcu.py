@@ -273,7 +273,7 @@ class ExpandedTargets(unittest.TestCase):
                         buses.remove("UART1")
                     d = m.assign(d, buses)
                     files = gen.files(d)
-                    self.assertEqual(m.decode(files["config.json"]), d)
+                    self.assertEqual(m.decode(files["config.json"]), m.decode(json.dumps(d)))
                     if fw == "Pico SDK":
                         self.assertNotIn("platformio.ini", files)
                         self.assertIn("set(PICO_BOARD " + key + " ", files["CMakeLists.txt"])
@@ -722,7 +722,7 @@ class Profiles(unittest.TestCase):
 
     def test_invalid_data(self):
         for change in [
-            dict(schema=2),
+            dict(schema=99),
             dict(board="missing"),
             dict(system={"timer_hz": True}),
             dict(pins={"D4": {"label": 42}}),

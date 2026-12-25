@@ -26,7 +26,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 # Single source of truth for the version. installer\build_installer.ps1 reads this line.
-APP_VERSION = "1.21.0"
+APP_VERSION = "1.22.0"
 APP_NAME = "Bench Flasher"
 log = logging.getLogger("bench_flasher")
 
@@ -2084,6 +2084,9 @@ class Flasher:
         if self.tests_tab.running:
             self.tests_tab.stop()
         log.info("%s closed", APP_NAME)
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists():
+            editor.end_draft()  # The user already answered the save question.
         self.root.destroy()
 
     def cancel_operation(self, confirm=True):

@@ -2,6 +2,7 @@
 
 import json
 import mcu_pico
+import mcu_project
 import mcu_ports
 import mcu_clocks
 import mcu_parts
@@ -20,7 +21,8 @@ def now():
 def new(board="uno", name="MyBoard"):
     b = BOARDS[board]
     return dict(
-        schema=1,
+        schema=mcu_project.SCHEMA,
+        project_id=mcu_project.fresh("project"),
         board=board,
         name=name,
         model=b.model,
@@ -70,16 +72,30 @@ def pin_config(mode="Input", **values):
     return {**defaults, **values}
 
 
+def typed(c, defaults):
+    """True when every known field has the type of its default. Unknown fields are allowed."""
+    return all(type(v) is type(defaults[k]) for k, v in c.items() if k in defaults)
+
+
 def decode(raw):
+    """Read schema 1 or 2 and fill in defaults. Unknown fields are kept."""
     d = json.loads(raw)
-    if not isinstance(d, dict) or d.get("schema") != 1 or str(d.get("board")) not in BOARDS:
+    schema = d.get("schema") if isinstance(d, dict) else None
+    if type(schema) is int and schema > mcu_project.SCHEMA:
+        raise mcu_project.NewerSchema(
+            f"This project uses format {schema}. This version edits formats up to {mcu_project.SCHEMA}."
+        )
+    if type(schema) is not int or schema < 1 or str(d.get("board")) not in BOARDS:
         raise ValueError("Unknown project schema or board.")
     if not isinstance(d.get("ports", {}), dict) or any(
         type(v) != int for v in d.get("ports", {}).values()
     ):
         raise ValueError("Invalid peripheral settings.")
     defaults = new(str(d["board"]))
-    for key in ("pins", "board", "name", "framework"):
+    defaults["schema"] = schema
+    if schema == 1:
+        del defaults["project_id"]
+    for key in ("pins", "board", "name", "framework") + (("project_id",) if schema > 1 else ()):
         if key not in d:
             raise ValueError(f"Missing {key}")
     for k, v in defaults.items():
@@ -90,9 +106,7 @@ def decode(raw):
         if d[key] != defaults[key]:
             raise ValueError("Board metadata mismatch.")
     for p, c in d["pins"].items():
-        if not isinstance(c, dict) or any(
-            k not in pin_config() or type(v) is not type(pin_config()[k]) for k, v in c.items()
-        ):
+        if not isinstance(c, dict) or not typed(c, pin_config()):
             raise ValueError(f"Invalid pin settings for {p}")
         d["pins"][p] = pin_config(**c)
     if d["framework"] not in BOARDS[d["board"]].frameworks:
@@ -139,14 +153,13 @@ def decode(raw):
         type(v) is not int or v <= 0 for v in d["dividers"].values()
     ):
         raise ValueError("Invalid clock dividers.")
-    if set(d["tim2"]) != set(mcu_tim.DEFAULT) or any(
-        type(d["tim2"][k]) is not type(v) for k, v in mcu_tim.DEFAULT.items()
-    ):
+    if set(mcu_tim.DEFAULT) - set(d["tim2"]) or not typed(d["tim2"], mcu_tim.DEFAULT):
         raise ValueError("Invalid timer settings.")
-    if set(d["advanced"]) != set(mcu_advanced.DEFAULT) or any(
-        type(d["advanced"][k]) is not type(v) for k, v in mcu_advanced.DEFAULT.items()
-    ):
+    if set(mcu_advanced.DEFAULT) - set(d["advanced"]) or not typed(d["advanced"], mcu_advanced.DEFAULT):
         raise ValueError("Invalid advanced settings.")
+    if schema > 1:
+        mcu_project.check_ids(d)
+        mcu_project.fill_ids(d, d["project_id"])
     return d
 
 
@@ -166,16 +179,18 @@ def resolutions(b, fw):
     return (b.adc_bits,)
 
 
-def save(path, d):
-    import tempfile
+def save(path, d, expected=None):
+    """Write a project safely and return the digest of the file. See mcu_store.save for expected."""
+    import mcu_store
 
-    path = Path(path)
-    d["modified"] = now()
-    text = json.dumps(d, indent=2)
+    if d["schema"] == mcu_project.SCHEMA:
+        mcu_project.fill_ids(d)
+    updated = dict(d, modified=now())
+    text = json.dumps(updated, indent=2)
     decode(text)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf8") as f:
-        f.write(text)
-    Path(f.name).replace(path)
+    digest = mcu_store.save(path, text, expected)
+    d["modified"] = updated["modified"]
+    return digest
 
 
 def valid_label(s):
@@ -219,7 +234,7 @@ def validate(d):
             mcu_advanced.describe(d, b)
         except ValueError as exc:
             error("", str(exc))
-    elif d["advanced"] != mcu_advanced.DEFAULT:
+    elif any(d["advanced"][k] != v for k, v in mcu_advanced.DEFAULT.items()):
         error("", "Advanced timer and PLL settings require STM32Cube.")
     if d["advanced"]["source"] == "Auto" and d["clock"] not in mcu_clocks.options(b, d["framework"]):
         error("", "Select a supported CPU clock.")
@@ -312,6 +327,16 @@ def validate(d):
         if p in b.warning:
             result.append(("Warning", p, b.warning[p] + ". Check external connections."))
     validate_resources(d, b, error, result)
+    import mcu_resources
+
+    reported = {p for level, p, _ in result if level == "Error"}
+    messages = " ".join(msg for level, _, msg in result if level == "Error")
+    for claim, other in mcu_resources.conflicts(d):
+        if {claim.pin, other.pin} & reported or claim.name in messages:
+            continue
+        error(claim.pin, f"{claim.name}: {claim.text} conflicts with {other.text}.")
+    for path in mcu_project.unknown(d):
+        result.append(("Warning", "", f"{path} is not used by this version. It is kept in the file."))
     return result
 
 

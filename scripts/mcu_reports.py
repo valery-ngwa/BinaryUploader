@@ -4,6 +4,7 @@ import csv
 import mcu_clocks
 import mcu_tim
 import mcu_advanced
+import mcu_resources
 import json
 from pathlib import Path
 from mcu_devices import BOARDS
@@ -130,6 +131,9 @@ def notes(d):
     for c in d["components"]:
         if c.get("options"):
             yield c["type"] + " " + json.dumps(c["options"])
+    for claim in mcu_resources.allocations(d):
+        if claim.kind != "pin":
+            yield f"Resource {claim.kind}: {claim.name} / {claim.text}"
     for item in validate(d):
         yield " ".join(item)
 

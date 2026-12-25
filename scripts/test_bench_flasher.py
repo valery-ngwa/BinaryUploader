@@ -3,7 +3,10 @@
 These tests do not erase or flash a connected board.
 """
 
+import atexit
+import os
 import queue
+import shutil
 import sys
 import tempfile
 import time
@@ -14,6 +17,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bench_flasher as flasher
+
+# Locks, backups and drafts of the tests stay away from the real application data.
+os.environ["BENCH_FLASHER_STATE"] = tempfile.mkdtemp(prefix="bench-state-")
+atexit.register(shutil.rmtree, os.environ["BENCH_FLASHER_STATE"], True)
 
 
 def close_window(root):

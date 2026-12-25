@@ -1,7 +1,8 @@
 """PlatformIO project writers. Only fixed identifiers and validated scalars enter C/C++."""
 
+from dataclasses import dataclass
+import difflib
 from pathlib import Path
-import hashlib
 from mcu_clocks import hal_clock
 import mcu_hal
 import mcu_avr
@@ -11,8 +12,10 @@ import mcu_idf
 import mcu_ports
 import mcu_parts
 import json
+import mcu_store
 from mcu_devices import BOARDS
 from mcu_model import decode, validate, timer, AUX, DISPLAYS, COMPONENTS
+from mcu_project import token
 
 
 def symbol(pin, c):
@@ -21,11 +24,6 @@ def symbol(pin, c):
 
 def value(p):
     return p[2:] if p.startswith("IO") else p[1:] if p.startswith("D") else p
-
-
-def token(d):
-    spec = {k: v for k, v in d.items() if k not in ("created", "modified")}
-    return hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def files(d):
@@ -470,49 +468,143 @@ def diagnostics(d):
     return "\n".join(out + ['  Serial.println("BF1 ERROR");', "}"])
 
 
-def export(d, folder):
-    folder = Path(folder)
-    content = files(d)
-    manifest = folder / ".bench-generated.json"
-    old = {}
-    if folder.is_symlink() or (folder.exists() and not manifest.exists() and any(folder.iterdir())):
-        raise ValueError("Choose an empty project directory.")
-    if manifest.exists():
-        old = json.loads(manifest.read_text(encoding="utf8"))
-        if not isinstance(old, dict):
-            raise ValueError("Invalid generated file list")
+MANIFEST = ".bench-generated.json"
+USER = "src/user.h"
 
-    def digest(path):
-        return hashlib.sha256(path.read_bytes()).hexdigest()
 
-    if (
-        d["framework"] == "ESP-IDF"
-        and "sdkconfig.defaults" in old
-        and (folder / "sdkconfig.defaults").is_file()
-        and (folder / "sdkconfig.defaults").read_text() != content["sdkconfig.defaults"]
-    ):
-        raise ValueError(
-            "Choose a new export folder for changed SDK settings to avoid reusing cached sdkconfig."
+@dataclass
+class Change:
+    """One file of an export. action is create, update, same, keep or blocked."""
+
+    name: str
+    action: str
+    text: str = ""
+    old: str = ""
+    reason: str = ""
+
+    def diff(self):
+        lines = difflib.unified_diff(
+            self.old.splitlines(), self.text.splitlines(), "on disk", "new", lineterm=""
         )
-    pending = {}
+        return "\n".join(lines)
+
+
+@dataclass
+class Plan:
+    """What an export will do. Nothing is written until apply is called with it."""
+
+    folder: Path
+    changes: list
+    problems: list
+    expected: dict
+
+    @property
+    def updates(self):
+        return [c for c in self.changes if c.action == "update"]
+
+
+def _undated(d):
+    return {k: v for k, v in d.items() if k not in ("created", "modified")}
+
+
+def _config(path):
+    """The project stored in an export folder, or None when it cannot be read."""
+    try:
+        return decode(path.read_text(encoding="utf8"))
+    except (OSError, ValueError):
+        return None
+
+
+def plan(d, folder):
+    """Compare the generated project with a folder. Read-only.
+
+    A generated file may be replaced only when three things agree: its name is one this project
+    generates, its content still matches the digest recorded at the last export, and config.json in the
+    folder belongs to this project. The list of files in the folder is never enough on its own.
+    """
+    folder = Path(folder)
+    if mcu_store.pending(folder):
+        raise mcu_store.Interrupted(f"An earlier write to {folder} was interrupted. Restore it first.")
+    content = files(d)
+    d = decode(content["config.json"])  # The frozen copy that these files were generated from.
+    manifest = folder / MANIFEST
+    problems, changes = [], []
+    if folder.is_symlink() or manifest.is_symlink():
+        problems.append("Choose a regular output folder.")
+        return Plan(folder, changes, problems, {})
+    if folder.exists() and not manifest.exists() and any(folder.iterdir()):
+        problems.append("Choose an empty project directory.")
+        return Plan(folder, changes, problems, {})
+    expected = {MANIFEST: mcu_store.file_digest(manifest)}
+    old = {}
+    if manifest.exists():
+        try:
+            old = json.loads(manifest.read_text(encoding="utf8"))
+        except ValueError:
+            old = None
+        if not isinstance(old, dict):
+            problems.append("Invalid generated file list")
+            return Plan(folder, changes, problems, expected)
+        disk = _config(folder / "config.json")
+        if disk and disk.get("project_id") and d.get("project_id"):
+            same = disk["project_id"] == d["project_id"]
+        else:
+            # Folders written before format 2 have no project ID.
+            same = disk is None or (disk["board"], disk["name"]) == (d["board"], d["name"])
+        if not same:
+            problems.append("This folder belongs to a different project. Choose a new export folder.")
+        if set(old) - set(content):
+            problems.append("Choose a fresh folder for this framework.")
     for name, text in content.items():
         path = folder / name
         if path.is_symlink() or path.parent.is_symlink():
-            raise ValueError("Choose a regular output folder.")
-        if path.exists():
-            if name == "src/user.h":
-                continue
-            if name == "config.json" and decode(path.read_text(encoding="utf8")) == d:
-                pass
-            elif old.get(name) != digest(path):
-                raise ValueError(f"Preserving {name}. Choose an empty export directory.")
-        pending[path] = text
-    if set(old) - set(content) or manifest.is_symlink():
-        raise ValueError("Choose a fresh folder for this framework.")
-    for path, text in pending.items():
-        path.parent.mkdir(exist_ok=True, parents=True)
-        path.write_text(text, encoding="utf8")
-    manifest.write_text(
-        json.dumps({n: digest(folder / n) for n in content if n != "src/user.h"}), encoding="utf8"
-    )
-    return folder
+            problems.append("Choose a regular output folder.")
+            continue
+        expected[name] = current = mcu_store.file_digest(path)
+        if not current:
+            changes.append(Change(name, "create", text))
+            continue
+        if name == USER:
+            changes.append(Change(name, "keep", reason="Your code. Never replaced."))
+            continue
+        before = path.read_text(encoding="utf8", errors="replace")
+        change = Change(name, "update", text, before)
+        config = _config(path) if name == "config.json" else None
+        if before == text or (config and _undated(config) == _undated(d)):
+            change.action = "same"
+        elif old.get(name) != current:
+            change.action = "blocked"
+            change.reason = "Changed outside Bench Flasher"
+            problems.append(f"Preserving {name}. Choose an empty export directory.")
+        changes.append(change)
+    sdk = next((c for c in changes if c.name == "sdkconfig.defaults"), None)
+    if sdk and sdk.action == "update" and d["framework"] == "ESP-IDF":
+        problems.append(
+            "Choose a new export folder for changed SDK settings to avoid reusing cached sdkconfig."
+        )
+    return Plan(folder, changes, problems, expected)
+
+
+def apply(todo):
+    """Write a plan. Every file is checked again first, and a failure restores the previous files."""
+    if todo.problems:
+        raise ValueError("\n".join(dict.fromkeys(todo.problems)))
+    writes = {
+        c.name: mcu_store.encode(c.text) for c in todo.changes if c.action in ("create", "update")
+    }
+    recorded = {
+        c.name: mcu_store.digest(writes[c.name]) if c.name in writes else todo.expected[c.name]
+        for c in todo.changes
+        if c.name != USER
+    }
+    data = json.dumps(recorded).encode("utf8")
+    if mcu_store.digest(data) != todo.expected[MANIFEST]:
+        writes[MANIFEST] = data
+    if writes:
+        mcu_store.apply(todo.folder, writes, todo.expected)
+    return todo.folder
+
+
+def export(d, folder):
+    """Plan and write in one call, for new folders and scripts."""
+    return apply(plan(d, folder))

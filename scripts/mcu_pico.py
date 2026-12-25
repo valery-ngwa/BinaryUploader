@@ -497,7 +497,7 @@ def build(app, folder, key, upload):
             if not app.ask_from_worker(
                 "Flash firmware", f"Replace firmware on {key} at {drive} with {image}?"
             ):
-                return "Upload cancelled."
+                raise app.core.Cancelled("Upload cancelled.")
             if not target(drive, key):
                 raise RuntimeError("BOOTSEL target changed.")
             if app.job:

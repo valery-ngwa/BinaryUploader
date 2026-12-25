@@ -13,6 +13,9 @@ from tkinter.scrolledtext import ScrolledText
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from mcu_devices import BOARDS
 import mcu_model as model
+import mcu_project
+import mcu_resources
+import mcu_store
 import mcu_clocks
 import mcu_parts
 import bench_icons
@@ -21,6 +24,13 @@ import mcu_advanced
 import mcu_idf
 import mcu_ports
 from mcu_view import Pinout
+from bench_mcu_dialogs import (
+    CompatibilityWindow,
+    MoveDialog,
+    RecoveryWindow,
+    review_changes,
+    show_text,
+)
 
 
 def button(parent, text, fn):
@@ -55,6 +65,12 @@ class Configurator:
         self.win.protocol("WM_DELETE_WINDOW", self.close)
         self.data = model.new()
         self.path = None
+        self.digest = None  # Digest of the opened file, to notice edits by other programs.
+        self.legacy = False  # The opened file still has an older format.
+        self.draft = None
+        self.draft_timer = None
+        self.stale_job = None  # A job started for a project that is no longer open.
+        self.built = ""
         self.pin = ""
         self.undo = []
         self.redo = []
@@ -71,6 +87,7 @@ class Configurator:
             ("Save as...", lambda: self.save(True)),
             ("Duplicate", self.duplicate),
             ("Rename", self.rename),
+            ("Restore previous export...", self.restore_export),
             ("Reset assignments", self.reset),
         ]:
             file.add_command(label=title, command=fn)
@@ -85,6 +102,7 @@ class Configurator:
             label="Profile sources",
             command=lambda: self.error_info(self.board.sources + "\n" + self.board.docs),
         )
+        device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         self.win.configure(menu=menu)
         self.update_recent()
@@ -205,6 +223,7 @@ class Configurator:
         self.refresh()
         self.theme()
         self.win.bind("<Configure>", self.resize, add="+")
+        self.win.after(400, self.offer_recovery)
 
     def make_toolbar(self):
         self.toolbar = bar = ttk.Frame(self.win, style="McuBar.TFrame", padding=(9, 6))
@@ -265,6 +284,50 @@ class Configurator:
                 self.actions[name] = btn
         self.set_busy(self.app.busy)
 
+    def compatibility(self):
+        CompatibilityWindow(self)
+
+    def offer_recovery(self):
+        """List drafts left by a window that ended without closing."""
+        try:
+            found = mcu_store.abandoned()
+        except OSError:
+            return
+        if found and self.win.winfo_exists():
+            self.recovery = RecoveryWindow(self, found)
+
+    def schedule_draft(self):
+        if self.draft_timer:
+            self.win.after_cancel(self.draft_timer)
+        self.draft_timer = self.win.after(800, self.write_draft)
+
+    def write_draft(self):
+        """Keep unsaved edits in application storage. A project without edits has no draft."""
+        if self.draft_timer:
+            self.win.after_cancel(self.draft_timer)
+            self.draft_timer = None
+        try:
+            if self.data == self.clean:
+                if self.draft:
+                    self.draft.clear()
+                return
+            if self.draft is None:
+                self.draft = mcu_store.Draft()
+            self.draft.write(self.data, self.path, self.digest)
+        except OSError as exc:
+            self.app.status.configure(text=f"Could not save the recovery draft. {exc}")
+
+    def end_draft(self):
+        if self.draft_timer:
+            self.win.after_cancel(self.draft_timer)
+            self.draft_timer = None
+        if self.draft:
+            try:
+                self.draft.close()
+            except OSError:
+                pass
+            self.draft = None
+
     def hide_tip(self, event=None):
         if self.tip_timer:
             self.win.after_cancel(self.tip_timer)
@@ -293,6 +356,8 @@ class Configurator:
         self.tip_timer = self.win.after(450, show)
 
     def set_busy(self, busy):
+        if not busy:
+            self.stale_job = None
         if hasattr(self, "serial_controls"):
             self.update_serial_state()
         btn = self.actions["Cancel"]
@@ -673,7 +738,7 @@ class Configurator:
         def apply():
             if c["locked"] and locked.get():
                 return self.error("Unlock this assignment before editing.")
-            entry = model.pin_config()
+            entry = mcu_project.carry(c, model.pin_config(), model.pin_config())
             try:
                 for k, v in vars.items():
                     entry[k] = type(entry[k])(v.get())
@@ -688,6 +753,8 @@ class Configurator:
         actions.pack(pady=6)
         button(actions, "Apply", apply)
         button(actions, "Reset pin", self.clear_pin)
+        if p in self.data["pins"]:
+            button(actions, "Move...", lambda: MoveDialog(self, p))
 
     def clear_pin(self):
         if self.data["pins"].get(self.pin, {}).get("locked"):
@@ -696,12 +763,25 @@ class Configurator:
         d["pins"].pop(self.pin, None)
         self.commit(d)
 
+    def move_signal(self, source, target):
+        """Move a signal with its wiring references as one undo step."""
+        try:
+            d = mcu_project.move(self.data, source, target)
+        except ValueError as exc:
+            self.error(exc)
+            return False
+        self.pin = target
+        self.commit(d)
+        return True
+
     def commit(self, d):
         if d != self.data:
+            d = mcu_project.fill_ids(deepcopy(d))
             self.undo = (self.undo + [self.data])[-80:]
             self.redo.clear()
             self.data = d
             self.refresh()
+            self.schedule_draft()
 
     def history(self, redo):
         src, dst = (self.redo, self.undo) if redo else (self.undo, self.redo)
@@ -709,6 +789,7 @@ class Configurator:
             dst.append(self.data)
             self.data = src.pop()
             self.refresh()
+            self.schedule_draft()
 
     def refresh(self):
         for key, stack in (("Undo", self.undo), ("Redo", self.redo)):
@@ -718,7 +799,9 @@ class Configurator:
             self.output = None
             self.output_target = target
         self.win.title(
-            f"MCU Configurator  |  {self.data['name']}" + (" *" if self.data != self.clean else "")
+            f"MCU Configurator  |  {self.data['name']}"
+            + (" *" if self.data != self.clean else "")
+            + ("  (older format, file unchanged)" if self.legacy else "")
         )
         self.info.configure(
             text=self.board.summary() + ("\nHeader subset only" if not self.board.pads else "")
@@ -747,7 +830,13 @@ class Configurator:
             w.configure(bg=self.app.palette["field"], fg=self.app.palette["text"])
         self.summary.configure(state="normal")
         self.summary.delete("1.0", "end")
-        self.summary.insert("end", json.dumps(self.data, indent=2))
+        self.summary.insert(
+            "end",
+            "Resources\n"
+            + "\n".join(mcu_resources.table(self.data))
+            + "\n\nConfiguration\n"
+            + json.dumps(self.data, indent=2),
+        )
         self.summary.configure(state="disabled")
         self.edit()
         self.view.draw()
@@ -788,15 +877,24 @@ class Configurator:
 
     def close(self):
         if self.discard():
+            self.end_draft()
             self.win.after_cancel(self.poll_id)
             if self.hello_id:
                 self.win.after_cancel(self.hello_id)
             self.win.destroy()
 
-    def load(self, d, path):
+    def load(self, d, path, digest=None, legacy=False):
+        if self.app.busy and self.app.job is not self.stale_job:
+            # The running job belongs to the project being left. Its output stays in the main window.
+            self.app.append_text(
+                self.console, "\nProject changed. Follow the running task in the main window.\n"
+            )
+            self.stale_job = self.app.job
         self.reset_usage()
         self.output = None
         self.path = path
+        self.digest = digest
+        self.legacy = legacy
         self.connected = self.pending_device = None
         self.attempt += 1
         self.live_state.set("Offline")
@@ -811,6 +909,7 @@ class Configurator:
         self.view.fit()
         self.refresh()
         self.update_recent()
+        self.write_draft()
 
     def new(self):
         if self.discard():
@@ -824,15 +923,16 @@ class Configurator:
             self.commit(dict(self.data, name=name))
 
     def duplicate(self):
-        self.load(
-            deepcopy(dict(self.data, name=self.data["name"] + "_copy", created=model.now())), None
-        )
+        # New IDs, so the copy can never regenerate into the folder of the original.
+        self.load(mcu_project.duplicate(self.data, self.data["name"] + "_copy"), None)
         self.clean = {}
         self.refresh()
+        self.write_draft()
 
     def reset(self):
         if messagebox.askyesno("Reset", "Clear all assignments and settings?", parent=self.win):
-            self.commit(model.new(self.data["board"], self.data["name"]))
+            d = model.new(self.data["board"], self.data["name"])
+            self.commit(dict(d, project_id=self.data["project_id"]))
 
     def update_recent(self):
         if self.path:
@@ -847,29 +947,126 @@ class Configurator:
         path = path or filedialog.askopenfilename(
             parent=self.win, filetypes=[("Configuration", "*.json")]
         )
-        if path:
-            try:
-                self.load(model.decode(Path(path).read_text(encoding="utf8")), path)
-            except (OSError, ValueError) as exc:
-                self.error(exc)
+        if not path:
+            return
+        try:
+            raw = Path(path).read_bytes()
+            text = raw.decode("utf-8-sig")
+            d = model.decode(text)
+        except mcu_project.NewerSchema as exc:
+            return show_text(self, Path(path).name + " (read-only)", f"{exc}\n\n{text}")
+        except (OSError, ValueError) as exc:
+            return self.error(exc)
+        legacy = d["schema"] != mcu_project.SCHEMA
+        # The upgrade happens in memory. The file changes only when the user saves.
+        self.load(mcu_project.migrate(d), path, mcu_store.digest(raw), legacy)
+        if legacy:
+            self.app.status.configure(
+                text="Opened an older project format. The file stays unchanged until you save an upgrade."
+            )
+
+    def recover_write(self, folder):
+        """Offer to undo a write that was interrupted. True when the folder is usable again."""
+        journal = mcu_store.pending(folder)
+        if journal is None:
+            return True
+        if not messagebox.askyesno(
+            "Interrupted write",
+            f"An earlier write to {folder} did not finish. Restore the previous files?",
+            parent=self.win,
+        ):
+            return False
+        return self.roll_back(journal)
+
+    def roll_back(self, journal):
+        try:
+            kept = mcu_store.roll_back(journal)
+        except (OSError, ValueError) as exc:
+            self.error(exc)
+            return False
+        if kept:
+            self.error_info("Kept files that were edited afterwards: " + ", ".join(kept))
+        return True
+
+    def restore_export(self):
+        folder = filedialog.askdirectory(parent=self.win, title="Exported project to restore")
+        if not folder or not self.recover_write(folder):
+            return
+        found = mcu_store.backups(folder)
+        if not found:
+            return self.error_info("There is no backup for this folder.")
+        journal, record = found[0]
+        names = "\n".join(
+            item["name"] + ("" if item["old"] else "  (will be removed)") for item in record["files"]
+        )
+        if messagebox.askyesno(
+            "Restore previous export",
+            f"Undo the last write to {folder}? Files edited since then are kept.\n\n{names}",
+            parent=self.win,
+        ) and self.roll_back(journal):
+            self.app.status.configure(text=f"Restored the previous files in {folder}")
 
     def save(self, copy=False):
         path = None if copy else self.path
+        if path and self.legacy:
+            answer = messagebox.askyesnocancel(
+                "Older project format",
+                "Saving upgrades this project to the current format. Older Bench Flasher versions cannot "
+                "open it afterwards.\n\nYes: upgrade this file and keep the original next to it.\n"
+                "No: leave this file alone and save an upgraded copy.",
+                parent=self.win,
+            )
+            if answer is None:
+                return False
+            if not answer:
+                path = None
+        in_place = bool(path)
         path = path or filedialog.asksaveasfilename(
             parent=self.win, defaultextension=".json", initialfile="config.json"
         )
         if not path:
             return False
         try:
-            model.save(path, self.data)
+            if not self.recover_write(Path(path).parent):
+                return False
+            if in_place and self.legacy:
+                self.keep_original(Path(path))
+            digest = model.save(path, self.data, self.digest if in_place else None)
+        except mcu_store.Stale:
+            if messagebox.askyesno(
+                "Changed on disk",
+                f"{path} was changed by another program after you opened it. Nothing was overwritten.\n\n"
+                "Save your version as a separate file?",
+                parent=self.win,
+            ):
+                return self.save(True)
+            return False
         except (ValueError, OSError) as exc:
             self.error(exc)
             return False
-        self.path = path
+        self.path = str(path)
+        self.digest = digest
+        self.legacy = False
         self.clean = deepcopy(self.data)
+        self.write_draft()
         self.update_recent()
         self.refresh()
         return True
+
+    def keep_original(self, path):
+        """Copy a project file byte for byte before its first upgrade."""
+        raw = path.read_bytes()
+        if mcu_store.digest(raw) != self.digest:
+            raise mcu_store.Stale(f"{path} changed on disk after it was opened.")
+        n = 0
+        while True:
+            target = path.with_name(f"{path.stem}.format1{'-' + str(n) if n else ''}{path.suffix}")
+            if not target.exists():
+                mcu_store.write_atomic(target, raw)
+                return
+            if target.read_bytes() == raw:
+                return
+            n += 1
 
     def signals(self):
         return model.signals(self.data)
@@ -1062,6 +1259,7 @@ class Configurator:
 
         def apply():
             d = deepcopy(self.data)
+            previous = d["buses"].get(key)
             try:
                 d["buses"][key] = dict(
                     pins=[v.get() for v in values],
@@ -1088,6 +1286,7 @@ class Configurator:
                 d["buses"][key].update({k: v.get() for k, v in flow.items()})
             if key == "SPI" and d["framework"] not in ("ESP-IDF", "Pico SDK"):
                 d["buses"][key]["order"] = order.get()
+            d["buses"][key] = mcu_project.carry(previous, d["buses"][key], mcu_project.BUS_FIELDS)
             self.commit(d)
 
         def remove():
@@ -1498,7 +1697,7 @@ class Configurator:
         message.pack(pady=8)
 
         def draft():
-            tim = dict(mode=mode.get(), hz=int(hz.get()), duty=int(duty.get()), invert=invert.get())
+            tim = dict(old, mode=mode.get(), hz=int(hz.get()), duty=int(duty.get()), invert=invert.get())
             return dict(self.data, tim2=tim)
 
         def preview(*_):
@@ -1854,16 +2053,16 @@ class Configurator:
             if not base:
                 return
             folder = Path(base) / self.data["name"]
-            if (folder / ".bench-generated.json").exists() and not messagebox.askyesno(
-                "Regenerate project",
-                f"Replace generated files in {folder}? User code in src/user.h will be kept.",
-                parent=self.win,
-            ):
-                return
         else:
             folder = self.output
         try:
-            self.output = gen.export(self.data, folder)
+            if not self.recover_write(folder):
+                return
+            todo = gen.plan(self.data, folder)
+            # A new folder needs no review. Existing files are shown before anything is replaced.
+            if (todo.updates or todo.problems) and not review_changes(self, todo):
+                return
+            self.output = gen.apply(todo)
             self.app.status.configure(text=f"Exported {self.output}")
             return self.output
         except (OSError, ValueError) as exc:
@@ -1873,6 +2072,7 @@ class Configurator:
         folder = self.export()
         if not folder:
             return
+        self.built = mcu_project.token(self.data)
         app = self.app
         key = self.data["board"]
         if self.board.family == "Pico":
@@ -1925,6 +2125,8 @@ class Configurator:
             meter.configure(value=0)
 
     def log(self, text):
+        if self.stale_job is not None and self.app.job is self.stale_job:
+            return
         self.app.append_text(self.console, text)
         if not isinstance(text, str):
             return
@@ -1940,7 +2142,10 @@ class Configurator:
                 if total:
                     label, meter = self.usage[name]
                     pct = 100 * used / total
-                    label.configure(text=f"{name}  {used/1024:.1f} / {total/1024:g} KiB  ({pct:.1f}%)")
+                    note = "" if self.built in ("", mcu_project.token(self.data)) else "  before last edit"
+                    label.configure(
+                        text=f"{name}  {used/1024:.1f} / {total/1024:g} KiB  ({pct:.1f}%){note}"
+                    )
                     meter.configure(value=min(100, pct))
         self.usage_tail = tail
 
@@ -2373,7 +2578,7 @@ class Configurator:
 
         def accept():
             item.update(driver=init.get(), value=note.get(), pin=signal.get() if signal else "I2C")
-            item["options"] = {k: v.get() for k, v in values.items()}
+            item["options"] = {**opts, **{k: v.get() for k, v in values.items()}}
             parts = self.data["components"].copy()
             if index is None:
                 parts.append(item)
