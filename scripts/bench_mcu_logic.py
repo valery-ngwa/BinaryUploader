@@ -1554,6 +1554,7 @@ class LogicWindow:
             page,
             ("Add...", lambda: VariableDialog(self.ui, logic.fresh_variable(self.ui.data))),
             ("Edit...", self.edit_variable),
+            ("Measurement...", self.edit_measure),
             ("Delete", lambda: self.delete("variables", self.variables)),
         ).pack(side="bottom", anchor="w", pady=(8, 0))
         self.variables.panel.pack(fill="both", expand=True)
@@ -1693,6 +1694,8 @@ class LogicWindow:
             start = logic.value_text(d, v["id"], v["initial"]) if v["known"] else "unknown"
             if v.get("calc") is not None:
                 start = "= " + logic.calculation(d, v)
+            if v.get("measure") is not None:
+                start = "measured from " + logic.label(d, v["measure"].get("source", ""))
             if v["keep"]:
                 start += ", then the stored value"
             used = ", ".join(logic.where_used(d, v["id"]))
@@ -1743,6 +1746,14 @@ class LogicWindow:
         i = self.index("rules", self.rules)
         if i is not None:
             self.editor = RuleDialog(self.ui, self.ui.data["rules"][i])
+
+    def edit_measure(self):
+        from bench_mcu_measure import MeasureDialog
+
+        i = self.index("variables", self.variables)
+        if i is None:
+            return self.ui.error("Choose the variable that takes the measured value first.")
+        MeasureDialog(self.ui, self.ui.data["variables"][i]["id"])
 
     def edit_variable(self):
         i = self.index("variables", self.variables)

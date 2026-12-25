@@ -9,6 +9,7 @@ import re
 import mcu_expr
 import mcu_link
 import mcu_logic as logic
+import mcu_measure
 import mcu_project
 import mcu_pwm
 from mcu_timing import WRAP, elapsed
@@ -216,7 +217,9 @@ class Engine:
         self.ports = [mcu_link.Port(self, d, k) for k in mcu_link.links(d)]
         self.frames = {r["trigger"]["source"]: r["id"] for r in self.first if r["trigger"]["type"] == "Frame"}
         items = logic.variables(d)
-        self.calculated = [(items[i]["id"], items[i]["calc"]) for i in logic.calculated(d)]
+        self.calculated = [(items[i]["id"], items[i].get("calc")) for i in logic.calculated(d)]
+        self.meters = {v["id"]: mcu_measure.Meter(v["measure"]) for v in items if v.get("measure") is not None}
+        self.metered = {}
         self.queue = []
         self.started = self.lost = False
         self.sample_at = 0
@@ -258,6 +261,23 @@ class Engine:
 
     def invalidate(self, value_id):
         self.variables[value_id].known = 0
+
+    def measure(self, key):
+        meter = self.meters[key]
+        late, every = elapsed(self.clock, self.metered[key]), meter.m["every"]
+        if late < every:
+            return
+        self.metered[key] = (self.metered[key] + late // every * every) % WRAP
+        known, x = self.read(meter.m["source"])
+        before = meter.quality
+        keep, value = meter.feed(x if known else None)
+        if value is not None and not self.set(key, value):
+            meter.quality = 4
+        if meter.quality and not keep:
+            self.invalidate(key)
+        if meter.quality != before:
+            text = f"{logic.label(self.d, key)}: {mcu_measure.QUALITY[meter.quality]}"
+            self.record("quality", key, meter.quality, text=text)
 
     def read(self, source):
         """Return (known, value)."""
@@ -639,6 +659,7 @@ class Engine:
                 if key in self.watched and v.known:
                     self.emit("enter", key, v.value, 0)
             self.sample_at = (self.clock - logic.SAMPLE_MS) % WRAP
+            self.metered = {k: (self.clock - x.m["every"]) % WRAP for k, x in self.meters.items()}
             for r in self.first:
                 if r["trigger"]["type"] == "Start":
                     self.emit("rule", r["id"], 0, 0)
@@ -655,6 +676,9 @@ class Engine:
         for port in self.ports:
             port.poll()
         for key, calc in self.calculated:
+            if key in self.meters:
+                self.measure(key)
+                continue
             value = mcu_expr.value(calc, lambda i: (lambda known, x: x if known else None)(*self.read(i)))
             if value is None or not self.set(key, value):
                 self.invalidate(key)
@@ -718,7 +742,7 @@ def parse(d, text):
         c = d["pins"][p]
         names[p.lower()] = names[(c["label"] or p).lower()] = c["id"]
     for v in logic.variables(d):
-        if v.get("calc") is None:
+        if not logic.derived(v):
             names[v["name"].lower()] = v["id"]
     for k in mcu_link.links(d):
         names[k["name"].lower()] = k["id"]

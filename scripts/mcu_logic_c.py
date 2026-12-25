@@ -8,6 +8,7 @@ same behaviour in Python. Change both together.
 import mcu_expr
 import mcu_link
 import mcu_logic as logic
+import mcu_measure
 import mcu_project
 import mcu_pwm
 import mcu_tasks
@@ -439,6 +440,7 @@ class Writer:
         self.calls = logic.uses(d, "Call")
         self.late = logic.late(d)
         self.calculated = logic.calculated(d)
+        self.meters = [i for i in self.calculated if self.variables[i].get("measure") is not None]
         pin_id = lambda p: d["pins"][p]["id"]
         self.reading = {pin_id(p): i for i, p in enumerate(self.analog)}
         self.output = {pin_id(p): i for i, p in enumerate(self.digital)}
@@ -582,9 +584,17 @@ class Writer:
             rules = {r["trigger"]["source"]: i for i, r in self.first if r["trigger"]["type"] == "Frame"}
             yield "\n".join(mcu_link.generate(self.d, self.variable, rules))
         if self.calculated:
-            yield mcu_expr.C
-            yield "static void bf_calculate(void) {\n  bf_num x;"
+            plain = len(self.calculated) > len(self.meters)
+            if self.meters:
+                yield mcu_measure.generate([(i, mcu_measure.full(self.variables[i]["measure"])) for i in self.meters])
+            if plain:
+                yield mcu_expr.C
+            yield "static void bf_calculate(void) {" + "\n  bf_num x;" * plain
             for i in self.calculated:
+                if i in self.meters:
+                    known, value = self.value(self.variables[i]["measure"]["source"])
+                    yield f"  bf_measure({self.meters.index(i)}, {known}, {value});"
+                    continue
                 yield f"  x = {mcu_expr.code(self.variables[i]['calc'], self.value)};"
                 yield f"  if (!x.k || !bf_set({i}, x.v)) bf_variables[{i}].known = 0;"
             yield "}"
@@ -620,7 +630,8 @@ class Writer:
             "   Call them from the main loop only, not from an interrupt. */",
         ]
         for name, (body, other) in cases.items():
-            out.append(f"static inline uint8_t {name} {{\n  switch (id) {{")
+            unused = "\n  (void)value;" if "int32_t value)" in name and len(self.calculated) == len(self.variables) else ""
+            out.append(f"static inline uint8_t {name} {{{unused}\n  switch (id) {{")
             for i, v in enumerate(self.variables):
                 if i in self.calculated and "bench_get" not in name:
                     continue
@@ -799,6 +810,8 @@ static void bf_call(uint8_t i) {
             out.append("        bf_emit(0xfe, n, (uint8_t)bf_variables[n].value, 0);\n    }")
         if sampled:
             out.append(f"    bf_sampled = bf_clock - {logic.SAMPLE_MS};")
+        if self.meters:
+            out.append("    for (n = 0; n < BF_METERS; ++n) { bf_meter_states[n].at = bf_clock - bf_meters[n].every; bench_quality[n] = 1; }")
         if self.d.get("links"):
             out.append(
                 "    for (n = 0; n < BF_LINKS; ++n) {\n      bf_ports[n].cycle = bf_clock - bf_links[n].period;\n"

@@ -13,6 +13,7 @@ from copy import deepcopy
 
 import mcu_expr
 import mcu_link
+import mcu_measure
 import mcu_power
 import mcu_project
 import mcu_pwm
@@ -155,6 +156,7 @@ def check(d):
         mcu_power.check(d["power"])
     mcu_tasks.check(d)
     mcu_link.check(d)
+    mcu_measure.check_records(d.get("calibrations", []))
     for key in ("variables", "rules"):
         items = d.get(key, [])
         if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
@@ -163,6 +165,8 @@ def check(d):
         _shape(v, VARIABLE, "variable")
         if v.get("calc") is not None:
             mcu_expr.check(v["calc"])
+        if v.get("measure") is not None:
+            mcu_measure.check(v["measure"])
         if type(v.get("digits", 0)) is not int or not 0 <= v.get("digits", 0) <= 6:
             raise ValueError("Invalid number of decimal places.")
         if not isinstance(v.get("choices", []), list) or not all(
@@ -207,13 +211,25 @@ def buttons(d):
 
 def variables(d):
     # A calculated value is unknown until its first calculation.
-    return [{**full(v, VARIABLE), **({"known": False} if v.get("calc") is not None else {})} for v in d.get("variables", [])]
+    return [{**full(v, VARIABLE), **({"known": False} if derived(v) else {})} for v in d.get("variables", [])]
+
+
+def derived(v):
+    """True when only the runtime sets the variable: calculated from others or measured."""
+    return v.get("calc") is not None or v.get("measure") is not None
+
+
+def sources(v):
+    """IDs that a calculated or measured variable reads."""
+    if v.get("measure") is not None:
+        return {v["measure"].get("source", "")}
+    return set(mcu_expr.refs(v.get("calc")))
 
 
 def calculated(d):
-    """Indexes of the calculated variables, each after the ones that it needs. Raises ValueError for a loop."""
+    """Indexes of the calculated and measured variables, each after the ones that it needs. Raises ValueError for a loop."""
     items = d.get("variables", [])
-    index = {v["id"]: i for i, v in enumerate(items) if v.get("calc") is not None}
+    index = {v["id"]: i for i, v in enumerate(items) if derived(v)}
     order, active = [], []
 
     def visit(ident):
@@ -224,7 +240,7 @@ def calculated(d):
         if i in order:
             return
         active.append(ident)
-        for ref in mcu_expr.refs(items[i]["calc"]):
+        for ref in sorted(sources(items[i])):
             if ref in index:
                 visit(ref)
         active.pop()
@@ -308,7 +324,7 @@ def analog(d):
             wanted.add(r["trigger"]["source"])
         wanted |= {leaf["left"] for c in conditions(r) for leaf in leaves(c)}
     for v in d.get("variables", []):
-        wanted |= set(mcu_expr.refs(v.get("calc")))
+        wanted |= sources(v)
     return [p for p, c in d["pins"].items() if c["mode"] == "ADC" and c.get("id") in wanted]
 
 
@@ -573,7 +589,7 @@ def where_used(d, value):
         mcu_project._collect({k: v for k, v in r.items() if k != "id"}, found)
         if value in found:
             out.append(r["name"])
-    out += [v["name"] for v in d.get("variables", []) if value in mcu_expr.refs(v.get("calc"))]
+    out += [v["name"] for v in d.get("variables", []) if value in sources(v)]
     for k in d.get("links", []):
         found = set()
         mcu_project._collect({**k, "id": ""}, found)
@@ -629,7 +645,7 @@ def cycles(d):
     # A calculated variable changes with everything that it depends on.
     items = d.get("variables", [])
     for v in reversed([items[i] for i in calculated(d)]):
-        for ref in set(mcu_expr.refs(v["calc"])):
+        for ref in sources(v):
             listens.setdefault(ref, []).extend((q, None) for q, _ in listens.get(v["id"], []))
     edges = {
         r["id"]: [q for v, x in _immediate(r) for q, test in listens.get(v, []) if test is None or test(x)]
@@ -777,8 +793,8 @@ def _check_trigger(d, t):
             raise ValueError(f"waits for {label(d, t['source'])}, which this board sends")
     if kind == "Message":
         _check_text(t["text"])
-        if t["store"] and _target(d, t["store"], ("variable",)).get("calc") is not None:
-            raise ValueError(f"stores a number in {label(d, t['store'])}, which is calculated")
+        if t["store"] and _target(d, t["store"], ("variable",)).get("calc", _target(d, t["store"], ("variable",)).get("measure")) is not None:
+            raise ValueError(f"stores a number in {label(d, t['store'])}, which is calculated or measured")
         if t["store"] and full(_target(d, t["store"], ("variable",)), VARIABLE)["type"] == "State":
             raise ValueError("cannot store a received number in a State variable")
 
@@ -836,8 +852,8 @@ def _check_step(d, s, last):
             raise ValueError("adds a number that is too large")
     if do == "Cancel":
         _target(d, s["target"], ("rule",))
-    if do == "Variable" and target.get("calc") is not None:
-        raise ValueError(f"sets {target['name']}, which is calculated")
+    if do == "Variable" and derived(target):
+        raise ValueError(f"sets {target['name']}, which is calculated or measured")
     if do == "Call":
         r = _target(d, s["target"], ("rule",))
         if r["trigger"]["type"] != "Function":
@@ -848,8 +864,8 @@ def _check_step(d, s, last):
             raise ValueError("has an invalid time limit for a function")
         for target, value in s["give"]:
             v = _target(d, target, ("variable",))
-            if v.get("calc") is not None:
-                raise ValueError(f"sets {v['name']}, which is calculated")
+            if derived(v):
+                raise ValueError(f"sets {v['name']}, which is calculated or measured")
             if type(value) is int:
                 _in_range(d, target, value)
             else:
@@ -957,10 +973,28 @@ def validate(d, error, warn):
         if v["type"] == "State" and not 2 <= len(v.get("choices", [])) <= 32:
             error("", text + " needs 2 to 32 states.")
             continue
+        if v.get("measure") is not None:
+            if v.get("calc") is not None or v["keep"] or v["age"]:
+                error("", text + " is measured, so it cannot be calculated, expire or survive a restart as well.")
+            for problem in mcu_measure.problems(v["measure"]):
+                error("", f"{text} {problem}.")
+            for caution in mcu_measure.cautions(v["measure"]):
+                warn("", f"{text} {caution}.")
+            if v["type"] != "Whole number":
+                error("", text + " is measured, so it has to be a whole number.")
+            source = v["measure"].get("source", "")
+            try:
+                if _target(d, source, ("signal", "variable")).get("mode", "ADC") != "ADC" or source == v["id"]:
+                    raise ValueError(f"cannot measure {label(d, source)}")
+            except ValueError as exc:
+                error("", f"{text} {exc}.")
+            records = [r for r in d.get("calibrations", []) if r.get("variable") == v["id"]]
+            if records and not any({**mcu_measure.RECORD, **r}["valid"] for r in records):
+                warn("", text + " has only calibration records that are marked invalid. Calibrate it again.")
         if v.get("calc") is not None:
             if v["keep"] or v["age"]:
                 error("", text + " is calculated, so it cannot expire or survive a restart by itself.")
-            for ref in mcu_expr.refs(v["calc"]):
+            for ref in sorted(sources(v)):
                 try:
                     if _target(d, ref, ("signal", "variable")).get("mode", "ADC") != "ADC":
                         raise ValueError(f"cannot use {label(d, ref)} here")
@@ -1090,6 +1124,7 @@ def memory(d):
         + 6 * len(analog(d))
         + 20
         + sum(mcu_link.capacity(d) + 48 for _ in d.get("links", []))
+        + sum(mcu_measure.delay(v["measure"])[1] for v in d.get("variables", []) if v.get("measure") is not None)
         + (50 if uses(d, "Message") else 0)
         + (5 * len(kept(d)) + 24 if kept(d) else 0)
     )
@@ -1118,6 +1153,16 @@ def notes(d):
     for v in variables(d):
         low, high = bounds(v)
         yield f"Variable {v['name']}: {v['type']}, {low} to {high} {v['unit']}".rstrip() + (f" = {calculation(d, v)}" if v.get("calc") is not None else "")
+    for v in variables(d):
+        if v.get("measure") is not None:
+            x = mcu_measure.full(v["measure"])
+            curve = f"{len(x['points'])} curve points" if x["points"] else "no curve"
+            smooth = "no filter" if x["filter"] == "None" else f"{x['filter'].lower()} of {x['size']}"
+            yield f"Measurement {v['name']}: {label(d, x['source'])} every {duration(x['every'])}, {smooth}, {curve}, plausible {x['low']} to {x['high']}"
+    for r in d.get("calibrations", []):
+        r = {**mcu_measure.RECORD, **r}
+        state = "valid" if r["valid"] else "invalid"
+        yield f"Calibration {label(d, r['variable'])}: {r['instance']}, {r['date']}, {r['equipment']}, {state}"
     for t in mcu_tasks.tasks(d):
         yield f"Task {t['name']}: " + (f"once after {duration(t['ms'])}" if t["once"] else f"every {duration(t['ms'])}")
     for k in mcu_link.links(d):

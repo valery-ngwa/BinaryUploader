@@ -145,6 +145,7 @@ def identity(d):
     if not spec.get("trace"):
         spec.pop("trace", None)
     spec.pop("board_profile", None)  # Connectors and reservations, the chip stays the same.
+    spec.pop("calibrations", None)  # Records. The curve in use belongs to the variable.
     spec.pop("layout", None)  # The same firmware in other files.
     spec.pop("power", None)  # The power budget is a calculation, not firmware.
     for r in firmware:
@@ -183,7 +184,7 @@ def unknown(d):
     import mcu_model
     import mcu_tim
 
-    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power", "layout", "libraries", "trace", "board_profile", "tasks", "links"}
+    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power", "layout", "libraries", "trace", "board_profile", "tasks", "links", "calibrations"}
     yield from (k for k in d if k not in known)
     pin = {*mcu_model.pin_config(), "id", "button", "touch", "pwm"}
     for kind, key, c in objects(d):

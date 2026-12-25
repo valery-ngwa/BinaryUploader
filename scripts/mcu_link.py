@@ -178,8 +178,8 @@ def _variable(d, value, write, text, error):
     v = numeric(d, value)
     if v is None:
         error("", text + " refers to a missing variable.")
-    elif write and v.get("calc") is not None:
-        error("", f"{text} would change {v['name']}, which is calculated.")
+    elif write and logic.derived(v):
+        error("", f"{text} would change {v['name']}, which is calculated or measured.")
 
 
 def _message(d, m, text, error):
