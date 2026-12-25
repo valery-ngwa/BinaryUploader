@@ -871,9 +871,55 @@ class Writer:
         yield self.dispatch()
         yield self.poll()
 
+    def generate(self):
+        text = "\n".join(self.header()) + "\n"
+        for before, after in TRACED if logic.tracing(self.d) else ():
+            text = text.replace(before, before + "\n" + after)
+        if self.d["framework"] == "ESP-IDF" and self.d["diagnostic"]:
+            text = text.replace("bf_number(", "bf_parse(")  # The command handler has its own bf_number.
+        return text
+
+    def traced(self):
+        """IDs for each kind of trace line. The firmware sends the position in these lists."""
+        pin = lambda p: self.d["pins"][p]["id"]
+        return dict(
+            E=[c["id"] for _, c, _ in self.buttons], O=[pin(p) for p in self.digital], P=[pin(p) for p in self.dimmed],
+            V=[v["id"] for v in self.variables], R=[r["id"] for r in self.rules],
+        )
+
 
 def generate(d):
-    return "\n".join(Writer(d).header()) + "\n"
+    return Writer(d).generate()
+
+
+# Extra lines for a project with event reports. Each follows the line that it reports on.
+TRACED = (
+    ("  if (changed) bf_emit((uint8_t)(0x80 | i), 0, 0, 0);", "  if (changed) bf_say('V', i, value);"),
+    ("  bf_write(o, x->on);", "  bf_say('O', o, x->on);"),
+    ("  x->from = x->value; x->to = to; x->since = bf_clock; x->ms = ms;", "  bf_say('P', o, to);"),
+    ("    user_event(&x);", "    bf_say('E', e->source, e->event);"),
+    ("  s->step = step; s->loops = 0; s->running = 1;", "  bf_say('R', i, branch);"),
+)
+
+
+def reporter(d):
+    """The function that sends trace lines. It is silent unless a host asked within the last 8 seconds."""
+    fields = '"BF1 T %u %lu %c %u %ld"'
+    values = "(unsigned)bf_said++, (unsigned long)bf_now(), kind, (unsigned)index, (long)value"
+    if d["framework"] == "ESP-IDF":
+        send = f"  bf_reply({fields}, {values});"
+    elif d["framework"] == "Pico SDK":
+        send = f"  printf({fields[:-1]}\\n\", {values});"
+    else:
+        send = (
+            '  Serial.print(F("BF1 T ")); Serial.print((unsigned)bf_said++); Serial.print(\' \'); Serial.print((unsigned long)bf_now());\n'
+            "  Serial.print(' '); Serial.print(kind); Serial.print(' '); Serial.print((unsigned)index);\n"
+            "  Serial.print(' '); Serial.println((long)value);"
+        )
+    return (
+        "static void bf_say(char kind, uint8_t index, int32_t value) {\n  static uint8_t bf_said;\n"
+        "  if (!bf_tracing) return;\n  if (bf_now() - bf_traced > 8000UL) { bf_tracing = 0; return; }\n" + send + "\n}"
+    )
 
 
 def user_code(d):
@@ -1007,7 +1053,15 @@ def attach(d, b, out, code, init, symbol):
         init.append("TCCR0A=_BV(WGM01); OCR0A=249; TCCR0B=_BV(CS01)|_BV(CS00); TIMSK0=_BV(OCIE0A); sei();")
     if fw != "Arduino":
         code.append("#include <stdint.h>")
-    code.append(f"static uint32_t bf_now(void) {{ {clock} }}")
+    if logic.tracing(d):
+        # The command handler stands earlier in the file and has to know the clock already.
+        at = next(i for i, x in enumerate(code) if "bf_tracing" in x)
+        code.insert(at, f"static uint32_t bf_now(void) {{ {clock} }}")
+        if fw == "ESP-IDF":
+            code.insert(at, '#include "esp_timer.h"')
+        code.append(reporter(d))
+    else:
+        code.append(f"static uint32_t bf_now(void) {{ {clock} }}")
 
     def name(p):
         return symbol(p, d["pins"][p])

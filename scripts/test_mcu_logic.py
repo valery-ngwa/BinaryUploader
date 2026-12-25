@@ -601,6 +601,7 @@ static void bf_save(uint8_t slot, const uint8_t *data, uint16_t size) {
   for (i = 0; i < size; ++i) if (budget < 0 || budget-- > 0) rom[slot][i] = data[i]; else budget = 0;
 }
 static uint8_t bf_sleep(uint8_t deep, uint32_t ms);
+static void bf_say(char kind, uint8_t i, int32_t v) { printf("%lu T %c %u %ld\\n", (unsigned long)clock_ms, kind, i, (long)v); }
 #include "bench_logic.h"
 static const char *const lines[] = {"go", "go ", "set 7", "set -3", "set", "set 7x", "set 99", "set 1234567890",
   "a line that is much too long to fit into the buffer of the firmware", "reset"};
@@ -803,7 +804,13 @@ def preview(d, trace):
     engine = mcu_sim.Engine(d)
     outs, dims = list(engine.outputs), list(engine.dimmers)
     pins = [p for p, _, _ in engine.inputs]
+    order = mcu_logic_c.Writer(d).traced() if logic.tracing(d) else {}
     lines = []
+
+    def say(t, kind, ident, value):
+        if order:
+            lines.append(f"{t} T {kind} {order[kind].index(ident)} {value}")
+
     for kind, a, b in trace:
         if kind == "l":
             engine.levels[pins[a]] = int(bool(b) == (engine.inputs[a][2]["active"] == "HIGH"))
@@ -814,10 +821,12 @@ def preview(d, trace):
         if kind == "c":
             pending = a
         # The firmware reads the clock at the start of each poll, so earlier calls still see the old one.
-        if kind == "v":
-            engine.set(a, b)
-        if kind == "m":
-            engine.receive(LINES[a] + "\n")
+        if kind in "vm":
+            engine.log.clear()
+            engine.set(a, b) if kind == "v" else engine.receive(LINES[a] + "\n")
+            for entry in engine.log:
+                if entry[1] == "set":
+                    say(pending, "V", *entry[2:])
         if kind == "x":
             engine.invalidate(a)
         if kind == "p":
@@ -827,11 +836,17 @@ def preview(d, trace):
                 t, what, *rest = entry
                 if what == "out":
                     lines.append(f"{t} out {outs.index(rest[0])} {rest[1]}")
+                    say(t, "O", *rest)
+                if what in ("aim", "set"):
+                    say(t, {"aim": "P", "set": "V"}[what], *rest)
+                if what == "run":
+                    say(t, "R", rest[0], ("then", "else", "unavailable").index(rest[1]) + 1)
                 if what == "pwm":
                     lines.append(f"{t} pwm {dims.index(rest[0])} {rest[1]}")
                 if what == "event":
                     event = logic.EVENTS.index(rest[1]) + 1
                     lines.append(f"{t} event {rest[0][4:12]} {event} {rest[2]} {rest[3]}")
+                    say(t, "E", rest[0], event)
                 if what == "action":
                     lines.append(f"{t} action {rest[0][4:12]}")
                 if what in ("overflow", "saved", "sleep", "blocked"):
@@ -883,7 +898,7 @@ class Firmware(unittest.TestCase):
     def test_matches_the_preview(self):
         with TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
             seen = set().union(*pool.map(lambda seed: self.compare(seed, Path(tmp) / str(seed)), range(48)))
-        self.assertLessEqual({"out", "pwm", "event", "action", "overflow", "saved", "sleep", "wake", "send"}, seen)
+        self.assertLessEqual({"out", "pwm", "event", "action", "overflow", "saved", "sleep", "wake", "send", "T"}, seen)
 
     def test_storage_survives_power_loss_at_every_byte(self):
         d = make("esp32dev", "Arduino")
@@ -904,6 +919,8 @@ class Firmware(unittest.TestCase):
     def compare(self, seed, folder):
         rng = random.Random(seed)
         d = random_project(rng)
+        if seed % 3 == 0:
+            d.update(trace=True, diagnostic=True)
         folder.mkdir()
         (folder / "bench_logic.h").write_text(mcu_logic_c.generate(d))
         plus = seed % 2

@@ -376,6 +376,7 @@ class Engine:
         x = self.dimmers[key]
         x.start, x.to, x.since, x.ms = x.value, to, self.clock, ms
         x.owner = (x.owner + 1) % 65536
+        self.record("aim", key, to)
         share = shown or f"{100*to/self.plans[key].full:.1f} %"
         note = f" over {logic.duration(ms)}" if ms else ""
         self.trace.append((self.clock, f"{logic.label(self.d, key)} to {share}{note}"))
@@ -430,7 +431,7 @@ class Engine:
                 return
             self.cancel(r["id"])
         s.branch, s.step, s.loops, s.running, s.resting = branch, 0, 0, 1, False
-        self.trace.append((self.clock, f"Rule {r['name']} runs {branch}"))
+        self.record("run", r["id"], branch, text=f"Rule {r['name']} runs {branch}")
         self.run(r)
 
     def run(self, r):

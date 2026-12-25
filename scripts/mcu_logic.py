@@ -294,6 +294,14 @@ def uses(d, kind):
     return any(r["trigger"]["type"] == kind or any(s["do"] == kind for _, _, s in steps(r)) for r in rules(d))
 
 
+TRACE_FLAGS = "static uint32_t bf_traced; static uint8_t bf_tracing;"
+
+
+def tracing(d):
+    """True when diagnostic firmware also reports events and rule activity."""
+    return bool(d.get("trace") and d["diagnostic"] and used(d) and d["framework"] in ("Arduino", "ESP-IDF", "Pico SDK"))
+
+
 def serial(d):
     """True when the generated firmware connects Message and Send to the serial port by itself."""
     return d["framework"] == "Arduino" and (d["diagnostic"] or "UART" not in d["buses"])

@@ -162,6 +162,8 @@ def decode(raw):
         raise ValueError("Invalid advanced settings.")
     if d.get("layout", "") not in ("", mcu_export.MODULES):
         raise ValueError("Unknown export layout.")
+    if type(d.get("trace", False)) is not bool:
+        raise ValueError("Invalid trace setting.")
     if not isinstance(d.get("libraries", []), list):
         raise ValueError("Invalid library list.")
     for text in d.get("libraries", []):

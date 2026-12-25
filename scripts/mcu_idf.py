@@ -1,5 +1,7 @@
 """ESP-IDF driver configuration, targeting the pinned PlatformIO platform."""
 
+import mcu_logic
+
 
 def peripherals(d, code, init):
     for name, c in d["buses"].items():
@@ -353,6 +355,9 @@ static void bf_command(const char *cmd) {
   static const char prefix[]="BF1 @ID@ ";
   if(strncmp(cmd,prefix,sizeof(prefix)-1)) return;
   cmd+=sizeof(prefix)-1;""".replace("@ID@", token))
+    if mcu_logic.tracing(d):
+        code[-1] = mcu_logic.TRACE_FLAGS + code[-1].replace('bf_reply("BF1 CAPS MEMORY");', 'bf_reply("BF1 CAPS MEMORY");bf_reply("BF1 CAPS TRACE");')
+        code[-1] += '\n  if(!strcmp(cmd,"TRACE")){bf_tracing=1;bf_traced=bf_now();return;}'
     from mcu_devices import BOARDS
 
     board = BOARDS[d["board"]]

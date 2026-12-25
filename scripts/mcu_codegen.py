@@ -398,6 +398,7 @@ def hal(d, b, out):
 
 
 def diagnostics(d):
+    trace = mcu_logic.tracing(d)
     out = [
         *(["static void bench_receive(char c);"] if mcu_logic.uses(d, "Message") else []),
         "static void bf_poll() {",
@@ -405,7 +406,7 @@ def diagnostics(d):
         "  String cmd = Serial.readStringUntil('\\n'); cmd.trim();",
         '  if (cmd == "BF1 HELLO") { Serial.println("BF1 READY '
         + token(d)
-        + '"); Serial.println("BF1 CAPS MEMORY"); return; }',
+        + '"); Serial.println("BF1 CAPS MEMORY");' + (' Serial.println("BF1 CAPS TRACE");' if trace else "") + " return; }",
         *(
             [
                 '  if (!cmd.startsWith("BF1")) {',
@@ -418,7 +419,10 @@ def diagnostics(d):
         ),
         '  if (!cmd.startsWith("BF1 ' + token(d) + ' ")) return;',
         "  cmd.remove(0, 21);",
+        *(['  if (cmd == "TRACE") { bf_tracing = 1; bf_traced = bf_now(); return; }'] if trace else []),
     ]
+    if trace:
+        out.insert(0, mcu_logic.TRACE_FLAGS)
     if d["board"].startswith("esp32-s3-devkitc-1-n"):
         board = BOARDS[d["board"]]
         flash = int(board.flash.split()[0])

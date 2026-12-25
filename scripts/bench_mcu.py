@@ -31,6 +31,7 @@ import mcu_pwm
 import bench_mcu_desk
 import bench_mcu_logic
 import bench_mcu_project
+import bench_mcu_track
 from bench_mcu_logic import ButtonDialog, CalibrateDialog, LogicWindow, PowerDialog, PwmDialog
 from bench_mcu_dialogs import (
     CompatibilityWindow,
@@ -121,6 +122,7 @@ class Configurator:
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         menu.add_command(label="Rules", command=self.rules)
+        menu.add_command(label="Inspect", command=self.inspect)
         editor = tk.Menu(menu, tearoff=False)
         for title, name in [
             ("Open project", "project"),
@@ -320,6 +322,17 @@ class Configurator:
             self.logic = LogicWindow(self)
         self.logic.win.lift()
         return self.logic
+
+    def inspect(self):
+        if self.inspector is None or not self.inspector.win.winfo_exists():
+            self.inspector = bench_mcu_track.InspectWindow(self)
+        self.inspector.win.lift()
+        return self.inspector
+
+    def ask_reports(self):
+        """Event reports stop by themselves 8 seconds after the last request."""
+        if self.recorder and self.trace_capable and self.connected:
+            self.app.session.monitor.send(f"BF1 {self.connected[1]} TRACE", "LF")
 
     def ask(self, title, text):
         return messagebox.askyesno(title, text, parent=self.win)
@@ -2357,7 +2370,8 @@ class Configurator:
             btn.grid(row=i // 3, column=i % 3, sticky="ew", padx=2, pady=2)
             actions.columnconfigure(i % 3, weight=1)
             self.live_actions[action] = btn
-        self.memory_capable = False
+        self.memory_capable = self.trace_capable = False
+        self.recorder = self.inspector = None
         self.memory_watch = tk.BooleanVar()
         self.memory_poll = ttk.Checkbutton(actions, text="Every 3 s", variable=self.memory_watch)
         self.memory_poll.grid(row=3, column=2, sticky="e", padx=3)
@@ -2505,6 +2519,7 @@ class Configurator:
             if now - self.last_probe >= 3:
                 self.app.session.monitor.send("BF1 HELLO", "LF")
                 self.last_probe = now
+                self.ask_reports()
                 if self.memory_watch.get() and self.memory_capable:
                     self.app.session.monitor.send(f"BF1 {self.connected[1]} MEMORY", "LF")
             if self.watch.get():
@@ -2782,6 +2797,7 @@ class Configurator:
                 self.memory_capable = self.data["framework"] == "Arduino" and self.data[
                     "board"
                 ].startswith("esp32-s3-devkitc-1-n")
+                self.trace_capable = False
                 self.connected = self.pending_device
                 self.pending_device = None
                 self.live_state.set("Matched · " + self.board.name)
@@ -2793,11 +2809,15 @@ class Configurator:
                     if not self.memory_capable:
                         self.memory_capable = True
                         self.update_live()
+                elif line.strip() == "BF1 CAPS TRACE":
+                    self.trace_capable = True
                 elif line.startswith("BF1 READY "):
                     self.stop_live("Firmware changed. Handshake again.")
                 else:
                     self.record_memory(line.strip())
                     self.record_sample(line.strip())
+                    if self.recorder:
+                        self.recorder.take(line.strip(), time.monotonic())
                     if self.calibration is not None:
                         self.calibration.take(line.strip())
         self.serial_buffer = self.serial_buffer[-200:]

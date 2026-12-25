@@ -135,6 +135,8 @@ def identity(d):
     for v in variables:
         if v.get("keep") is False:
             del v["keep"]
+    if not spec.get("trace"):
+        spec.pop("trace", None)
     spec.pop("layout", None)  # The same firmware in other files.
     spec.pop("power", None)  # The power budget is a calculation, not firmware.
     if firmware or variables:

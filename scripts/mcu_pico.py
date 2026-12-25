@@ -29,6 +29,8 @@ def timing(d):
 
 def diagnostics(d, token, symbol):
     """USB CDC command handler. Accept only complete BF1 lines for this configuration."""
+    import mcu_logic
+
     code = [
         "#include <stdio.h>",
         "#include <malloc.h>",
@@ -41,6 +43,10 @@ def diagnostics(d, token, symbol):
         "  cmd+=sizeof(prefix)-1;",
         '  if(!strcmp(cmd,"MEMORY")){ printf("BF1 Build flash=%u Heap allocated=%u bytes\\n",(unsigned)PICO_FLASH_SIZE_BYTES,(unsigned)mallinfo().uordblks); return; }',
     ]
+    if mcu_logic.tracing(d):
+        code[5] = code[5].replace('puts("BF1 CAPS MEMORY");', 'puts("BF1 CAPS MEMORY"); puts("BF1 CAPS TRACE");')
+        code.append('  if (!strcmp(cmd,"TRACE")) { bf_tracing=1; bf_traced=bf_now(); return; }')
+        code.insert(4, mcu_logic.TRACE_FLAGS)
     for pin, c in d["pins"].items():
         name = symbol(pin, c)
         mode = c["mode"]
