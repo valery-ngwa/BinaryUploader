@@ -4,3 +4,5 @@ esptool>=5.0,<6
 esp-idf-nvs-partition-gen>=0.1.9
 # Wi-Fi OTA tab: finds ArduinoOTA boards on the network (mDNS).
 zeroconf>=0.130
+pillow>=10.0
+reportlab>=4.0

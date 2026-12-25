@@ -19,7 +19,7 @@ if ($env:BENCH_PYTHON) {
 }
 Write-Host "Using $Python"
 
-& $Python -c "import PyInstaller, PIL, esptool, espefuse, esp_idf_nvs_partition_gen, zeroconf"
+& $Python -c "import PyInstaller, PIL, reportlab, esptool, espefuse, esp_idf_nvs_partition_gen, zeroconf"
 if ($LASTEXITCODE -ne 0) {
     throw "$Python is missing build packages. Run: $Python -m pip install -r requirements-build.txt"
 }
@@ -68,6 +68,11 @@ $Icon = Join-Path $Root "installer\bench_flasher.ico"
 if ($LASTEXITCODE -ne 0) { throw "Bench Flasher package failed" }
 
 Copy-Item -Force dist\tools\esptool.exe dist\BenchFlasher\esptool.exe
+& $Python installer\build_tools.py
+if ($LASTEXITCODE -ne 0) { throw "Portable programming tools failed" }
+
+& $Python installer\build_pico.py
+if ($LASTEXITCODE -ne 0) { throw "Pico SDK staging failed" }
 
 function Find-SignTool {
     $found = Get-Command signtool.exe -ErrorAction SilentlyContinue

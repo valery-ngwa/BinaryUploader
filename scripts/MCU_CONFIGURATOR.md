@@ -1,0 +1,308 @@
+# MCU Configurator in Bench Flasher 1.21.0
+
+## Workspace
+
+The left panel groups **Device**, **GPIO**, **Buses**, **System** and **Parts**. Select a pin in the center to open GPIO. The right panel opens on **Code** and includes **Validation**, **Summary**, **Build**, **Live test** and **Serial**. Drag either vertical divider to resize the panels. Use **Expand** and **Restore** for a full-width code view.
+
+Use the **Device** and **Framework** selectors above the workspace even when the left panel is hidden. Switching devices starts a fresh configuration. Save any edits you want to keep. The status button beside Framework opens validation details.
+
+Press **F7** or **Monitor** for the **Serial** panel. It shares the main serial monitor's connection, port, baud rate, line ending, log and pause state. The two command entries keep separate drafts. Disconnect before choosing a different port. Clear affects both views. Select **Live test** for firmware-specific diagnostics.
+
+F1 selects Device. F2 toggles the left panel and F3 toggles the right panel. F4 validates and F5 builds. Press F6 or click **Code** in the toolbar to reopen the preview. **Generate** shows validation errors when needed. The filter above the pinout highlights pins that support a selected function. Existing conflicts remain visible. Check the validation list before assigning a highlighted pin. Use **Device > Toolchain settings** to choose and check PlatformIO Core.
+
+## First project
+
+1. Open **Tools > MCU Configurator** and choose the exact board and framework. **Device > Match detected chip** filters by a previously detected chip. Confirm the module, board revision and memory yourself.
+2. Use **Configuration > Rename** to give the project a unique name. Switch between **Headers** and **Package** on any listed board. Hover for details, click to edit, drag to pan and scroll to zoom. Header diagrams show connector order. ESP32 package views show the module. NodeMCU shows the ESP8266EX chip. Check the board drawing before wiring.
+3. Select a pin, choose a function and click **Apply** before changing views. **Lock assignment** protects that pin against manual changes until you unlock and apply. **Buses > Auto assign** preserves every existing assignment. Disable a bus to reroute it automatically. Set clocks and timers under **System**.
+4. Add optional wiring templates under **Parts**. Configure each signal first. SPI devices need separate chip selects configured as outputs initially HIGH. Display settings record controller, dimensions, rotation and control pins. Touch uses a separate template. I2C devices share one bus and need distinct addresses.
+5. **Validate** checks applied settings. Select a pin-specific issue to locate it. Resolve errors before generation. Warnings call out shared hardware and boot pins. Check power, external circuitry, pin limits, boot conditions and actual board wiring independently.
+6. **Save** stores the editable JSON configuration. Keep this outside your generated folder. **Report** writes a printable PDF with a connector diagram, a CSV table, Markdown or JSON. **Generate** opens a searchable file preview. **Export** takes a parent directory and creates a project subfolder.
+7. Put custom initialization and loop code in `src/user.h`. Regeneration preserves that file and rejects edits to other managed files. Keep a backup. Use a fresh folder for a different framework. Review any existing code before building it.
+8. **Device > Toolchain settings** checks PlatformIO. Change the executable via **Build & Upload** in the main window. **Build** selects the generated project there and starts a background compilation. Check the **Build** panel for errors and memory usage. PlatformIO downloads missing packages on demand. The offline pack includes Core. Board compilers and frameworks may need internet access.
+9. **Flash** compiles and uploads after confirmation. Check the selected port for AVR and ESP. Generated projects use the board profile's upload speed. STM32 uses the PlatformIO project uploader and requires the correct probe. The app checks the environment and available ESP chip information. It cannot prove which physical board is attached.
+
+## Profile coverage
+
+| Board and reference | Target ID | Frameworks |
+| --- | --- | --- |
+| [ESP32 DevKitC V4](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html) with WROOM-32 | esp32dev | Arduino, ESP-IDF |
+| [ESP32-S3 DevKitC-1 v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) with WROOM-1 N8, no PSRAM | esp32-s3-devkitc-1 | Arduino, ESP-IDF |
+| [ESP32-S3 DevKitC-1 v1.1 N8R8](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) | esp32-s3-devkitc-1-n8r8 | ESP-IDF, Arduino |
+| ESP32-S3 DevKitC-1 N16 | esp32-s3-devkitc-1-n16 | ESP-IDF, Arduino |
+| ESP32-S3 DevKitC-1 N16R2 | esp32-s3-devkitc-1-n16r2 | ESP-IDF, Arduino |
+| ESP32-S3 DevKitC-1 N16R8 | esp32-s3-devkitc-1-n16r8 | ESP-IDF, Arduino |
+| ESP32-S3 DevKitC-1 N32R8V | esp32-s3-devkitc-1-n32r8v | ESP-IDF, Arduino |
+| [Uno R3 A000066](https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf), DIP | uno | Arduino, AVR C |
+| [Mega 2560 R3 A000067](https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf) | megaatmega2560 | Arduino, AVR C |
+| [Nano Classic A000005](https://docs.arduino.cc/resources/pinouts/A000005-full-pinout.pdf), old bootloader | nanoatmega328 | Arduino, AVR C |
+| [Blue Pill reference](https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill.html), [STM32F103C8](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf) | bluepill_f103c8 | Arduino, STM32Cube HAL with optional LL GPIO |
+| [WeAct Black Pill v1.2 header reference](https://stm32-base.org/boards/STM32F401CCU6-WeAct-Black-Pill-V1.2.html), [STM32F401CC](https://www.st.com/resource/en/datasheet/stm32f401cc.pdf) | blackpill_f401cc | Arduino, STM32Cube HAL with optional LL GPIO |
+| [ESP32-S2 Saola-1 v1.2](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s2/esp32-s2-saola-1/user_guide_v1.2.html) | esp32-s2-saola-1 | ESP-IDF |
+| [ESP32-C3 DevKitM-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html) | esp32-c3-devkitm-1 | Arduino, ESP-IDF |
+| [ESP32-C6 DevKitC-1 v1.2](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html) | esp32-c6-devkitc-1 | ESP-IDF |
+| [NodeMCU 1.0 / ESP-12E](https://github.com/nodemcu/nodemcu-devkit-v1.0) | nodemcuv2 | Arduino |
+| [Arduino Leonardo](https://docs.arduino.cc/resources/pinouts/A000057-full-pinout.pdf) | leonardo | Arduino |
+| [Arduino Micro](https://docs.arduino.cc/resources/pinouts/A000053-full-pinout.pdf) | micro | Arduino |
+| [Arduino Pro Mini 5V 16 MHz](https://docs.arduino.cc/retired/boards/arduino-pro-mini/) | pro16MHzatmega328 | Arduino, AVR C |
+| [Arduino Uno R4 Minima](https://docs.arduino.cc/resources/pinouts/ABX00080-full-pinout.pdf) | uno_r4_minima | Arduino |
+| [Arduino Due / Programming USB](https://docs.arduino.cc/resources/datasheets/A000062-datasheet.pdf) | due | Arduino |
+| [NUCLEO-F072RB](https://www.st.com/en/evaluation-tools/nucleo-f072rb.html) | nucleo_f072rb | Arduino |
+| [NUCLEO-F767ZI](https://www.st.com/en/evaluation-tools/nucleo-f767zi.html) | nucleo_f767zi | Arduino |
+| [NUCLEO-G071RB](https://www.st.com/en/evaluation-tools/nucleo-g071rb.html) | nucleo_g071rb | Arduino |
+| [NUCLEO-H743ZI](https://www.st.com/en/evaluation-tools/nucleo-h743zi.html) | nucleo_h743zi | Arduino |
+| [NUCLEO-L476RG](https://www.st.com/en/evaluation-tools/nucleo-l476rg.html) | nucleo_l476rg | Arduino |
+| [Raspberry Pi Pico](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html) | pico | Pico SDK |
+| [Raspberry Pi Pico 2](https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html) | pico2 | Pico SDK |
+| [chipKIT Uno32](https://digilent.com/reference/_media/chipkit_uno32/chipkit_uno32_rm.pdf) | uno_pic32 | Arduino |
+| [Feather nRF52840 Express](https://learn.adafruit.com/introducing-the-adafruit-nrf52840-feather/pinouts) | adafruit_feather_nrf52840 | Arduino |
+
+All 30 profiles include a top-view package or module diagram. Use the board headers for wiring. Check each signal against the linked pinout. Connector groups may show only a subset of pins. Nucleo profiles use Arduino numbering and reserve D0/D1. Check jumpers, ST-LINK, Ethernet and other onboard circuits before wiring. Arduino Due exposes a subset of D0-D21 and A0-A11. Use its programming USB port. Choose the 5 V, 16 MHz Pro Mini only. For the Uno32, select the analog jumpers to match your wiring. Bus and interrupt availability varies by board. Use the listed routes and check core defaults for each revision.
+
+## ESP32 memory, power and peripherals
+
+### ESP32-S3 Arduino and ESP-IDF
+
+Select the exact module under Device. N8R8, N16, N16R2, N16R8 and N32R8V open in ESP-IDF to preserve existing projects. Select **Arduino** in the framework picker for PlatformIO Arduino builds. Use a fresh folder when switching frameworks. Disable ESP-IDF-only options such as timed sleep and ADC calibration before switching.
+
+Arduino uses the platform's default 8 MB or 16 MB partition layout, or large_littlefs_32MB on N32R8V. These layouts include a filesystem. Selecting the custom dual OTA layout gives larger equal application slots and removes filesystem space. Back up first. The Arduino examples use the custom layout.
+
+The **Build** panel displays the latest RAM and flash figures reported by PlatformIO. Flash capacity here means the application slot. RAM usage covers static allocations and does not measure runtime PSRAM consumption.
+
+After flashing the matching Arduino diagnostic project and completing Handshake on UART0 at 115200 baud, press **Check memory**. The BF1 MEMORY command reports flash, initialized PSRAM and free heap in bytes. CHECK MEMORY PROFILE indicates a mismatch. A missing or uninitialized PSRAM chip reports zero. N16 disables PSRAM, so this command cannot detect extra uninitialized RAM on that profile. Check the module marking before flashing.
+
+Match the module marking and DevKitC-1 v1.1 connector layout before flashing. The [WROOM-1 datasheet](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) lists **N16** with no PSRAM, **N16R2** with 2 MB quad PSRAM and **N16R8** with 8 MB octal PSRAM. These use 16 MB quad flash and optional 8128 KiB OTA slots. N16R8 reserves GPIO35–37.
+
+The [WROOM-2 N32R8V datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-2_datasheet_en_0.pdf) specifies 32 MB octal flash and 8 MB octal PSRAM. GPIO35–37 are unconnected. GPIO47 and GPIO48 operate at 1.8 V and are reserved. Optional OTA slots are 16320 KiB each. Do not use this profile for a generic N32R8 board without checking the exact module and flash type.
+
+For these four ESP-IDF profiles, build in a fresh project folder to avoid reusing cached memory settings. Back up flash before changing partitions. Flash the complete project first. The OTA partition layout requires a compatible updater in the application for wireless updates. Live diagnostics use UART0 at 115200 baud.
+
+The **N8R8** profile uses the PlatformIO esp32-s3-devkitc-1 target with 8 MB flash and 8 MB octal PSRAM at 80 MHz. It reserves GPIO35 through GPIO37 for the memory interface. The generated project excludes the unused ESP-IDF esp_lcd component because Xtensa GCC 14.2 crashed while compiling its RGB driver. Choose N8 for an 8 MB module without PSRAM. See [Espressif external RAM settings](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/external-ram.html).
+
+**System > Dual OTA slots** generates partitions.csv for ESP32 family profiles with Arduino or ESP-IDF. The layout includes NVS and OTA metadata with two equal application slots. A 4 MB board has 1984 KiB per slot and an 8 MB board has 4032 KiB per slot. It has no filesystem partition or factory fallback. Verify actual flash capacity and back up existing data before writing a changed table. Export to an empty folder, review the CSV, and install the full build by cable first. Only use an application BIN for subsequent OTA transfers after implementing a compatible device-side receiver. The partition layout alone provides no network service. See the [ESP-IDF partition guide](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html).
+
+In **System**, ESP-IDF provides timer wake from light or deep sleep after each user_loop. Deep sleep runs startup again. Avoid actuators during testing and expect USB or serial interruptions. The optional watchdog registers the main task and feeds it after user_loop. Timeout and reset policy follow sdkconfig. The editor prevents simultaneous timed sleep and watchdog use.
+
+Under **Buses**, choose **I2S** for 16-bit stereo Philips reception, with BCLK and WS as controller outputs and DIN as input. Connect an external source with compatible levels and timing. The generated bf_i2s_read(data, frames, &bytes, timeout_ms) expects two int16_t elements per frame. The I2S receiver and timed sleep are mutually exclusive. See the [ESP-IDF I2S reference](https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32/api-reference/peripherals/i2s.html).
+
+ESP-IDF SPI supports up to three automatic chip selects. Fill CS 0 first, then CS 1 and CS 2. Devices use the same mode and clock, with handles bf_spi, bf_spi1 and bf_spi2. Leave all CS fields empty for manual selection. I2C offers optional weak pull-ups and 7-bit or 10-bit device addressing where supported. The S2 profile uses 7-bit addresses. Check external pull-ups. **Auto assign** considers alternative routes while preserving existing signals and locked pins. If a small board lacks enough free signals, enable only the buses in use.
+
+## Pico and Pico 2
+
+Leave **Install Pico SDK 2.2.0 and offline build tools** checked in Windows Setup. This independent option includes the [Pico SDK](https://github.com/raspberrypi/pico-sdk/releases/tag/2.2.0), TinyUSB support for the RP boards, picotool 2.3.1, Arm GNU 13.3, CMake, Ninja and a private Python runtime. It supports Arm builds for the standard non-W boards. Wireless stacks, other Arm architectures and the board-specific PlatformIO packages are excluded.
+
+Open **Tools > MCU Configurator**, select **Raspberry Pi Pico** or **Raspberry Pi Pico 2**, then choose **Device > Pico SDK settings**. Leave both paths blank for the bundled SDK and picotool. Existing custom paths still take precedence. Use **Check versions** to inspect the build executables. No PATH changes or separate downloads are needed for the bundled setup. Without the kit, provide the external SDK and put Arm GNU, CMake, Ninja and Python on PATH.
+
+**System** sets a shared PWM frequency and 8 to 15 bits of resolution. The preview shows the achieved rate using the [hardware PWM divider](https://www.raspberrypi.com/documentation/pico-sdk/hardware.html). A frequency of zero selects the fastest rate at that resolution. Each duty value from 0 through 255 scales to the selected counter range. The watchdog starts before user_setup and refreshes after user_loop. Select a GPIO edge interrupt for sleep and disable the watchdog first. Read an input counter such as edges_GP6 in user code. Sleep waits for an interrupt with WFI.
+
+**Buses** supports UART0 and UART1 with optional flow control, 7 or 8 data bits, parity and stop settings. SPI0 supports 8 and 16 bits and modes 0 to 3. I2C0 supports optional weak internal pull-ups. Fit external pull-ups suitable for the bus speed and load. ADC averaging uses GP26 to GP28.
+
+The two UARTs, SPI controllers and I2C controllers have selectable pin routes. The original UART, I2C and SPI entries represent instance 0. The entries ending in 1 represent the second controller. **System > ADC DMA blocks** captures a finite block from one ADC input before each user_loop. Select averaging 1. The array bf_samples contains BF_ADC_COUNT 12-bit values. There are gaps between blocks. USB diagnostics require blocks of at most 100 ms. Check the sample rate and block size against your watchdog deadline.
+
+**Build** writes bench.uf2 in build-pico-kit or build-pico2-kit for the offline tools. External builds use build-pico or build-pico2. To flash, hold BOOTSEL while connecting the board, then select the drive root when prompted. Bench Flasher checks the default family ID and UF2 block layout, then asks for confirmation. This cannot identify a board revision or distinguish every board using the same chip. Confirm the physical board and unplug other boot drives first.
+
+The STM32 header references are third-party diagrams. PlatformIO identifies the F401 target as Black Pill V2.0. Verify your board's pinout, external flash, oscillator and probe against its schematic. Other revisions and clones may differ. Select the S3 profile matching the exact module marking. N8 and N8R8 use different memory settings.
+
+## Framework features
+
+**Arduino** supports GPIO, debounced interrupts, ADC averaging, PWM duty inversion, UART framing, I2C and SPI. On AVR, enter a decimal target address from 8 to 119 for I2C target mode. The generated callbacks keep the last incoming byte in `bf_received` and serve `bf_reply`. Zero selects controller mode. Timer1 uses periodic CTC interrupts. Verify AREF wiring before changing reference sources.
+
+**AVR C** generates register-level code for digital inputs, outputs, pull-ups, ADC sampling, UART initialization and Timer1. A pin named STATUS has `BF_STATUS_MASK`, `BF_STATUS_PORT` and `BF_STATUS_INPUT` when configured as digital GPIO. Call `bf_read_A0()` for a configured A0. The project uses PlatformIO's AVR compiler without the Arduino runtime.
+
+**ESP32** Arduino and ESP-IDF support ADC1 averaging and attenuation, 8-bit LEDC and [listen-only TWAI](https://docs.espressif.com/projects/esp-idf/en/release-v5.5/esp32/api-reference/peripherals/twai.html) with an external CAN transceiver. Use `bf_can_read(&frame)` to poll the receive queue. Classic ESP32 adds DAC. Arduino supports capacitive touch reads. ESP-IDF supports configurable output drive, GPIO interrupts, SPI2 DMA, I2C controller, UART buffering and paired RTS/CTS. A level-triggered interrupt disables its pin after firing. Clear the condition before calling `gpio_intr_enable`. The ADC read helper returns raw averaged samples. On ESP-IDF enable the calibrated reader to generate a helper such as bf_mv_IO32(). It returns -1 when calibration is unavailable. The Saola uses 13-bit oneshot samples. On classic ESP32 select DAC and enter a cosine frequency from 200 to 200000 Hz, or zero for a fixed value. Both wave channels share the frequency. Use `bf_add_device` to add an I2C device with the configured bus speed.
+
+**STM32Cube** uses HAL startup and peripheral drivers with optional LL GPIO. The clock panel previews the selected oscillator and PLL recipe, bus, timer and ADC frequencies. Apply frequency and divider changes before opening TIM2. The F103 PLL recipes assume 8 MHz HSE. F401 presets use internal HSI. Validate all clock limits and confirm oscillator hardware. Select I2C1, SPI1 with 8 or 16 bit words, and USART1 under **Buses**. The SPI prescaler selects a rate at or below the requested maximum.
+
+- For ADC1 polling, use `bf_read_adc()`. For continuous scans, enable circular DMA and read `bf_samples[BF_ADC_INDEX_PA0]` for a configured PA0. Values change asynchronously. The UART DMA option fills a separate 256-byte circular buffer `bf_rx`. Read its write position using the remaining DMA count and handle wraparound in user code. Fixed routes follow [RM0008](https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf) and [RM0368](https://www.st.com/resource/en/reference_manual/rm0368-stm32f401xbc-and-stm32f401xde-advanced-armbased-32bit-mcus-stmicroelectronics.pdf).
+- TIM2 supports periodic interrupts, PWM, toggle output compare, input capture and quadrature counting. PA1 serves channel 2. Encoder mode also uses PA0. Read `bf_ticks` for periodic events, `HAL_TIM_ReadCapturedValue(&bf_tim, TIM_CHANNEL_2)` for capture or `__HAL_TIM_GET_COUNTER(&bf_tim)` for encoder position. The capture frequency sets counter overflow. The panel calculates the prescaler, reload value and resulting frequency using a common 16-bit range.
+
+### Dedicated transfers and alternate pin functions in 1.15.0
+
+Use **Buses** for serial and SPI pins. Use **System > Peripherals / DMA** to assign hardware functions. Validate with F4. Generated examples configure real outputs at startup. Check pin voltages, external loads and boot requirements before connecting a board.
+
+| Board | Configuration | Pins and behavior |
+| --- | --- | --- |
+| Arduino Due | Enable UART1, UART2 or UART3 in Buses, then select TX, RX or both for each PDC | UART1 uses USART0 on D18/D19, UART2 uses USART1 on D16/D17 and UART3 uses USART3 on D14/D15. Each pair lists TX first. |
+| Uno R4 Minima | Choose a DAC DTC waveform | A0 drives a 100 Hz or 1 kHz sine, 100 Hz sawtooth or 100 Hz square wave immediately on boot. The AnalogWave driver uses a timer and the Data Transfer Controller. Keep PWM and other A0 assignments disabled. Call bf_dac.stop() to stop the timer. |
+| Uno R3, Nano Classic, Pro Mini | Apply Timer1 Hz, then choose OC1A or OC1B | D9 or D10 respectively. Both Arduino and AVR C exports support hardware toggling. |
+| Mega 2560 | Same Timer1 setup | D11 or D12. The output frequency is half the actual compare interrupt frequency. Check the exported report for the rounded result. |
+| Leonardo and Micro | Select D5 OC3A | Timer3 generates a 100 Hz, 500 Hz, 1 kHz or 10 kHz square wave on D5. Leave the pin free in GPIO and avoid other Timer3 users. |
+| chipKIT Uno32 | Select SPI | SPI2 uses D11 MOSI, D12 MISO and D13 SCK. Check the jumper positions. Use MSB first, configure chip select as an output and control it in user code. This profile has no selectable DMA channels. |
+| NodeMCU ESP8266 | Use Swap UART pair in Buses | UART0 moves from IO1/IO3 to IO15/IO13. Keep IO15 low during reset. IO13 overlaps SPI. After setup the USB bridge no longer carries Serial traffic. Auto assign keeps the default pair. |
+
+**Due PDC transfers.** The SAM3X Peripheral DMA Controller has dedicated connections to the USARTs. Enabling a PDC option gives it exclusive use of the chosen port, including when only one direction is enabled. Disable live diagnostics and avoid Serial1, Serial2 or Serial3 calls on ports assigned to PDC. The generator configures the ports without starting traffic.
+
+In src/user.h, use bf_uart1_tx_start(data, count) and bf_uart1_rx_start(buffer, count) for UART1. Substitute uart2 or uart3 for the other ports. A start returns false for a null pointer, a count outside 1 to 65535 bytes or a busy direction. Keep buffers valid until the corresponding bf_uart1_tx_remaining() or bf_uart1_rx_remaining() reaches zero. Check bf_uart1_tx_idle() before switching a half-duplex transceiver back to receive. Plan for a timeout when the peer might send fewer bytes than requested. The helpers do not handle framing errors, retries or partial receive recovery.
+
+The AVR timers and Uno32 SPI use their native peripheral hardware. General DMA controls are only offered where the selected framework exposes a supported route.
+
+### Alternate routes on additional boards
+
+Choose **Buses**, select a bus, choose its signals and click **Enable**. Use **System > Peripherals / DMA** to choose DMA resources after enabling the corresponding buses. Validate with F4 before exporting. Review PINS.md and check the board revision before connecting hardware.
+
+| Target | Available routes |
+| --- | --- |
+| Nucleo F072RB and L476RG | SPI1 MOSI D11 or D4, MISO D12 or D5, SCK D13 or D3. I2C1 SDA D14, SCL D15 or D10. Check debug and shield wiring before using D3 to D5. |
+| Nucleo G071RB | Same SPI1 options. I2C1 SDA D14 or D2, SCL D15 or D8. |
+| Nucleo F767ZI and original H743ZI | Keep both signals on one controller. Use D14/D15 for I2C1 or D2/D4 for I2C4 in SDA/SCL order. Auto assign selects the second pair if either primary pin is occupied. |
+| Feather nRF52840 Express | Route SPI, I2C and UART1 to exposed digital header pins. The Adafruit Arduino core defaults to SPIM3. Choosing SPIM2 adds SPI_32MHZ_INTERFACE=1 to platformio.ini. This switches the SPI EasyDMA peripheral instance for the project. Avoid reusing that instance in custom code. |
+| NodeMCU ESP8266 | Software I2C can use IO4, IO5, IO12, IO13 or IO14. IO12 through IO14 overlap the SPI header. |
+| Classic ESP32 Dev Module, ESP-IDF | Enable SPI2 DMA in Buses. Leave allocation automatic or select channel 1 or 2. Other ESP-IDF profiles use driver allocation. |
+
+### Pico and Pico 2 bus DMA
+
+Use channels 0 through 11 for SPI0, SPI1, UART0 and UART1. SPI needs both TX and RX. UART directions can operate separately. Disable loopback diagnostics before assigning UART DMA. **Resolve DMA conflicts** keeps the first owner of each fixed channel, starting with ADC, and moves duplicates to unused channels. Automatic ADC allocation runs after the generated bus reservations. Avoid claiming these channels in custom code.
+
+Generated helpers are available in src/user.h. No bus traffic starts until your code calls a helper. Call bf_spi0_start(tx, rx, count) with separate uint8_t buffers for 8-bit words or uint16_t buffers for 16-bit words. Select and release chip select in your application. A false result means the request did not start. Wait for both DMA channels and the SPI peripheral to become idle before releasing chip select. Clear any stale receive data before starting.
+
+For UART, call bf_uart0_tx_start(data, count) or bf_uart1_rx_start(data, count) with a byte buffer. These calls return immediately. Use dma_channel_is_busy with the generated constants such as BF_UART1_RX_DMA. Keep buffers valid through completion. A receive request waits for the full count. Use an application timeout if the peer can stop sending. Check uart_is_busy before switching a half-duplex transceiver back to receive.
+
+### STM32Cube alternate functions and DMA
+
+Open **Buses**, select a peripheral, choose the signal pins and press **Enable**. Auto assign preserves existing assignments. Hover over pins to see alternate functions. STM32Cube reports list the active signal and alternate function. The Blue Pill and Black Pill Arduino profiles use their board defaults.
+
+| Signal | Blue Pill STM32F103C8 | Black Pill STM32F401CC |
+| --- | --- | --- |
+| USART1 TX and RX | PA9 and PA10 or PB6 and PB7 as a pair | AF7 TX PA9 or PB6, RX PA10 or PB7 |
+| I2C1 SDA and SCL | PB7 and PB6 or PB9 and PB8 as a pair | AF4 SDA PB7 or PB9, SCL PB6 or PB8 |
+| SPI1 MOSI, MISO and SCK | PA7, PA6 and PA5 | AF5 PA7 or PB5, PA6 and PA5 |
+
+Debug pins PB3 and PB4 remain reserved. If PB6 and PB7 are needed by USART1, move I2C1 to PB9 and PB8. The F103 pair selector changes both pins together. With the F401 you can select the two signals independently. Use **System > Peripherals / DMA** for 7-bit or 10-bit I2C addressing. Duty cycle 16:9 requires fast mode above 100 kHz. Use external pull-ups.
+
+Enable ADC DMA in System or USART1 circular RX in Buses first. Select additional transfers in **Peripherals / DMA**. On the F401 choose **Resolve DMA conflicts** to change the fewest stream assignments while preserving enabled transfers. Check the selections and click **Apply**. F4 validates the project. Export a report for the final DMA allocation.
+
+| Transfer | F103 DMA1 channel | F401 controller, stream and channel |
+| --- | --- | --- |
+| ADC1 | 1 | DMA2 stream 0 or 4, channel 0 |
+| SPI1 RX | 2 | DMA2 stream 0 or 2, channel 3 |
+| SPI1 TX | 3 | DMA2 stream 3 or 5, channel 3 |
+| USART1 TX | 4 | DMA2 stream 7, channel 4 |
+| USART1 RX | 5 | DMA2 stream 2 or 5, channel 4 |
+| I2C1 TX | 6 | DMA1 stream 6 or 7, channel 1 |
+| I2C1 RX | 7 | DMA1 stream 0 or 5, channel 1 |
+
+The generated code initializes DMA, links HAL handles and installs interrupt handlers. ADC and UART RX start automatically when enabled. Start other transfers from src/user.h using HAL_SPI_TransmitReceive_DMA, HAL_UART_Transmit_DMA or the HAL I2C master DMA calls with bf_spi, bf_uart or bf_i2c. Keep buffers alive until completion. SPI master RX requires TX for clock generation. For 16-bit SPI use halfword-aligned buffers and count words. Manage the chip-select line in your application.
+
+Routing references include the [F103 device data](https://github.com/embassy-rs/stm32-data-generated/blob/main/data/chips/STM32F103C8.json) and [F401 device data](https://github.com/embassy-rs/stm32-data-generated/blob/main/data/chips/STM32F401CC.json).
+
+### Pico and Pico 2 flow control
+
+Choose both RTS and CTS in Buses or leave both blank. UART0 RTS supports GP3, GP15 or GP19 and CTS supports GP2, GP14 or GP18. UART1 RTS supports GP7, GP11 or GP27 and CTS supports GP6, GP10, GP22 or GP26. Connect RTS to the peer's CTS and CTS to the peer's RTS. GPIO assignments and other buses must leave those pins free. The diagnostic loopback test skips UARTs using flow control.
+
+### Advanced STM32Cube settings
+
+Open **System > Advanced** on the F103 or F401. Auto preserves the original presets. Choose HSI or HSE for custom PLL settings. F103 uses HSI divided by two or an 8 MHz crystal. F401 uses 16 MHz HSI or a 25 MHz crystal. Check the actual crystal and bus frequencies before flashing. PLLQ does not guarantee a valid USB clock.
+
+TIM1 drives PA8 and PB13 as a complementary pair. Set frequency to zero to disable it. Check the rounded dead time and duty with an oscilloscope and keep all power stages disconnected. The generator does not configure a hardware fault cutoff. The independent watchdog starts before user_setup and refreshes after user_loop. Its timing depends on the internal oscillator. Sleep waits for an interrupt and SysTick can wake the CPU.
+
+## Component initialization
+
+**Parts > Initialize driver on boot** is optional. Driver dependencies appear in `platformio.ini` and PlatformIO downloads them during build. Existing wiring templates stay passive by default. Use **Settings** on a saved part to change its driver, pins or address. Driver objects use zero-based names such as `bf_part_0`. Check the generated code after reordering parts.
+
+| Template | Supported driver |
+| --- | --- |
+| OLED display | SSD1306, 128 x 64, 128 x 32 or 96 x 16 |
+| I2C LCD | PCF8574 16 x 2 |
+| SPI TFT display | ILI9341, native 240 x 320 |
+| Touchscreen controller | XPT2046 |
+| RFID | MFRC522 without external reset control |
+| SD | Arduino SD on AVR or built-in SD on ESP |
+| Servo | AVR Servo library. Attaching on boot can immediately move the motor. |
+
+Driver libraries can change bus settings internally. Check shared buses, memory usage, power supplies, GPIO voltage and the startup effects of any connected devices. The combined driver example was compiled for Mega 2560. Verify each actual module before running. Generic LEDs, buttons, relays, buzzers, sensors and motor-driver templates use the configured pin initialization.
+
+## Peripherals and DMA routing
+
+Choose the board and framework, then open **System > Peripherals / DMA**. Apply the settings and press F4 to check conflicts. Changing frameworks clears these settings. Make a backup before wiring and check the module schematic, boot straps and power supply.
+
+| Target | Generated behavior |
+| --- | --- |
+| ESP32 Dev Module / ESP-IDF | LAN8720 Ethernet starts RMII with DHCP and PHY address 0 or 1. Provide external reset and a 50 MHz reference on IO0 after strap sampling. MDIO uses IO18 and MDC uses IO23. TXD0, TXD1 and TX_EN use IO19, IO22 and IO21. RXD0, RXD1 and CRS_DV use IO25, IO26 and IO27. |
+| ESP32 Dev Module / ESP-IDF | One-bit SDIO uses slot 1 with CLK, CMD and D0 on IO14, IO15 and IO2. Check external pull-ups and IO2/IO15 boot levels. Inspect bf_sdio_status before using bf_cccr_revision. Startup probes function zero on an attached SDIO device. Storage mounting and function-specific drivers are separate tasks. |
+| ESP32-S2 Saola and ESP32-S3 DevKitC / ESP-IDF | USB host uses IO19 (D-) and IO20 (D+). Flash through the USB-to-UART bridge. Use a suitable host adapter with current-limited 5 V VBUS and backfeed protection. The event task enumerates devices. Call bf_usb_addresses with a byte array and its capacity. Device classes require their own drivers. |
+| Pico / Pico SDK | Hardware RTC accepts a UTC seed such as 2026-12-23T09:30:00. A cold start restores the compiled date and time. Read it with bf_rtc_read and a datetime_t pointer. There is no automatic time synchronization. |
+| Pico and Pico 2 / Pico SDK | Enable ADC DMA first. Choose automatic allocation or reserve a channel from 0 through 11. Avoid claiming the same channel in custom code. |
+| Black Pill F401CC / STM32Cube | Enable the transfer first. DMA2 supports ADC1 on stream 0 or 4, channel 0, and USART1 RX on stream 2 or 5, channel 4. The generated receive interrupt follows the selected stream. |
+
+### New Arduino options
+
+These options appear in **System > Peripherals / DMA** for the specified board. Check F4 validation after changing the selection. Generated helpers are available from src/user.h.
+
+| Board | Operation |
+| --- | --- |
+| Uno R4 Minima | RTC uses a UTC seed if the clock is stopped. Check bf_rtc_ready and call bf_rtc_read with an RTCTime reference. CAN starts at 125, 250 or 500 kbit/s. Check bf_can_ready before using CAN. D4 TX and D5 RX connect to an external CAN transceiver. Verify voltage and termination before connecting the bus. |
+| Arduino Due | RTC sets date and 24-hour time from the saved UTC seed each time setup runs. Pass three uint8_t variables by reference to bf_rtc_read for hour, minute and second. |
+| Nucleo F072RB, F767ZI, G071RB, H743ZI and L476RG | HardwareTimer uses TIM6 at 1, 10, 100 or 1000 Hz. The interrupt increments bf_ticks. Avoid using TIM6 in other libraries. |
+| NodeMCU ESP8266 | Ticker increments bf_ticks at 1, 10 or 100 Hz. Scheduling depends on SDK load. |
+| chipKIT Uno32 | The main loop polls the MIPS core count register, accumulating bf_ticks at 1, 10, 100 or 1000 Hz. Poll at least once per counter wrap, about 107 seconds at 80 MHz. |
+| Leonardo, Micro and Feather nRF52840 Express | Watchdog periods of 2, 4 or 8 seconds. Setup enables the watchdog before user_setup. Each pass through loop feeds it. Long blocking operations can trigger resets. Check bootloader recovery before flashing. The Nordic configuration pauses during CPU sleep. |
+
+### Reading package diagrams
+
+**Package** shows the signal aliases used by the generator. Zoom or hover to identify a pad. A PDF export includes the header view and package drawing. Dimensions are schematic. Use the manufacturer's drawing for PCB design. Grounds under the package or at module corners may be listed in the source note instead of drawn individually.
+
+- [ATmega32U4 figure 1-1](https://www.microchip.com/content/dam/mchp/documents/OTH/ProductDocuments/DataSheets/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf) covers Leonardo and Micro. Pro Mini uses the 32-pin ATmega328P.
+- [RA4M1 figure 1.5](https://www.renesas.com/en/document/mah/renesas-ra4m1-group-users-manual-hardware) and the Arduino Minima variant define the Uno R4 pad aliases.
+- [SAM3X table 4-3](https://www.microchip.com/content/dam/mchp/documents/OTH/ProductDocuments/DataSheets/Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf) covers the Due. D4 and D10 each connect to two MCU pads. Do not drive the paired pads independently.
+- The Uno32 uses [Microchip PIC32MX DFP 1.7.380](https://packs.download.microchip.com/Microchip.PIC32MX_DFP.1.7.380.atpack) and the chipKIT SPI jumper defaults.
+- Nucleo pad positions follow the LQFP entries in [STM32 device data](https://github.com/embassy-rs/stm32-data-generated/tree/main/data/chips) and the STM32duino Arduino header variants. H743ZI uses the original ZI layout. ZI2 has different wiring.
+- The Feather uses [Nordic aQFN73 table 1](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/pin.html). Letters and numbers identify ball positions. The center die pad is VSS.
+- Espressif drawings cover [S2](https://www.espressif.com/sites/default/files/documentation/esp32-s2-wroom_esp32-s2-wroom-i_datasheet_en.pdf), [C3](https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf), [C6](https://www.espressif.com/sites/default/files/documentation/esp32-c6-wroom-1_wroom-1u_datasheet_en.pdf) and [ESP8266EX](https://documentation.espressif.com/esp8266_hardware_design_guidelines_en.pdf). NodeMCU A0 includes board-level circuitry.
+
+The **Package** view follows [RP2040 figure 3](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) for QFN56 and [RP2350A figure 2](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf) for QFN60. The exposed center pad is ground. Use **Headers** for physical board wiring. GP23, GP24, GP25 and GP29 remain unavailable on these board profiles.
+
+## Scope and verification
+
+The 30 profiles expose selected routes. Full alternate-function matrices, arbitrary DMA routing and general boot configuration remain outside this release. Hardware operation, alternate revisions and third-party driver combinations need bench verification. A successful build only checks compilation and linking.
+
+## Live test and BF1 serial protocol
+
+For **ESP-IDF**, select the board and ESP-IDF framework, turn off sleep, then enable **Live test > Generate diagnostics**. Build and flash the project. Connect the board's UART0 USB-to-serial bridge at 115200 8N1. On boards with two USB connectors, use the one labeled UART. Native USB CDC and USB Serial/JTAG do not carry these commands. Close other serial programs, select the COM port and press **Handshake**. Keep UART0 dedicated to diagnostics. The project ID changes when you edit the configuration. Rebuild and flash again after changes.
+
+Use READ for digital inputs, output pad levels and raw ADC readings. HIGH, LOW and TOGGLE affect push-pull outputs. PWM accepts 0–255 and HZ changes the shared LEDC timer for all configured PWM channels from 100 to 40000 Hz. SCAN probes 7-bit I²C addresses 8–119. UART checks an extra port with flow control disabled. CAN reads one pending TWAI frame when configured. Live changes are temporary. Review PINS.md and disconnect external loads before flashing. Keep user_loop short so the firmware can answer the heartbeat.
+
+For Pico SDK projects, enable **Live test > Generate diagnostics**, disable sleep, flash with BOOTSEL, then select the new USB serial port after reboot. USB CDC leaves both hardware UARTs available. Test a UART with TX connected to RX and flow control disabled. SCAN uses I2C0. ADC DMA reads report the final sample of the last block. The handshake validates the project ID before enabling commands. This ID detects configuration mismatches and provides no authentication.
+
+For Arduino projects, choose a profile with Arduino support. Reserve the default serial port, enable **Live test > Generate diagnostics**, build and explicitly flash the resulting project. Connect the correct serial interface at 115200 8N1. On STM32 this may require a separate UART adapter. Press **Handshake**. Outputs may change immediately when the firmware starts. Disconnect actuators before testing.
+
+### Live memory checks
+
+Generate and flash the diagnostic project for the selected board, connect at 115200 baud, then use **Live test > Handshake > Check memory**. Select **Every 3 s** to sample while connected. **Stop** ends polling. **Save CSV** includes rows with MEMORY in the pin column and the metric and unit in the mode column. Values in the CSV use bytes, including conversions from KiB. The last 10,000 numeric readings across pins and memory share the same buffer. The graph displays pin readings.
+
+| Target | Reading and interpretation |
+|---|---|
+| ESP-IDF | Physical flash, initialized PSRAM, free internal byte-addressable heap and its largest free block. The profile check compares flash and initialized PSRAM with the chosen module. |
+| Arduino ESP32 and ESP8266 | Reported flash and free heap. ESP32-S3 profiles with a memory suffix also check initialized PSRAM. |
+| AVR and AVR USB Arduino | Build-target flash and SRAM, plus approximate gap between the current stack and heap. Excludes gaps within the heap. |
+| STM32 and Nucleo Arduino | Allocated heap and the factory flash capacity register where the core exposes FLASHSIZE_BASE. |
+| Nordic nRF52840 Arduino | Factory flash and RAM information plus allocated heap. |
+| Arduino Due and Uno R4 | Allocated heap as reported by the C allocator. |
+| PIC32 Uno32 Arduino | Approximate current stack margin above the linker stack limit. |
+| Pico and Pico 2 SDK | Build-target flash size and allocated heap. |
+
+These readings are snapshots. Stack margins can decrease during interrupts or nested calls. Allocated heap excludes static data and stack. Build capacities describe the selected target and cannot identify a different physical chip. No memory is erased or filled for this check. Native AVR C and STM32Cube projects have no BF1 handler. Use Arduino for live diagnostics on those boards.
+
+Updated firmware announces `BF1 CAPS MEMORY` after the matching READY line. The command is `BF1 <id> MEMORY`. Older Arduino S3 builds from 1.19 with a memory suffix already understand this command. For other older firmware, regenerate and flash diagnostics if the button shows **Update diagnostics**.
+
+### Monitoring and recording
+
+After **Handshake**, select a pin and press **READ** for one sample or **Poll 2 Hz** for continuous reads. Enable **Cycle pins** alongside polling to read one configured input, output, ADC or touch pin per tick in rotation. Four readable pins give one reading per pin every two seconds. Select any of these pins to see its last 120 readings and range. The horizontal axis is sample order. Values are raw firmware readings.
+
+**Save CSV** exports the last 10,000 readings across pins with host receipt time in Unix seconds, configuration ID, pin, mode and value. Save before a new handshake, loading another project or pressing **Clear**. **Stop** ends live commands and retains readings. The serial monitor stays open and outputs keep their firmware state. Stop is not an emergency power cutoff.
+
+While connected, Bench Flasher repeats the BF1 handshake every three seconds. A different configuration ID or seven seconds without a matching READY disables live controls. Check the selected port and firmware before reconnecting.
+
+### Protocol
+
+Messages are ASCII with LF termination. The host sends `BF1 HELLO`. Firmware responds with `BF1 READY <id>`. The ID is the first 16 hexadecimal characters of SHA-256 over Python's sorted JSON configuration with both timestamps omitted. It identifies configuration compatibility only. Reconnects require another handshake.
+
+Rebuild and flash diagnostics after migrating a 1.6 or 1.7 project. New configuration fields affect the compatibility ID.
+
+After a match send `BF1 <id> <command>`. Valid examples for appropriately configured pins include `READ D2`, `HIGH D4`, `LOW D4`, `TOGGLE D4`, `PWM D5 128`, `SCAN` for I2C and `HZ 5000` for all ESP Arduino PWM channels. Replies include `BF1 D2=1`, `BF1 OK`, `BF1 ERROR`, `BF1 I2C=39` or `BF1 Hz=5000`. Wrong IDs are ignored. Poll reads the selected digital or ADC pin twice per second. Use the main serial monitor and graph for incoming data. For Arduino ESP targets, READ also handles touch inputs and CAN polls one listen-only frame. To check an extra UART, disconnect other peripherals and jumper its TX to RX. Use the UART button to send a single 0x55 byte and check for its echo. The command is `TEST UART1` for UART1.
+
+## Adding a board
+
+1. Register a Board in `mcu_devices.py` under its Target ID. Record the revision and references, ordered connectors, numbered package pads, memory, voltage, reserved pins, boot warnings, and supported functions and routes. Check both the schematic and the framework variant.
+2. For new package geometries extend `mcu_view.layout`. For new families supply framework and platform mappings, safe clock presets in `mcu_clocks.py`, constraints in `mcu_model.py` and tested generator code in `mcu_codegen.py`. Check the upload transport in `bench_mcu.py` before enabling Flash.
+3. Add package and known-pin assertions in `test_mcu.py`. Run `python -m unittest discover -s scripts`. Compile representative exports with `pio run` for every enabled framework. Verify real hardware separately, including boot, uploads, serial reconnects, pin levels, timers and peripheral traffic.
+4. Install `requirements-build.txt` in the packaging interpreter. ReportLab handles PDFs. Rebuild with `installer\build_installer.ps1` in PowerShell.

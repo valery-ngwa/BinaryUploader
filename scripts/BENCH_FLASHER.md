@@ -1,10 +1,50 @@
 # Bench Flasher
 
-Windows desktop tool for developing, testing, and producing ESP boards. Point it at the cold-room project or the drying-room project, build and upload from PlatformIO, or flash image files directly. The same serial port is used for both projects.
+The header shows the current workspace. Use **Copy**, **Save** or **Clear** beside **Tool output** for the displayed log. Save writes a UTF-8 text file. Check logs for sensitive information before sharing. The moving bar beside Cancel indicates an active operation. The serial monitor maintains its own log and can also be opened inside MCU Configurator with F7.
+
+
+Windows desktop tool for PlatformIO builds and uploads, ArduinoOTA updates, serial monitoring and ESP flash operations.
 
 ## Install
 
-Run `dist\BenchFlasher-Setup.exe`. It installs Bench Flasher for the current Windows user, adds a Start menu shortcut and a desktop shortcut, and includes esptool. Python does not need to be installed. PlatformIO is separate; the Build & Upload tab still uses a PlatformIO installation on the machine.
+Run `dist\BenchFlasher-Setup.exe`. Setup installs the app and esptool for the current Windows user. Leave **Install offline programming tools** selected to install PlatformIO Core, MCUboot imgtool and pyOCD with a private Python runtime. No system Python is required. PlatformIO may need internet access on the first build to fetch a project's compiler, framework and libraries.
+
+### MCU Configurator
+
+Open **Tools > MCU Configurator** to select hardware, map pins, check conflicts and generate PlatformIO or native Pico SDK firmware. The default Windows installation includes a separate offline Pico SDK kit for the standard Pico and Pico 2. The System panel includes opt-in ESP32 dual OTA slots, ESP-IDF timed sleep and Pico ADC DMA. Pico Live test uses USB serial. The [configurator guide](MCU_CONFIGURATOR.md) lists supported boards, framework limits, live testing and instructions for adding profiles.
+
+### Programming tools
+
+The **Programming tools** window shows the installed pack versions, detected vendor utilities and optional downloads. The pack is also stored as an archive beside the app. Install or remove the extracted copy at any time. Removal leaves the archive and external tools intact. Build & Upload prefers a manually selected or existing PlatformIO installation, then uses the pack. The controller window uses **Bundled** for imgtool and pyOCD when available.
+
+Opening **Programming tools** automatically checks the installed offline pack, managed dfu-util and the detected nrf5sdk-tools extension in the background. It also checks Bench Flasher when **Help > Check for updates automatically** is enabled. Click **Refresh** to detect tools and run the checks again.
+
+**Update All** becomes available after checks finish and at least one managed update is available. The count treats the offline pack as one update. Review the list and confirm once. Updates run in sequence. A failed tool is logged in **Tool output** and the remaining updates continue. Cancel stops the batch. The manager checks versions again afterward.
+
+Choose **Install** beside a missing vendor tool to download it from within Bench Flasher. Confirm the selection, follow the setup prompts and allow the manager to check the installation. The **Vendor link** remains available as a fallback. Update All skips vendor installations and failed checks. Use **Review release** separately for Bench Flasher because its installer restarts the app.
+
+| Tool | Installation method |
+| --- | --- |
+| STM32CubeProgrammer | Downloads ST's Windows x64 CLI 2.24.0 bundle, verifies the file and shows the licence. The CLI is private to Bench Flasher. **Remove** deletes that copy. The desktop GUI and ST-LINK USB driver are separate. |
+| Nordic command line tools | Runs Nordic's legacy 10.24.2 x64 setup for nrfjprog after verifying the download. Keep an existing newer J-Link version if prompted. |
+| SEGGER J-Link | Uses Windows Package Manager to launch Nordic's J-Link installer. Follow any driver and administrator prompts. |
+| nRF Util | Uses Windows Package Manager to install Nordic's portable command and its dependencies. Select **Download** for nrf5sdk-tools afterward if needed. |
+
+The STM32 and Nordic legacy downloads use fixed SHA-256 checksums. A changed file is rejected. J-Link and nRF Util require WinGet and use exact package IDs from its community catalog. If the tool is installed in a custom folder and detection fails, restart the app or select its executable under Controllers and OTA packages.
+
+Checks make no installation changes. **Update** appears when a newer release is available. **Up to date** means the check found no newer version. **Retry check** repeats only the failed check. Wait for the checks to finish before installing or removing tools.
+
+**Update** beside the pack downloads compatible releases from PyPI into a staging folder. The manager starts each tool before switching versions. Remove and reinstall the pack to restore the installer versions. **Check updates** checks the app release separately. Use Help to toggle automatic application checks.
+
+Use **Download** for the private dfu-util add-on or the nrf5sdk-tools extension of an existing nRF Util installation. Both support Update and Remove. The Nordic extension is shared with other nRF Util users on the same account. Keep the pack installed to manage dfu-util. **Windows apps** opens Windows uninstall settings. Drivers and vendor utilities may need separate installation. Refresh after changes.
+
+### PowerShell
+
+Open **Tools > PowerShell** from the left sidebar. The session starts in the selected project or your home folder. Type a command and press Enter. Try `Get-Location`, `pio --version`, `pyocd list --targets` or `imgtool version`. With the pack installed, the shell uses its own tool aliases. Reset the session after changing installed tools.
+
+Use **Folder** or `Set-Location` to change directory. Up and Down recall commands. Clear removes visible output. Stop / reset ends the session and its child processes. Closing the shell clears in-memory history. The shell runs with your Windows permissions, without profiles or interactive prompts. Commands execute independently of other app jobs. Avoid running two operations against the same board or interrupting a write.
+
+### Building setup
 
 To build that setup from this repository:
 
@@ -16,6 +56,26 @@ powershell -ExecutionPolicy Bypass -File installer\build_installer.ps1
 The script uses `BENCH_PYTHON` if it is set, otherwise `python3.11`, otherwise `python`, and runs every step with that one interpreter. The installer version comes from `APP_VERSION` in `scripts/bench_flasher.py`; change it there and nowhere else.
 
 To sign the executables and the setup, set `SIGN_CERT_FILE` to a `.pfx` code-signing certificate and `SIGN_CERT_PASSWORD` to its password before running the script. It needs `signtool.exe` from the Windows SDK. Unsigned builds work, but Windows SmartScreen warns about an unknown publisher.
+
+## Controllers and OTA packages
+
+Open **Tools > Controllers and OTA packages** from the left sidebar. Choose the operation and use **Detect devices**. Serial USB vendor names are hints. A probe can be connected without a target. Scan results appear in Tool output and a single recognized target fills the relevant fields. Check the serial number before continuing.
+
+The standalone programmers work independently of PlatformIO. For vendor-specific operations, select the corresponding executable with **Browse** if detection misses it.
+
+| Operation | Required tool | Inputs and checks |
+| --- | --- | --- |
+| ARM SWD | Bundled pyOCD | Use Detect devices for probe UIDs and Programming tools > List targets for target IDs. Select BIN with explicit address, HEX or ARM ELF. Some devices require additional CMSIS packs. |
+| STM32 SWD | STM32CubeProgrammer CLI | ST-LINK serial and ARM ELF, Intel HEX or raw BIN with explicit hex address. Review memory layout. The tool writes, verifies and resets. |
+| Nordic SWD | nrfjprog and J-Link | Intel HEX and probe number. Device family must match NRF51, NRF52, NRF53 or NRF91. Programs the default core with sector erase and verification. |
+| RP2040 BOOTSEL | Windows removable drive | Ordered RP2040 flash UF2 with 256-byte payloads. Hold BOOTSEL while connecting USB. Check the drive letter, then verify the application starts after reboot. |
+| USB DFU | dfu-util | A .dfu file with valid suffix and CRC, bootloader VID:PID, alternate setting and optional serial. Wildcard suffix IDs do not establish compatibility. |
+| MCUboot | imgtool.exe or imgtool.py and its Python interpreter | Unpadded application BIN, version, header size, slot size, alignment and signing key. Signs with header padding and verifies the output. |
+| Nordic Secure DFU | nrfutil with nrf5sdk-tools | Application HEX or BIN, integer application and hardware versions, one SoftDevice ID and signing key. Generates an nRF5 SDK ZIP and checks archive integrity. |
+
+Use a trusted tool installation and a key accepted by the target bootloader. Choose a new output filename. Package creation is separate from transferring the update with the board's MCUboot or Nordic DFU client. Keep private keys outside project and distribution folders.
+
+File checks catch structural errors and some target mismatches. Confirm board revision, flash capacity, linker addresses, bootloader and partition layout against the project before programming. A vendor ID or processor family alone cannot confirm all of these.
 
 ### Releases
 
@@ -72,15 +132,37 @@ The version is shown in the title bar and under **Help > About**.
 
 The serial port and chip at the top are shared. **Refresh** reloads the ports Windows currently exposes. **Chip** can be a specific ESP chip or **auto**, which lets esptool detect it. **Flash baud** is the transfer speed for Flash, Backup, Restore, and Build & Upload. It defaults to 921600. If a write fails to stay connected, choose 460800. The serial monitor baud is separate and stays at 115200 unless you change it.
 
+## Sidebar and saved projects
+
+The left sidebar keeps related views together. The highlighted item is the current view.
+
+Click **Collapse sidebar** or press **Ctrl+B** to leave just the icons visible. Hover over an icon or focus it with the keyboard to see its name. Use the top icon or **Ctrl+B** again to expand. Bench Flasher remembers your choice when you close the app.
+
+| Group | Views |
+| --- | --- |
+| Projects | Saved projects, Build & Upload, Firmware library |
+| Programming | Flash from Files, Wi-Fi OTA, Batch Flash |
+| Monitoring | Serial Monitor, Live Graph, Bench Tests |
+| Device | Board Config, Device details |
+| Tools | MCU Configurator, PowerShell, Programming tools, Controllers and OTA packages |
+
+Each item under **Tools** opens its own window while your current view stays selected. Click the same item again to bring that window forward.
+
+Open **Projects > Saved projects** and choose **Add folder** for a folder containing `platformio.ini`. **Save current** bookmarks the current Build & Upload folder and environment. Double-click a saved project or select it and press Enter to reopen it. If its saved environment was removed, the first available environment is selected. **Remove** only removes a bookmark. The project folder stays on disk.
+
 ## Build & Upload
 
 1. Click **Browse** and choose a PlatformIO project folder (`platformio.ini` must be in that folder).
 2. Select the environment loaded from that file.
 3. **Build** compiles it and does not open the serial port.
-4. **Upload** sends the last build of that environment without compiling again (PlatformIO `nobuild`). Use it to program several boards with the same firmware. It refuses when there is no build yet.
-5. **Build & Upload** asks for confirmation, then builds and uploads to the serial port selected above.
+4. **Upload** reuses the last build (PlatformIO `nobuild`). PlatformIO checks the required files for your board.
+5. **Build & Upload** asks for confirmation, then builds and uploads. By default the app uses the selected COM port.
 
-Tick **Open the serial monitor after a successful upload** to switch to the Serial Monitor tab and connect as soon as an upload finishes.
+For USB, debug probes or project-configured OTA, tick **Use project uploader**. PlatformIO uses the selected environment's protocol, speed and destination. Check the target in `platformio.ini` before uploading, especially if several devices are connected. **Open monitor after COM upload** applies only to the app's COM mode.
+
+**Browse BINs** searches the selected folder and subfolders. Check the relative path to distinguish environments. Choose **ESP address...** to add a file with its explicit offset, or **Wi-Fi OTA** to load the file for review.
+
+**Build & pick OTA BIN** builds the selected environment and lists BINs under `.pio/build/<environment>`. Use **Browse BINs** for custom output folders. Choose the application image intended for that board's OTA layout. Bootloaders, partition tables, OTA metadata and merged serial images are unsuitable for application updates. For filesystem images select **Filesystem image** before sending. The firmware already on the device must support ArduinoOTA for the Wi-Fi OTA tab to work.
 
 ### Profiles
 
@@ -124,7 +206,7 @@ In the command box, the Up and Down arrows recall commands you sent before. The 
 
 **Decode crash** turns a crash dump into function names and source lines. It uses the selected text, or the last crash in the monitor when nothing is selected. Xtensa chips (ESP32, S2, S3) print a `Backtrace:` line; RISC-V chips (C3, C6, H2, P4) print `MEPC` and `RA` registers. The tool uses `.pio/build/<environment>/firmware.elf` from the Build & Upload tab, or asks for an `.elf`. It runs `addr2line` from the PlatformIO toolchain that matches the ELF. The ELF must be the exact build running on the board.
 
-**Reset board** restarts the board through the USB adapter (it pulses EN with RTS, like esptool does). **Reconnect when the board comes back** is on by default: if the board is unplugged or its USB resets, the monitor waits and reconnects to the same port on its own. **Pause** freezes the view; data that arrives meanwhile is kept and shown when you untick it, and the graph and tests keep receiving it. **Send file** sends a text file line by line, with a pause between lines that you choose.
+**Reset board** restarts the board through the USB adapter (it pulses EN with RTS, like esptool does). **Reconnect** is on by default: if the board is unplugged or its USB resets, the monitor waits and reconnects to the same port on its own. **Pause** freezes the view; data that arrives meanwhile is kept and shown when you untick it, and the graph and tests keep receiving it. **Send file** sends a text file line by line, with a pause between lines that you choose.
 
 **View > New serial monitor window** opens another monitor in its own window, so you can watch several boards side by side. Each window has its own port and baud. A port that the main window is using cannot be opened there. If an operation in the main window needs a port that an extra window holds, the window lets go of it and reconnects afterwards.
 

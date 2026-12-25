@@ -192,7 +192,8 @@ class CommandTests(unittest.TestCase):
         text = "[platformio]\n[env]\n[env:cold-room]\n[env:drying-room]\n; [env:ignored]\n"
         self.assertEqual(flasher.parse_platformio_envs(text), ["cold-room", "drying-room"])
 
-    def test_find_platformio_reports_a_missing_tool(self):
+    @patch("bench_flasher.bench_tools.portable", return_value=None)
+    def test_find_platformio_reports_a_missing_tool(self, _portable):
         with patch("bench_flasher.platformio_candidates", return_value=[]):
             with patch("bench_flasher.importlib.util.find_spec", return_value=None):
                 with self.assertRaises(FileNotFoundError) as caught:
@@ -434,6 +435,12 @@ Detected flash size: 4MB
 
 
 class NewCommandTests(unittest.TestCase):
+    def test_project_uploader_uses_environment_defaults(self):
+        for build in (True, False):
+            command = flasher.platformio_command(["pio"], "project", "probe", build=build, project_upload=True)
+            targets = [] if build else ["-t", "nobuild"]
+            self.assertEqual(command, ["pio", "run", "-d", "project", "-e", "probe", *targets, "-t", "upload"])
+
     def test_upload_without_build_uses_nobuild_target(self):
         command = flasher.platformio_command(["pio"], Path("cold"), "cold", "com5", "460800", build=False)
         self.assertEqual(
@@ -600,6 +607,21 @@ class WindowFeatureTests(unittest.TestCase):
             time.sleep(0.02)
         self.root.update()
         self.assertFalse(self.app.busy)
+
+    def test_nested_ota_choice(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            image = folder / "release" / "custom.BIN"
+            image.parent.mkdir()
+            image.write_bytes(b"app")
+            other = folder / "custom.bin"
+            other.touch()
+            (folder / "debug.elf").touch()
+            self.assertCountEqual(flasher.bin_files(folder), [image, other])
+            with patch.object(self.app, "pick_file", return_value=image):
+                self.app.choose_bin(folder, ota_only=True)
+            self.assertEqual(self.app.ota_tab.image_path(), image)
+            self.assertEqual(self.app.notebook.select(), str(self.app.ota_tab.frame))
 
     def test_new_controls_exist(self):
         app = self.app

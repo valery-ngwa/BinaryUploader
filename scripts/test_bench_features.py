@@ -527,7 +527,7 @@ class AppFeatureTests(unittest.TestCase):
         self.assertEqual(
             titles,
             ["Build & Upload", "Flash from Files", "Serial Monitor", "Live Graph", "Bench Tests",
-             "Batch Flash", "Board Config", "Wi-Fi OTA", "Library", "Device"],
+             "Batch Flash", "Board Config", "Wi-Fi OTA", "Library", "Device", "Projects"],
         )
 
     def test_monitor_data_reaches_graph(self):

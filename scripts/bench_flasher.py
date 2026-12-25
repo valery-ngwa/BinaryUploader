@@ -1,7 +1,10 @@
-"""Windows desktop tool for developing and testing ESP boards."""
+"""Windows desktop tool for developing and testing embedded boards."""
 
 from __future__ import annotations
 
+import bench_tools
+import bench_projects
+import bench_icons
 import csv
 import datetime
 import importlib
@@ -23,7 +26,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 # Single source of truth for the version. installer\build_installer.ps1 reads this line.
-APP_VERSION = "1.3.1"
+APP_VERSION = "1.21.0"
 APP_NAME = "Bench Flasher"
 log = logging.getLogger("bench_flasher")
 
@@ -176,13 +179,17 @@ def merged_flash_command(python, port, chip, path, flash_size=None, baud=None, e
     return _write_command(python, port, chip, [(0, Path(path))], baud, erase_all)
 
 
-def platformio_command(executable, project, environment, upload_port=None, upload_speed=None, build=True):
-    """build=False with an upload port uploads the last build without compiling (PlatformIO nobuild)."""
+def platformio_command(executable, project, environment, upload_port=None, upload_speed=None, build=True, *, project_upload=False):
+    """Project uploads leave protocol, port and speed to PlatformIO."""
     if not project:
         raise ValueError("Browse to a PlatformIO project folder.")
     if not environment:
         raise ValueError("Select a build environment from platformio.ini.")
     command = [*executable, "run", "-d", str(project), "-e", environment]
+    if project_upload:
+        if not build:
+            command += ["-t", "nobuild"]
+        return command + ["-t", "upload"]
     if upload_port:
         if not build:
             command += ["-t", "nobuild"]
@@ -240,6 +247,8 @@ def upload_speed_override_safe(project):
     newline, and then splits the whole value on newlines only. A project that writes extra_scripts on one
     line separated by commas would see that line as a single file name and fail to build, so the
     override is only used when no extra_scripts value has a comma on its first line."""
+    if project and (Path(project) / ".bench-generated.json").is_file():
+        return False, "Using the generated board profile's upload speed."
     for path in _ini_files(project):
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
@@ -326,7 +335,7 @@ def project_environments(folder):
     ini = Path(folder) / "platformio.ini"
     if not ini.is_file():
         raise ValueError(
-            f"No platformio.ini in {folder}. Choose the cold-room or drying-room project folder."
+            f"No platformio.ini in {folder}. Choose a PlatformIO project folder."
         )
     envs = parse_platformio_envs(ini.read_text(encoding="utf-8", errors="replace"))
     if not envs:
@@ -521,6 +530,8 @@ def find_platformio(explicit=None):
     for candidate in platformio_candidates():
         if candidate.is_file():
             return [str(candidate)]
+    if bench_tools.portable("platformio"):
+        return bench_tools.portable("platformio")
     if not getattr(sys, "frozen", False) and importlib.util.find_spec("platformio") is not None:
         return [sys.executable, "-m", "platformio"]
     raise FileNotFoundError(
@@ -603,7 +614,7 @@ def port_rank(label):
 
 
 def bin_files(folder):
-    files = [path for path in Path(folder).iterdir() if path.is_file() and path.suffix.lower() == ".bin"]
+    files = [path for path in Path(folder).rglob("*") if path.suffix.lower() == ".bin" and path.is_file()]
     return sorted(files, key=lambda path: path.name.lower())
 
 
@@ -617,7 +628,7 @@ def kill_process_tree(process):
         return
     if os.name == "nt":
         subprocess.run(
-            ["taskkill", "/T", "/F", "/PID", str(process.pid)],
+            [str(Path(os.environ["SystemRoot"]) / "System32/taskkill.exe"), "/T", "/F", "/PID", str(process.pid)],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -876,6 +887,7 @@ class Monitor:
         self.waiting = False
         self.auto_reconnect = False
         self._serial = None
+        self.connection_id = 0
         self._retry_delay = 0.5
 
     def connect(self, port, baud, ending, retries=1, retry_delay=0.5):
@@ -994,6 +1006,7 @@ class Monitor:
                     pass
                 return
             self._serial = serial_port
+            self.connection_id += 1
             self.waiting = False
             self.active = True
             self.events.put(("monitor-connected", message))
@@ -1133,6 +1146,26 @@ def apply_theme(root, palette=None):
     style.configure("TLabel", background=p["bg"], foreground=p["text"], font=("Segoe UI", 10))
     style.configure("Hint.TLabel", background=p["bg"], foreground=p["muted"], font=("Segoe UI", 9))
     style.configure("TNotebook", background=p["bg"], borderwidth=0, tabmargins=(2, 6, 2, 0))
+    style.layout("Workspace.TNotebook.Tab", [])
+    style.configure("Workspace.TNotebook", tabmargins=0, borderwidth=0)
+    style.layout("Nav.TRadiobutton", [
+        ("Radiobutton.padding", {"sticky": "nswe", "children": [
+            ("Radiobutton.focus", {"sticky": "nswe", "children": [
+                ("Radiobutton.label", {"sticky": "w"})]})]})])
+    style.configure("Sidebar.TFrame", background=p["tab"])
+    style.configure("Sidebar.TLabel", background=p["tab"], foreground=p["muted"],
+                    font=("Segoe UI", 9, "bold"))
+    style.configure("Nav.TRadiobutton", font=("Segoe UI", 10), padding=(10, 5),
+                    background=p["tab"], foreground=p["text"], anchor="w")
+    style.map("Nav.TRadiobutton", background=[("selected", "#1767ad"), ("active", p["hover"])],
+              foreground=[("selected", "#ffffff")])
+    style.layout("Sidebar.TButton", [
+        ("Button.padding", {"sticky": "nswe", "children": [
+            ("Button.focus", {"sticky": "nswe", "children": [
+                ("Button.label", {"sticky": "w"})]})]})])
+    style.configure("Sidebar.TButton", background=p["tab"], foreground=p["text"],
+                    font=("Segoe UI", 10), padding=(10, 5), anchor="w", width=0)
+    style.map("Sidebar.TButton", background=[("pressed", p["pressed"]), ("active", p["hover"])])
     style.configure(
         "TNotebook.Tab",
         background=p["tab"],
@@ -1146,53 +1179,44 @@ def apply_theme(root, palette=None):
         background=[("selected", p["tab_selected"]), ("active", p["tab_active"])],
         foreground=[("selected", p["accent"])],
     )
-    style.configure(
-        "TButton",
-        background=p["button"],
-        foreground=p["text"],
-        bordercolor=p["border"],
-        lightcolor=p["button"],
-        darkcolor=p["border"],
-        padding=(12, 6),
-        font=("Segoe UI", 10),
-    )
-    style.map(
-        "TButton",
-        background=[("pressed", p["pressed"]), ("active", p["hover"]), ("disabled", p["disabled"])],
-        foreground=[("disabled", p["disabled_text"])],
-    )
-    style.configure(
-        "Primary.TButton",
-        background=HEADER_BG,
-        foreground="#ffffff",
-        bordercolor=HEADER_BG,
-        lightcolor=HEADER_BG,
-        darkcolor=HEADER_BG,
-        padding=(14, 7),
-        font=("Segoe UI", 10, "bold"),
-    )
-    style.map(
-        "Primary.TButton",
-        background=[("pressed", "#0f2438"), ("active", "#24527f"), ("disabled", "#b7c3d0" if p is LIGHT else "#2a3644")],
-        foreground=[("disabled", "#f7f9fb" if p is LIGHT else "#6e7d8c")],
-        bordercolor=[("disabled", "#b7c3d0" if p is LIGHT else "#2a3644"), ("active", "#24527f")],
-    )
-    style.configure(
-        "Danger.TButton",
-        background="#9b2c2c",
-        foreground="#ffffff",
-        bordercolor="#9b2c2c",
-        lightcolor="#9b2c2c",
-        darkcolor="#9b2c2c",
-        padding=(12, 6),
-        font=("Segoe UI", 10, "bold"),
-    )
-    style.map(
-        "Danger.TButton",
-        background=[("pressed", "#6f1d1d"), ("active", "#b42323"), ("disabled", "#e4cfcf" if p is LIGHT else "#3a2426")],
-        foreground=[("disabled", "#f7f9fb" if p is LIGHT else "#7d6466")],
-        bordercolor=[("disabled", "#e4cfcf" if p is LIGHT else "#3a2426"), ("active", "#b42323")],
-    )
+    # Flat controls share one focus ring and spacing across workspaces and dialogs.
+    flat = [("Button.padding", {"sticky": "nswe", "children": [
+        ("Button.focus", {"sticky": "nswe", "children": [
+            ("Button.label", {"sticky": ""})]})]})]
+    style.layout("TButton", flat)
+    style.configure("Section.TLabel", font=("Segoe UI", 12, "bold"), foreground=p["accent"])
+    style.configure("Column.TLabel", font=("Segoe UI", 9, "bold"), foreground=p["muted"])
+    style.configure("Strip.TFrame", background=p["button"])
+    style.configure("Strip.TLabel", background=p["button"], foreground=p["accent"], font=("Segoe UI", 10, "bold"))
+    style.configure("TNotebook", bordercolor=p["border"], lightcolor=p["bg"], darkcolor=p["bg"], tabmargins=(0, 0, 0, 0))
+    # The clam tab element paints a raised edge even in dark mode.
+    # A flat, stretchable surface keeps the selected tab aligned with its peers.
+    if not hasattr(root, "_flat_tabs"):
+        root._flat_tabs = [tk.PhotoImage(master=root, width=6, height=6) for _ in range(3)]
+        plain, selected, hover = root._flat_tabs
+        style.element_create("Flat.tab", "image", plain, ("selected", selected),
+                             ("active", hover), border=2, sticky="nswe")
+    for image, color in zip(root._flat_tabs, (p["tab"], p["selected"], p["tab_active"])):
+        image.put(color, to=(0, 0, 6, 6))
+    root._flat_tabs[1].put("#3092e1", to=(0, 4, 6, 6))
+    style.layout("TNotebook.Tab", [
+        ("Flat.tab", {"sticky": "nswe", "children": [
+            ("Notebook.padding", {"sticky": "nswe", "children": [
+                ("Notebook.focus", {"sticky": "nswe", "children": [
+                    ("Notebook.label", {"sticky": ""})]})]})]})])
+    style.configure("TNotebook.Tab", padding=(10, 6), bordercolor=p["bg"], lightcolor=p["bg"], darkcolor=p["bg"])
+    style.map("TNotebook.Tab", background=[("selected", p["selected"]), ("active", p["tab_active"])],
+              foreground=[("selected", p["accent"])], expand=[("selected", (0, 0, 0, 0))])
+    for key, base, fg, active, pressed, weight, pad in (
+        ("TButton", p["tab"], p["text"], p["selected"], p["border"], "normal", (10, 5)),
+        ("Action.TButton", p["button"], p["accent"], p["tab"], p["selected"], "normal", (8, 4)),
+        ("Primary.TButton", "#1767ad", "white", "#125b9b", "#104b80", "bold", (13, 5)),
+        ("Danger.TButton", "#a32f36", "white", "#b83c43", "#87242c", "bold", (11, 5)),
+    ):
+        style.configure(key, background=base, foreground=fg, font=("Segoe UI", 10, weight),
+                        width=0, padding=pad, anchor="center")
+        style.map(key, background=[("disabled", p["disabled"]), ("pressed", pressed), ("active", active)],
+                  foreground=[("disabled", p["disabled_text"])])
     for name in ("TEntry", "TCombobox", "TSpinbox"):
         style.configure(
             name,
@@ -1202,6 +1226,7 @@ def apply_theme(root, palette=None):
             bordercolor=p["border"],
             background=p["button"],
             arrowcolor=p["text"],
+            lightcolor=p["field"], darkcolor=p["field"],
             padding=5 if name == "TEntry" else 4,
         )
         style.map(
@@ -1220,8 +1245,8 @@ def apply_theme(root, palette=None):
         background=p["field"],
         fieldbackground=p["field"],
         foreground=p["text"],
-        rowheight=26,
-        bordercolor=p["scroll"],
+        rowheight=max(26, root.winfo_pixels("21p")),
+        bordercolor=p["border"], lightcolor=p["border"], darkcolor=p["border"],
         font=("Segoe UI", 10),
     )
     style.configure(
@@ -1229,7 +1254,7 @@ def apply_theme(root, palette=None):
         background=p["heading"],
         foreground=p["accent"],
         font=("Segoe UI", 10, "bold"),
-        relief="flat",
+        relief="flat", padding=(6, 5), bordercolor=p["heading"], lightcolor=p["heading"], darkcolor=p["heading"],
     )
     style.map("Treeview", background=[("selected", p["selected"])], foreground=[("selected", p["text"])])
     style.configure("TRadiobutton", background=p["bg"], foreground=p["text"], font=("Segoe UI", 10))
@@ -1297,16 +1322,19 @@ class Flasher:
 
         self.updater = Updater(self)
         self._build_menu()
-        header = tk.Frame(root, bg=HEADER_BG, padx=18, pady=12)
+        header = self.header = tk.Frame(root, bg=HEADER_BG, padx=16, pady=9)
         header.pack(fill="x")
-        title_row = tk.Frame(header, bg=HEADER_BG)
+        header.columnconfigure(1, weight=1)
+        brand = tk.Frame(header, bg=HEADER_BG)
+        brand.grid(row=0, column=0, sticky="w")
+        title_row = tk.Frame(brand, bg=HEADER_BG)
         title_row.pack(fill="x")
         tk.Label(
             title_row,
             text=APP_NAME,
             bg=HEADER_BG,
             fg="#ffffff",
-            font=("Segoe UI", 18, "bold"),
+            font=("Segoe UI", 15, "bold"),
         ).pack(side="left")
         tk.Label(
             title_row,
@@ -1315,25 +1343,33 @@ class Flasher:
             fg=HEADER_MUTED,
             font=("Segoe UI", 9),
         ).pack(side="left", padx=(8, 0), pady=(8, 0))
-        tk.Label(
-            header,
-            text="Build, flash, and monitor an ESP bench controller",
-            bg=HEADER_BG,
-            fg=HEADER_MUTED,
-            font=("Segoe UI", 9),
-        ).pack(anchor="w", pady=(2, 0))
-        outer = ttk.Frame(root, padding=(16, 12, 16, 8))
+        self.current_page = tk.StringVar(value="Build & Upload")
+        tk.Label(brand, textvariable=self.current_page, bg=HEADER_BG, fg=HEADER_MUTED,
+                 font=("Segoe UI", 10), anchor="w").pack(fill="x")
+        self._build_device_bar(header)
+        body = ttk.Frame(root)
+        body.pack(fill="both", expand=True)
+        outer = self.workspace = ttk.Frame(body, padding=(12, 12, 12, 8))
         outer.pack(fill="both", expand=True)
-        self._build_device_bar(outer)
-        self.notebook = ttk.Notebook(outer)
-        self.notebook.pack(fill="x", pady=(10, 8))
+        self.notebook = ttk.Notebook(outer, style="Workspace.TNotebook", takefocus=False)
+        self.notebook.pack(fill="x", pady=(0, 8))
         self.notebook.bind("<<NotebookTabChanged>>", self.fit_notebook)
         self._build_build_tab()
         self._build_flash_tab()
         self._build_monitor_tab()
         self._build_feature_tabs()
-        self.tool_label = ttk.Label(outer, text="Tool output", style="Hint.TLabel")
-        self.tool_label.pack(anchor="w", pady=(0, 4))
+        self.projects = bench_projects.Projects(self)
+        self.navigation = bench_projects.Navigation(self, body)
+        self.decorate_actions()
+        self.tool_label = ttk.Frame(outer, style="Strip.TFrame", padding=(9, 3))
+        self.tool_label.pack(fill="x")
+        ttk.Label(self.tool_label, text="Tool output", style="Strip.TLabel").pack(side="left")
+        self.output_actions = {}
+        for title, callback in (("Clear", self.clear_log), ("Save", self.save_output), ("Copy", self.copy_output)):
+            control = ttk.Button(self.tool_label, text=title, style="Action.TButton", command=callback)
+            control.pack(side="right", padx=2)
+            self.output_actions[title] = bench_icons.decorate(control, title, self.palette["accent"])
+        self.clear_output_button = self.output_actions["Clear"]
         self.tool_frame = ttk.Frame(outer)
         self.tool_frame.pack(fill="both", expand=True)
         log_frame = self.tool_frame
@@ -1341,12 +1377,14 @@ class Flasher:
         style_console(self.log)
         log_scroll = ttk.Scrollbar(log_frame, command=self.log.yview)
         self.log.configure(yscrollcommand=log_scroll.set)
+        self.theme_widget(self.log, highlightbackground="border")
         self.log.pack(side="left", fill="both", expand=True)
         log_scroll.pack(side="right", fill="y")
         status_bar = tk.Frame(root, bg="#e6edf5")
         # Packed at the bottom before the content, so a tall tab can never push it off the window.
-        status_bar.pack(fill="x", side="bottom", before=outer)
+        status_bar.pack(fill="x", side="bottom", before=body)
         self.status_bar = status_bar
+        self.activity = ttk.Progressbar(status_bar, mode="indeterminate", length=95)
         self.theme_widget(status_bar, bg="status")
         # Not registered with _remember: it is the one control that works while busy.
         self.cancel_button = ttk.Button(
@@ -1412,6 +1450,13 @@ class Flasher:
             self.dark.set(dark)
         self.palette = DARK if self.dark.get() else LIGHT
         apply_theme(self.root, self.palette)
+        self.navigation.refresh_icons()
+        for title, widget in self.output_actions.items():
+            bench_icons.decorate(widget, title, self.palette["accent"])
+        self.decorate_actions()
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists():
+            editor.theme()
         for widget, options in list(self.themed):
             try:
                 widget.configure(**{option: self.palette[key] for option, key in options.items()})
@@ -1420,6 +1465,7 @@ class Flasher:
         self.device_tab.draw_map()
 
     def _bind_shortcuts(self):
+        self.root.bind("<Control-b>", lambda event: self.navigation.toggle())
         def key(handler):
             def run(_event=None):
                 handler()
@@ -1433,6 +1479,21 @@ class Flasher:
         self.root.bind("<Control-l>", key(self.clear_current_output))
         self.root.bind("<Control-L>", key(self.clear_current_output))
 
+    def copy_output(self):
+        text = self.log.get("1.0", "end-1c")
+        if text:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(text)
+
+    def save_output(self):
+        path = filedialog.asksaveasfilename(parent=self.root, title="Save tool output",
+            defaultextension=".log", filetypes=[("Log", "*.log"), ("Text", "*.txt")])
+        if path:
+            try:
+                Path(path).write_text(self.log.get("1.0", "end-1c"), encoding="utf-8")
+            except OSError as exc:
+                messagebox.showerror("Save tool output", str(exc), parent=self.root)
+
     def clear_current_output(self):
         if self.notebook.select() == str(self.monitor_tab):
             self.clear_monitor()
@@ -1440,9 +1501,12 @@ class Flasher:
             self.clear_log()
 
     def fit_notebook(self, _event=None):
+        if hasattr(self, "navigation"):
+            self.navigation.sync()
         selected = self.notebook.select()
         if not selected:
             return
+        self.current_page.set(self.notebook.tab(selected, "text"))
         monitor = selected in getattr(self, "full_tabs", {str(self.monitor_tab)})
         if monitor:
             if self.tool_frame.winfo_manager():
@@ -1452,7 +1516,7 @@ class Flasher:
         else:
             self.notebook.pack_configure(fill="x", expand=False)
             if not self.tool_frame.winfo_manager():
-                self.tool_label.pack(anchor="w", pady=(0, 4))
+                self.tool_label.pack(fill="x")
                 self.tool_frame.pack(fill="both", expand=True)
         tab = self.notebook.nametowidget(selected)
         tab.update_idletasks()
@@ -1464,6 +1528,31 @@ class Flasher:
             wanted = room if monitor else min(wanted, room)
         self.notebook.configure(height=wanted)
 
+    def decorate_actions(self):
+        icons = {
+            "Build": "Build", "Build & Upload": "Build & Upload", "Upload": "Build & Upload",
+            "Flash": "Flash", "Refresh": "Refresh", "Save log": "Save", "Send": "Run",
+            "Browse BINs": "Firmware library", "Open folder": "Open", "Load file": "Open",
+            "Add file": "New", "Detect": "Device details", "Backup": "Save", "Restore": "Undo",
+            "Export CSV": "Export", "Run tests": "Run", "Save report": "Report",
+            "Start": "Run", "Refresh ports": "Refresh", "Load CSV": "Open", "Save CSV": "Save",
+            "Write to board": "Flash", "Upload over Wi-Fi": "Wi-Fi OTA", "Find boards": "Refresh",
+            "Add current build": "Build", "Add files": "Open", "Read board": "Device details",
+            "Flash selected": "Flash", "Read from board": "Device details", "Load partitions.bin": "Open",
+            "Add folder": "Open", "Save current": "Save", "Open": "Open",
+        }
+        def visit(parent):
+            for widget in parent.winfo_children():
+                if isinstance(widget, ttk.Button):
+                    name = icons.get(widget.cget("text"))
+                    if name:
+                        color = "#ffffff" if widget.cget("style") == "Primary.TButton" else self.palette["accent"]
+                        bench_icons.decorate(widget, name, color)
+                elif not isinstance(widget, tk.Toplevel):
+                    visit(widget)
+        visit(self.header)
+        visit(self.notebook)
+
     def _remember(self, widget, readonly=False):
         if readonly:
             self.readonly_widgets.append(widget)
@@ -1472,19 +1561,23 @@ class Flasher:
         return widget
 
     def _build_device_bar(self, parent):
-        bar = ttk.Frame(parent)
-        bar.pack(fill="x")
+        bar = tk.Frame(parent, bg=HEADER_BG)
+        bar.grid(row=0, column=1, sticky="ew", padx=(32, 0))
         bar.columnconfigure(1, weight=1)
-        ttk.Label(bar, text="Serial port").grid(row=0, column=0, sticky="w")
-        self.port = self._remember(ttk.Combobox(bar, state="readonly", width=46), readonly=True)
+        def label(text):
+            return tk.Label(bar, text=text, bg=HEADER_BG, fg="white", font=("Segoe UI", 10))
+
+        label("Serial port").grid(row=0, column=0, sticky="w")
+        self.port_value = tk.StringVar(self.root)
+        self.port = self._remember(ttk.Combobox(bar, textvariable=self.port_value, state="readonly", width=24), readonly=True)
         self.port.grid(row=0, column=1, sticky="ew", padx=8)
         self.refresh_button = self._remember(ttk.Button(bar, text="Refresh", command=self.refresh_ports))
         self.refresh_button.grid(row=0, column=2, sticky="e")
-        ttk.Label(bar, text="Chip").grid(row=0, column=3, sticky="w", padx=(16, 0))
+        label("Chip").grid(row=0, column=3, sticky="w", padx=(16, 0))
         self.chip = self._remember(ttk.Combobox(bar, state="readonly", width=12, values=CHIPS), readonly=True)
         self.chip.set("auto")
         self.chip.grid(row=0, column=4, sticky="e", padx=(8, 0))
-        ttk.Label(bar, text="Flash baud").grid(row=0, column=5, sticky="w", padx=(16, 0))
+        label("Flash baud").grid(row=0, column=5, sticky="w", padx=(16, 0))
         self.flash_baud = self._remember(
             ttk.Combobox(bar, state="readonly", width=10, values=FLASH_BAUDS),
             readonly=True,
@@ -1492,7 +1585,26 @@ class Flasher:
         self.flash_baud.set(DEFAULT_FLASH_BAUD)
         self.flash_baud.grid(row=0, column=6, sticky="e", padx=(8, 0))
 
+        def position(event):
+            # Keep the controls in the header even when large display fonts require a second line.
+            brand = parent.grid_slaves(row=0, column=0)[0]
+            wrap = event.width < brand.winfo_reqwidth() + bar.winfo_reqwidth() + 68
+            if wrap != bool(bar.grid_info()["row"]):
+                bar.grid_configure(row=int(wrap), column=0 if wrap else 1, columnspan=2 if wrap else 1,
+                                   padx=0 if wrap else (32, 0), pady=(8, 0) if wrap else 0)
+
+        parent.bind("<Configure>", position)
+
+    def open_shell(self):
+        from bench_shell import ShellWindow
+        if self.shell_window is None:
+            self.shell_window = ShellWindow(self)
+        self.shell_window.win.deiconify()
+        self.shell_window.win.lift()
+        self.shell_window.entry.focus_set()
+
     def _build_menu(self):
+        self.shell_window = None
         menubar = tk.Menu(self.root)
         file_menu = tk.Menu(menubar, tearoff=False)
         file_menu.add_command(label="Open flash history", command=self.open_history)
@@ -1573,22 +1685,28 @@ class Flasher:
             ttk.Button(actions, text="Build & Upload", style="Primary.TButton", command=self.start_upload)
         )
         self.upload_button.pack(side="left", padx=(8, 0))
-        # Not registered with _remember: clearing the output is allowed while a build runs.
-        self.clear_output_button = ttk.Button(actions, text="Clear output", command=self.clear_log)
-        self.clear_output_button.pack(side="left", padx=(8, 0))
+        for label, callback in (
+            ("Build & pick OTA BIN", lambda: self._start_platformio(False, pick_ota=True)),
+            ("Browse BINs", self.browse_bins),
+        ):
+            self._remember(ttk.Button(actions, text=label, command=callback)).pack(side="left", padx=(8, 0))
         self.monitor_after_upload = tk.BooleanVar(value=False)
         self.monitor_after_check = self._remember(
             ttk.Checkbutton(
-                tab, text="Open the serial monitor after a successful upload", variable=self.monitor_after_upload
+                tab, text="Open monitor after COM upload", variable=self.monitor_after_upload
             )
         )
-        self.monitor_after_check.grid(row=6, column=0, columnspan=3, sticky="w", pady=(8, 0))
+        self.monitor_after_check.grid(row=6, column=1, columnspan=2, sticky="e", pady=(8, 0))
+        self.project_upload = tk.BooleanVar(value=False)
+        self._remember(ttk.Checkbutton(
+            tab, text="Use project uploader (ignore COM and baud)", variable=self.project_upload
+        )).grid(row=6, column=0, columnspan=2, sticky="w", pady=(8, 0))
         ttk.Label(
             tab,
             text=(
-                "Browse to the cold-room or drying-room project and select its environment, or pick a saved profile. "
-                "Upload sends the last build without compiling again. Build & Upload compiles first. "
-                "Both use the serial port above. PlatformIO output appears in Tool output. Clear output empties it."
+                "Choose a PlatformIO environment. Upload reuses its last build. For probes, USB or network uploads, "
+                "use the project uploader and configure the destination in platformio.ini. "
+                "Build & pick OTA BIN opens ArduinoOTA after you choose an application image."
             ),
             style="Hint.TLabel",
             wraplength=860,
@@ -1602,6 +1720,7 @@ class Flasher:
         self.flash_tab = tab
         self.flash_mode = tk.StringVar(value="merged")
         modes = ttk.Frame(tab)
+        ttk.Label(modes, text="ESP only").pack(side="left", padx=(0, 8))
         modes.grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
         self.merged_mode = self._remember(
             ttk.Radiobutton(modes, text="Merged image at 0x0", value="merged", variable=self.flash_mode)
@@ -1722,15 +1841,17 @@ class Flasher:
         controls = ttk.Frame(tab)
         controls.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
         ttk.Label(controls, text="Baud").pack(side="left")
+        self.baud_value = tk.StringVar(self.root)
+        self.ending_value = tk.StringVar(self.root)
         self.baud = self._remember(
-            ttk.Combobox(controls, state="readonly", width=10, values=BAUD_RATES),
+            ttk.Combobox(controls, state="readonly", textvariable=self.baud_value, width=10, values=BAUD_RATES),
             readonly=True,
         )
         self.baud.set("115200")
         self.baud.pack(side="left", padx=(8, 12))
         ttk.Label(controls, text="Line ending").pack(side="left")
         self.ending = self._remember(
-            ttk.Combobox(controls, state="readonly", width=8, values=tuple(ENDINGS)),
+            ttk.Combobox(controls, state="readonly", textvariable=self.ending_value, width=8, values=tuple(ENDINGS)),
             readonly=True,
         )
         self.ending.set("LF")
@@ -1750,13 +1871,11 @@ class Flasher:
         self.reset_button = self._remember(ttk.Button(controls, text="Reset board", command=self.reset_board))
         self.reset_button.pack(side="left", padx=(12, 0))
         self.auto_reconnect = tk.BooleanVar(value=True)
-        ttk.Checkbutton(
-            controls, text="Reconnect when the board comes back", variable=self.auto_reconnect,
-            command=self._auto_reconnect_changed,
-        ).pack(side="left", padx=(12, 0))
         # View tools: none of these touch the port, so they stay usable while busy.
         view = ttk.Frame(tab)
         view.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 8))
+        ttk.Checkbutton(view, text="Reconnect", variable=self.auto_reconnect,
+                        command=self._auto_reconnect_changed).pack(side="left", padx=(0, 10))
         self.timestamps = tk.BooleanVar(value=False)
         ttk.Checkbutton(view, text="Timestamps", variable=self.timestamps).pack(side="left")
         self.autoscroll = tk.BooleanVar(value=True)
@@ -1766,7 +1885,7 @@ class Flasher:
             side="left", padx=(12, 0)
         )
         ttk.Label(view, text="Find").pack(side="left", padx=(20, 6))
-        self.find_entry = ttk.Entry(view, width=22)
+        self.find_entry = ttk.Entry(view, width=15)
         self.find_entry.pack(side="left")
         self.find_entry.bind("<Return>", lambda _event: self.find_next())
         self.find_entry.bind("<Shift-Return>", lambda _event: self.find_next(backwards=True))
@@ -1807,6 +1926,12 @@ class Flasher:
         self.send_file_button.grid(row=0, column=2, padx=(4, 0))
 
     def _apply_settings(self, data):
+        self.pico_sdk=str(data.get("pico_sdk") or "")
+        self.picotool=str(data.get("picotool") or "")
+        width = data.get("mcu_code_width")
+        self.mcu_code_width = width if type(width) is int and width >= 340 else 0
+        recent = data.get("mcu_recent", [])
+        self.mcu_recent = [p for p in recent if isinstance(p, str)][:8] if isinstance(recent, list) else []
         self.saved_port = str(data.get("port") or "")
         chip = str(data.get("chip") or "auto")
         if chip in CHIPS:
@@ -1871,6 +1996,8 @@ class Flasher:
 
     def _stateful_tabs(self):
         return (
+            (self.navigation, "sidebar"),
+            (self.projects, "projects"),
             (self.graph_tab, "graph"),
             (self.tests_tab, "tests"),
             (self.batch_tab, "batch"),
@@ -1887,6 +2014,10 @@ class Flasher:
             "auto_reconnect": self.auto_reconnect.get(),
             "warn_downgrade": self.warn_downgrade.get(),
             "profiles": self.profiles,
+            "mcu_recent": self.mcu_recent,
+            "mcu_code_width": self.mcu_code_width,
+            "pico_sdk": self.pico_sdk,
+            "picotool": self.picotool,
             "profile": self.profile.get(),
             "command_history": self.command_history,
             "monitor_after_upload": self.monitor_after_upload.get(),
@@ -1916,6 +2047,15 @@ class Flasher:
         for widget in self.normal_widgets:
             widget.configure(state=normal)
         self.cancel_button.configure(state="normal" if busy else "disabled")
+        if busy:
+            self.activity.pack(side="right", padx=8, before=self.status)
+            self.activity.start(18)
+        else:
+            self.activity.stop()
+            self.activity.pack_forget()
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists():
+            editor.set_busy(busy)
 
     def close(self):
         if self.busy:
@@ -1931,6 +2071,11 @@ class Flasher:
                 return
             self._close_when_idle = True
             self.cancel_operation(confirm=False)
+            return
+        if getattr(self, "mcu_editor", None) and self.mcu_editor.win.winfo_exists():
+            if not self.mcu_editor.discard():
+                return
+        if self.shell_window and not self.shell_window.close():
             return
         self.session.disconnect_monitor()
         save_settings(self.current_settings())
@@ -1956,6 +2101,9 @@ class Flasher:
         self.append_log(f"\nCancelling {job.title}…\n")
         self.status.configure(text=f"Cancelling {job.title}…")
         self.cancel_button.configure(state="disabled")
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists():
+            editor.actions["Cancel"].state(["disabled"])
         threading.Thread(target=job.cancel, daemon=True).start()
 
     def append_text(self, widget, segments, limit=200_000, follow=True):
@@ -1981,6 +2129,9 @@ class Flasher:
 
     def append_log(self, text):
         self.append_text(self.log, text)
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists():
+            editor.log(text)
 
     def append_monitor(self, text, tag=None):
         """Serial data: optional timestamps per line, and error / warning lines coloured."""
@@ -1996,6 +2147,9 @@ class Flasher:
             self._monitor_line_start = text.endswith(("\n", "\r"))
         segments = [(line, tag or classify_line(line)) for line in text.splitlines(keepends=True)]
         self.append_text(self.monitor_log, segments, follow=self.autoscroll.get())
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists() and hasattr(editor, "serial_log"):
+            self.append_text(editor.serial_log, segments, follow=self.autoscroll.get())
 
     def poll(self):
         try:
@@ -2012,6 +2166,9 @@ class Flasher:
                 self.append_log(payload)
             elif kind == "monitor":
                 self.append_monitor(payload)
+                editor = getattr(self, "mcu_editor", None)
+                if editor and editor.win.winfo_exists():
+                    editor.feed(payload)
                 self.graph_tab.feed(payload)
                 self.tests_tab.feed(payload)
             elif kind == "monitor-sent":
@@ -2237,7 +2394,7 @@ class Flasher:
         if len(command) == 1:
             self.pio_hint.configure(text=f"Using {command[0]}")
         else:
-            self.pio_hint.configure(text="Using python -m platformio")
+            self.pio_hint.configure(text=f"Using {command[0]} -m platformio")
         return command
 
     def browse_project(self):
@@ -2272,7 +2429,33 @@ class Flasher:
     def start_upload_only(self):
         self._start_platformio(upload=True, build=False)
 
-    def _start_platformio(self, upload, build=True):
+    def browse_bins(self):
+        folder = filedialog.askdirectory(parent=self.root, title="Find BINs including subfolders",
+                                         initialdir=self.project_path.get() or self.last_image_dir)
+        if folder:
+            self.choose_bin(Path(folder))
+
+    def choose_bin(self, folder, ota_only=False):
+        try:
+            files = bin_files(folder)
+            if not files:
+                messagebox.showinfo("BIN files", f"No BIN files found in {folder}. Try Browse BINs for custom outputs.",
+                                    parent=self.root)
+                return
+            path = self.pick_file(folder, files, route=not ota_only)
+        except OSError as exc:
+            messagebox.showerror("BIN files", str(exc), parent=self.root)
+            return
+        if path:
+            ota = self.ota_tab
+            ota.file.delete(0, "end")
+            ota.file.insert(0, str(path))
+            ota.source.set("file")
+            ota.target.set("firmware")
+            ota.build_first.set(False)
+            self.select_tab(ota.frame)
+
+    def _start_platformio(self, upload, build=True, pick_ota=False):
         project = self.project_path.get().strip()
         environment = self.environment.get().strip()
         try:
@@ -2283,25 +2466,17 @@ class Flasher:
                 raise ValueError("Browse to a PlatformIO project folder that contains platformio.ini.")
             if not environment:
                 raise ValueError("Select a build environment from platformio.ini.")
-            port = self.require_port() if upload else None
+            project_upload = upload and self.project_upload.get()
+            port = self.require_port() if upload and not project_upload else None
         except (OSError, ValueError, FileNotFoundError) as exc:
             title = "PlatformIO" if isinstance(exc, FileNotFoundError) else "Build"
             messagebox.showerror(title, str(exc), parent=self.root)
             return
         label = ("Build & Upload" if build else "Upload") if upload else "Build"
-        if upload and not build:
-            firmware = Path(project) / ".pio" / "build" / environment / "firmware.bin"
-            if not firmware.is_file():
-                messagebox.showerror(
-                    "Upload",
-                    f"There is no build to upload for {environment}.\n\n{firmware} was not found. "
-                    "Use Build or Build & Upload first.",
-                    parent=self.root,
-                )
-                return
+        destination = "Project uploader (configured or auto-detected target)" if project_upload else port
         if upload and not messagebox.askyesno(
             label,
-            f"{project}\n{environment}\n{port}\n\n"
+            f"{project}\n{environment}\n{destination}\n\n"
             + ("Upload this environment to the bench controller.\n" if build else
                "Upload the last build of this environment without compiling again.\n")
             + "This replaces the firmware on the board.\n\nContinue?",
@@ -2313,12 +2488,12 @@ class Flasher:
             project,
             environment,
             port,
-            self.flash_baud.get() if upload else None,
-            build=build,
+            self.flash_baud.get() if port else None,
+            build=build, project_upload=project_upload,
         )
         action = "Upload" if upload else "Build"
-        env = platformio_environment(self.flash_baud.get(), project=project) if upload else None
-        speed_note = upload_speed_override_safe(project)[1] if upload else ""
+        env = platformio_environment(self.flash_baud.get(), project=project) if port else None
+        speed_note = upload_speed_override_safe(project)[1] if port else ""
 
         def work():
             if speed_note:
@@ -2330,7 +2505,12 @@ class Flasher:
 
         where = f" to {port}" if port else ""
         record = {"action": label, "firmware": f"{project} [{environment}]"} if upload else None
-        on_success = self.open_monitor_after_upload if upload else None
+        on_success = self.open_monitor_after_upload if port else None
+        if project_upload:
+            record["port"] = "PlatformIO"
+        if pick_ota:
+            folder = Path(project) / ".pio" / "build" / environment
+            on_success = lambda: self.choose_bin(folder, ota_only=True)
         self.begin(
             label,
             f"\n{label} {environment}{where}\n{project}\n",
@@ -2411,7 +2591,7 @@ class Flasher:
         if chosen is not None:
             self.set_merged_image(chosen)
 
-    def pick_file(self, folder, files):
+    def pick_file(self, folder, files, route=False):
         dialog = tk.Toplevel(self.root)
         dialog.title("Load a file")
         dialog.transient(self.root)
@@ -2430,7 +2610,7 @@ class Flasher:
         listbox.grid(row=0, column=0, sticky="nsew")
         scroll.grid(row=0, column=1, sticky="ns")
         for path in files:
-            listbox.insert("end", f"{path.name}   {format_size(path.stat().st_size)}")
+            listbox.insert("end", f"{path.relative_to(folder)}   {format_size(path.stat().st_size)}")
         listbox.selection_set(0)
         listbox.activate(0)
         listbox.focus_set()
@@ -2448,7 +2628,16 @@ class Flasher:
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         buttons = ttk.Frame(dialog, padding=12)
         buttons.grid(row=2, column=0, sticky="e")
-        ttk.Button(buttons, text="Load", command=accept).pack(side="right")
+        if route:
+            def add_part():
+                if listbox.curselection():
+                    path = files[listbox.curselection()[0]]
+                    dialog.destroy()
+                    self.select_tab(self.flash_tab)
+                    self.add_part_at_address(path)
+
+            ttk.Button(buttons, text="ESP address...", command=add_part).pack(side="left", padx=6)
+        ttk.Button(buttons, text="Wi-Fi OTA" if route else "Load", command=accept).pack(side="right")
         ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(side="right", padx=(0, 8))
         dialog.grab_set()
         self.root.wait_window(dialog)
@@ -2475,6 +2664,9 @@ class Flasher:
         )
         if not name:
             return
+        self.add_part_at_address(name)
+
+    def add_part_at_address(self, name):
         address_text = simpledialog.askstring(
             "Flash address",
             "Enter the flash address for this file, such as 0x0, 0x8000, or 0x10000.\n"
@@ -2872,6 +3064,9 @@ class Flasher:
 
     def clear_monitor(self):
         self.clear_text(self.monitor_log)
+        editor = getattr(self, "mcu_editor", None)
+        if editor and editor.win.winfo_exists():
+            self.clear_text(editor.serial_log)
 
     def clear_log(self):
         self.clear_text(self.log)
@@ -2894,9 +3089,10 @@ class Flasher:
             return
         self.status.configure(text=f"Saved serial log to {name}")
 
-    def send_command(self):
+    def send_command(self, entry=None):
+        entry = self.command if entry is None else entry
         ending = self.ending.get()
-        text = self.command.get()
+        text = entry.get()
         try:
             self.session.monitor.send(text, ending)
         except (RuntimeError, ValueError) as exc:
@@ -2906,7 +3102,7 @@ class Flasher:
         self.append_monitor(f"> {text}{visible}\n", tag="sent")
         self.command_history = push_history(self.command_history, text)
         self._history_index = None
-        self.command.delete(0, "end")
+        entry.delete(0, "end")
 
     def recall_command(self, step):
         """Up / Down in the command box walk through previously sent commands."""
@@ -2996,6 +3192,7 @@ class Flasher:
         self.status.configure(text=f"Deleted profile {name}.")
 
     def apply_profile(self, name):
+        self.projects.remember()
         values = self.profiles.get(name)
         if not values:
             return
@@ -3262,6 +3459,7 @@ class Flasher:
             log.exception("Could not enable drag and drop")
 
     def set_project(self, folder):
+        self.projects.remember()
         try:
             envs = project_environments(folder)
         except (OSError, ValueError) as exc:
@@ -3270,7 +3468,8 @@ class Flasher:
         self.project_path.delete(0, "end")
         self.project_path.insert(0, str(folder))
         self.environment.configure(values=envs)
-        self.environment.set(envs[0])
+        saved = self.projects.folders.get(Path(folder))
+        self.environment.set(saved if saved in envs else envs[0])
         self.status.configure(text=f"Loaded {Path(folder).name}. Environments: {', '.join(envs)}")
         return True
 
@@ -3389,7 +3588,7 @@ class Flasher:
         messagebox.showinfo(
             f"About {APP_NAME}",
             f"{APP_NAME} {APP_VERSION}\n\n"
-            "Build, flash, and monitor ESP bench controllers.\n\n"
+            "Build, flash, and monitor PlatformIO boards.\n\n"
             f"Settings: {settings_path()}\n"
             f"Logs: {log_dir()}\n"
             f"Flash history: {history_path()}",
@@ -3399,6 +3598,14 @@ class Flasher:
 
 def main():
     setup_logging()
+    if sys.argv[1:] == ["--install-tools"]:
+        try:
+            if not bench_tools.portable("platformio"):
+                bench_tools.install()
+        except Exception:
+            log.exception("Offline pack installation failed")
+            raise
+        return
     window = tk.Tk()
     app = Flasher(window)
 
