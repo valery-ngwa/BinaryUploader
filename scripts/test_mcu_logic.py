@@ -12,6 +12,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import mcu_codegen as gen
+import mcu_expr
+import mcu_link
 import mcu_logic as logic
 import mcu_logic_c
 import mcu_model as m
@@ -19,8 +21,10 @@ import mcu_power
 import mcu_project as project
 import mcu_pwm
 import mcu_sim
+import mcu_tasks
 from bench_mcu import Configurator
 from bench_mcu_logic import ButtonDialog, CalibrateDialog, ConditionEditor, PowerDialog, PwmDialog, RuleDialog, StepDialog, VariableDialog
+from bench_mcu_logic import LogicWindow, TaskDialog
 from bench_mcu_logic import colour_steps
 from test_bench_flasher import close_window, make_app
 from test_mcu_project import Folder
@@ -608,6 +612,7 @@ static const char *const lines[] = {"go", "go ", "set 7", "set -3", "set", "set 
 static void user_event(const bench_event *e) {
   static const char *const extra[] = {"saved", "failed", "sleep", "blocked"};
   if (e->event == BENCH_EVENT_WAKE) { printf("%lu wake %u\\n", (unsigned long)clock_ms, e->state); return; }
+  if (e->event > BENCH_EVENT_WAKE) { printf("%lu late %08lx\\n", (unsigned long)clock_ms, (unsigned long)e->id); return; }
   if (e->event > BENCH_EVENT_OVERFLOW) {
     printf("%lu %s\\n", (unsigned long)clock_ms, extra[e->event - BENCH_EVENT_SAVED]); return;
   }
@@ -679,7 +684,19 @@ def random_project(rng):
     mode = variable(d, "mode", type="State", choices=["a", "b", "c"], keep=rng.random() < 0.5)
     rule(d, dict(type="Message", text="go"), [dict(do="Send", text="ok", source=flag)], id=project.fresh("rule"))
     d["rules"][0]["name"] = "message"
-    ids = [project.fresh("rule") for _ in range(8)]
+    ids = [project.fresh("rule") for _ in range(9)]
+    functions = ids[:2]
+    sources = [["ref", x] for x in (*numbers, flag, mode, pid("IO34"))]
+
+    def calc(depth=0):
+        if depth > 3 or rng.random() < 0.3:
+            return rng.choice(sources + [rng.randint(-9, 99), 2000000000])
+        op = rng.choice(list(mcu_expr.SIZES))
+        return [op, *(calc(depth + 1) for _ in range(mcu_expr.SIZES[op]))]
+
+    for i in range(2):
+        numbers.append(variable(d, f"c{i}", low=-60, high=60, calc=calc()))
+        sources.append(["ref", numbers[-1]])
 
     def condition(depth=0):
         k = rng.random()
@@ -695,8 +712,8 @@ def random_project(rng):
             return dict(left=pid("IO34"), op=rng.choice(logic.COMPARE), right=rng.randint(0, 40))
         return dict(left=rng.choice(numbers), op=rng.choice(logic.COMPARE), right=rng.randint(-9, 9))
 
-    def step():
-        do = rng.choice(logic.STEPS[:-1])
+    def step(inner=False):
+        do = rng.choice([x for x in logic.STEPS[:-1] if x != "Transmit" and (not inner or x != "Call")])
         ms = rng.choice((1, 7, 40, 120))
         if do == "PWM":
             servo = rng.random() < 0.5
@@ -708,7 +725,7 @@ def random_project(rng):
                 return dict(do=do, target=mode, op="Set", value=rng.randint(0, 2))
             if rng.random() < 0.3:
                 return dict(do=do, target=flag, op="Set", value=rng.randint(0, 1))
-            return dict(do=do, target=rng.choice(numbers), op=rng.choice(("Set", "Add")), value=rng.randint(-9, 9))
+            return dict(do=do, target=rng.choice(numbers[:3]), op=rng.choice(("Set", "Add")), value=rng.randint(-9, 9))
         return {
             "Output": dict(do=do, target=pid(rng.choice(digital)), value=rng.choice(("On", "Off", "Toggle"))),
             "Pulse": dict(do=do, target=pid(rng.choice(digital)), ms=ms),
@@ -719,10 +736,14 @@ def random_project(rng):
             "Sleep": dict(do=do, mode="Light", ms=rng.choice((0, 40, 300))),
             "Callback": dict(do=do, id=ids[0].replace("rul", "act"), name="shared"),
             "Cancel": dict(do=do, target=rng.choice(ids)),
+            "Call": dict(
+                do=do, target=rng.choice(functions), wait=rng.random() < 0.7, ms=rng.choice((0, 20, 90)),
+                give=[[numbers[0], rng.choice((3, numbers[1], numbers[4]))]] if rng.random() < 0.5 else [],
+            ),
         }[do]
 
     def trigger():
-        kind = rng.choice(logic.TRIGGERS)
+        kind = rng.choice([x for x in logic.TRIGGERS if x != "Frame"])
         if kind == "Button":
             p = rng.choice(inputs)
             b = d["pins"][p]["button"]
@@ -740,6 +761,7 @@ def random_project(rng):
         return {
             "Timer": dict(type=kind, ms=rng.choice((3, 25, 110))),
             "Start": dict(type=kind),
+            "Function": dict(type=kind),
             "State": dict(
                 type=kind,
                 source=mode,
@@ -753,19 +775,25 @@ def random_project(rng):
 
     for i, key in enumerate(ids):
         while True:
-            steps = [step() for _ in range(rng.randint(1, 5))]
+            steps = [step(key in functions) for _ in range(rng.randint(1, 5))]
             if logic.busy_steps(steps) and rng.random() < 0.4:
                 steps.append(dict(do="Repeat", count=rng.choice((0, 2, 3))))
             r = dict(logic.fresh_rule(d, f"r{i}"), id=key, trigger=trigger(), then=steps, enabled=rng.random() < 0.9)
+            if key in functions:
+                r.update(trigger=dict(type="Function"), enabled=True)
             r["priority"] = rng.randint(0, 100)
+            r["limit"] = rng.choice((0, 0, 60))
             r["policy"] = rng.choice(logic.POLICIES)
             if rng.random() < 0.6:
                 r["when"] = condition()
-                r["else"] = [step() for _ in range(rng.randint(0, 2))]
-                r["unavailable"] = [step() for _ in range(rng.randint(0, 2))]
+                r["else"] = [step(key in functions) for _ in range(rng.randint(0, 2))]
+                r["unavailable"] = [step(key in functions) for _ in range(rng.randint(0, 2))]
             trial = dict(d, rules=d.get("rules", []) + [r])
             # Later rules may be referenced before they exist, so only complete projects are validated.
-            later = [dict(logic.fresh_rule(trial, x), id=x) for x in ids[i + 1 :]]
+            later = [
+                dict(logic.fresh_rule(trial, x), id=x, **(dict(trigger=dict(type="Function"), enabled=True, then=[dict(do="Wait", ms=1)]) if x in functions else {}))
+                for x in ids[i + 1 :]
+            ]
             if not errors(dict(trial, rules=trial["rules"] + later)):
                 d = trial
                 break
@@ -778,7 +806,7 @@ def random_trace(rng, d, engine_ids, length=2500):
     yield from (("r", 0, 5), ("f", 3, 1000))
     for i in range(3):
         yield ("l", i, rng.randint(0, 1) if i else 0)
-    variables = [v["id"] for v in d["variables"]]
+    variables = [v["id"] for v in d["variables"] if "calc" not in v]
     for _ in range(length):
         clock = (clock + (1 if rng.random() < 0.97 else rng.randint(2, 200))) % WRAP
         yield ("c", clock, 0)
@@ -847,6 +875,8 @@ def preview(d, trace):
                     event = logic.EVENTS.index(rest[1]) + 1
                     lines.append(f"{t} event {rest[0][4:12]} {event} {rest[2]} {rest[3]}")
                     say(t, "E", rest[0], event)
+                if what == "late":
+                    lines.append(f"{t} late {rest[0][4:12]}")
                 if what == "action":
                     lines.append(f"{t} action {rest[0][4:12]}")
                 if what in ("overflow", "saved", "sleep", "blocked"):
@@ -898,7 +928,7 @@ class Firmware(unittest.TestCase):
     def test_matches_the_preview(self):
         with TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
             seen = set().union(*pool.map(lambda seed: self.compare(seed, Path(tmp) / str(seed)), range(48)))
-        self.assertLessEqual({"out", "pwm", "event", "action", "overflow", "saved", "sleep", "wake", "send", "T"}, seen)
+        self.assertLessEqual({"out", "pwm", "event", "action", "overflow", "saved", "sleep", "wake", "send", "T", "late"}, seen)
 
     def test_storage_survives_power_loss_at_every_byte(self):
         d = make("esp32dev", "Arduino")
@@ -944,6 +974,125 @@ class Firmware(unittest.TestCase):
             self.assertEqual(x, y, f"seed {seed} line {i}: {actual[max(0,i-3):i+1]}")
         self.assertEqual(len(actual), len(expected))
         return {line.split()[1] for line in expected if not line.startswith(" ")}
+
+
+class Shared(unittest.TestCase):
+    """Phase 18: calculations, functions, time limits and tasks."""
+
+    def calculate(self, text, **values):
+        tree = mcu_expr.parse(text, {k: k for k in values})
+        self.assertEqual(mcu_expr.parse(mcu_expr.text(tree, str), {k: k for k in values}), tree, text)
+        return mcu_expr.value(tree, values.get)
+
+    def test_calculations(self):
+        for text, result in (
+            ("2 + 3 * 4", 14), ("(2 + 3) * 4", 20), ("10 - (4 - 1)", 7), ("-7 / 2", -3), ("-7 % 2", -1), ("1 / 0", None),
+            ("2000000000 * 2", None), ("map(a, 0, 1023, 0, 5000)", 2502), ("if(a > 500, 1, 2)", 1), ("not a", 0),
+            ("u + 1", None), ("fallback(u, 9)", 9), ("known(u) or a", 1), ("0 and u", 0), ("min(a, 3) == 3 and max(1, 2) != 1", 1), ("-a", -512),
+        ):
+            self.assertEqual(self.calculate(text, a=512, u=None), result, text)
+        for text in ("", "1 +", "(1", "min(1)", "b", "1 2", "a = 1", "99999999999"):
+            with self.assertRaises(ValueError, msg=text):
+                self.calculate(text, a=1)
+
+    def test_rename_and_loops(self):
+        d = make(D4=m.pin_config("Output"))
+        a = variable(d, "raw")
+        b = variable(d, "twice", high=300, calc=["*", 2, ["ref", a]])
+        d["variables"][0]["name"] = "sensor"
+        self.assertEqual(errors(d), [])
+        self.assertEqual(logic.calculation(d, d["variables"][1]), "2 * sensor")
+        self.assertEqual(logic.where_used(d, a), ["twice"])
+        copy = project.duplicate(d, "copy")
+        self.assertEqual(logic.calculation(copy, copy["variables"][1]), "2 * sensor")
+        self.assertNotIn(a, project.references(copy))
+        engine = mcu_sim.Engine(d)
+        engine.set(a, 21)
+        engine.poll(1)
+        self.assertEqual(engine.read(b), (1, 42))
+        engine.invalidate(a)
+        engine.poll(2)
+        self.assertEqual(engine.read(b)[0], 0)
+        d["variables"][0]["calc"] = ["+", 1, ["ref", b]]
+        self.assertIn("need each other", " ".join(errors(d)))
+
+    def shared(self, wait=True, ms=0, limit=0):
+        d = make(D2=button(("Press",)), D3=button(("Press",)), D4=m.pin_config("Output"))
+        pin = lambda p: d["pins"][p]["id"]
+        speed = variable(d, "speed")
+        f = rule(d, dict(type="Function"), [dict(do="Pulse", target=pin("D4"), ms=500)], name="blink", policy="Queue", limit=limit)
+        for p in ("D2", "D3"):
+            call = dict(do="Call", target=f["id"], give=[[speed, 7]], wait=wait, ms=ms)
+            rule(d, dict(type="Button", source=pin(p), event="Press"), [call, dict(do="Send", text=p)], name="on" + p)
+        return d, f
+
+    def lines(self, d, script, length=3000):
+        return mcu_sim.run(d, mcu_sim.parse(d, script), length)
+
+    def test_two_events_share_a_function(self):
+        d, f = self.shared()
+        self.assertEqual(errors(d), [])
+        log = [e for e in self.lines(d, "10 D2 press\n900 D3 press").log if e[1] in ("out", "send")]
+        self.assertEqual([(e[1], e[-1]) for e in log], [("out", 1), ("out", 0), ("send", "D2"), ("out", 1), ("out", 0), ("send", "D3")])
+
+    def test_limits(self):
+        d, f = self.shared(ms=200)
+        log = self.lines(d, "10 D2 press").log
+        self.assertEqual([e[0] for e in log if e[1] == "late"], [240])
+        self.assertFalse(any(e[1] == "send" for e in log))
+        self.assertEqual([e[-1] for e in log if e[1] == "out"], [1, 0])  # Cancelling ends the pulse.
+        d, f = self.shared(wait=False, limit=100)
+        self.assertEqual(sum(e[1] == "late" for e in self.lines(d, "10 D2 press").log), 1)
+        self.assertIn("BENCH_EVENT_LATE", mcu_logic_c.generate(d))
+
+    def test_call_mistakes(self):
+        d, f = self.shared()
+        f["then"].append(dict(do="Call", target=f["id"]))
+        self.assertIn("Functions call each other", " ".join(errors(d)))
+        d, f = self.shared()
+        f["enabled"] = False
+        self.assertIn("disabled", " ".join(errors(d)))
+
+    def test_tasks(self):
+        d = make()
+        token = project.token(d)
+        d["tasks"] = [dict(name="fast", ms=10, budget=2000), dict(name="slow", ms=100, budget=30000)]
+        self.assertEqual(errors(d), [])
+        self.assertNotEqual(project.token(d), token)
+        self.assertIn("runs will be missed", " ".join(x[2] for x in m.validate(d)))
+        self.assertAlmostEqual(mcu_tasks.load(d), 50)
+        runs = mcu_tasks.planned(d, 200)
+        self.assertTrue(all(a[2] <= b[1] for a, b in zip(runs, runs[1:])))
+        files = gen.files(d)
+        self.assertIn("BENCH_TASK_FAST", files["src/user.h"])
+        self.assertNotIn("xTaskCreate", files["src/main.cpp"])
+        d["tasks"][0]["core"] = 1
+        self.assertIn("ESP32", " ".join(errors(d)))
+        e = make("esp32dev", "Arduino")
+        e["tasks"] = [dict(name="fast", ms=10, core=1, watchdog=True)]
+        self.assertEqual(errors(e), [])
+        self.assertIn("xTaskCreatePinnedToCore", gen.files(e)["src/main.cpp"])
+        c3 = make("esp32-c3-devkitm-1", "ESP-IDF")
+        c3["tasks"] = [dict(name="fast", ms=5, core=1)]
+        self.assertEqual(sum("Task fast" in x for x in errors(c3)), 2)
+
+    @unittest.skipUnless(shutil.which("gcc"), "needs a host compiler")
+    def test_cooperative_tasks_across_the_clock_wrap(self):
+        d = make()
+        d["tasks"] = [dict(name="a", ms=10), dict(name="b", ms=25, once=True)]
+        head, body = mcu_tasks.generate(d)
+        body = body.replace("micros()", "clock_ms")
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "t.c"
+            source.write_text(
+                "#include <stdio.h>\n#include <stdint.h>\nstatic uint32_t clock_ms = 4294967290u; static int n[2];\n"
+                "static uint32_t bf_now(void) { return clock_ms; }\n" + head + "\nstatic void user_task(uint8_t i) { ++n[i]; }\n" + body
+                + "\nint main(void) { int i; for (i = 0; i <= 100; ++i) { bench_tasks(); ++clock_ms; } clock_ms += 34; bench_tasks();"
+                ' printf("%d %d %u", n[0], n[1], (unsigned)bench_task_states[0].missed); return 0; }'
+            )
+            exe = Path(tmp) / "t.exe"
+            subprocess.run([shutil.which("gcc"), "-Wall", "-Wextra", "-Werror", "-o", str(exe), str(source)], check=True)
+            self.assertEqual(subprocess.run([str(exe)], capture_output=True, text=True).stdout, "11 1 2")
 
 
 class Export(Folder):
@@ -1107,6 +1256,9 @@ class Editors(Folder):
         variable(d, "count")
         variable(d, "mode", type="State", choices=["a", "b"])
         rule(d, dict(type="Start"), [dict(do="Wait", ms=5)], name="other")
+        d["buses"]["UART2"] = dict(pins=["IO17", "IO16"], rate=9600, mode=0)
+        d["links"] = [dict(mcu_link.fresh(d), messages=[dict(name="a"), dict(name="b", code=2, send=True)])]
+        project.fill_ids(d)
         self.load(d)
         editor = RuleDialog(ui, logic.fresh_rule(d, "all"))
         for kind in logic.TRIGGERS:
@@ -1120,6 +1272,10 @@ class Editors(Folder):
             step = dict(do=do)
             if do in targets:
                 step["target"] = d["pins"][targets[do]]["id"]
+            if do == "Transmit":
+                step["target"] = d["links"][0]["messages"][1]["id"]
+            if do == "Call":
+                step["target"] = rule(d, dict(type="Function"), [dict(do="Wait", ms=5)], name="shared")["id"]
             if do in ("Variable", "Cancel"):
                 step["target"] = d["variables" if do == "Variable" else "rules"][0]["id"]
             with patch.object(tk.Misc, "grab_set"):
@@ -1129,6 +1285,33 @@ class Editors(Folder):
             dialog.accept()
             self.assertEqual(dialog.result["do"], do)
         self.assertEqual(self.errors, [])
+
+    def test_calculation_and_task_editors(self):
+        ui = self.ui
+        d = make("uno", A0=m.pin_config("ADC", label="LIGHT"))
+        variable(d, "level")
+        self.load(d)
+        dialog = VariableDialog(ui, logic.fresh_variable(ui.data, "scaled"))
+        dialog.form.vars["calc"].set("map(light, 0, 1023, 0, nothing)")
+        dialog.accept()
+        self.assertIn("nothing", self.errors.pop())
+        dialog.form.vars["calc"].set("map(light, 0, 1023, 0, 100) + level")
+        dialog.form.vars["digits"].set("1")
+        dialog.accept()
+        v = ui.data["variables"][1]
+        self.assertEqual(logic.calculation(ui.data, v), "map(LIGHT, 0, 1023, 0, 100) + level")
+        self.assertEqual(logic.value_text(ui.data, v["id"], -5), "-0.5")
+        view = LogicWindow(ui)
+        dialog = TaskDialog(ui)
+        dialog.form.vars["budget"].set("2000")
+        dialog.accept()
+        view.refresh()
+        self.assertEqual(view.tasks.set("0", "name"), "task")
+        view.tasks.selection_set("0")
+        view.delete_task()
+        self.assertNotIn("tasks", ui.data)
+        self.assertEqual(self.errors, [])
+        view.close()
 
     def test_touch_calibration(self):
         ui = self.ui

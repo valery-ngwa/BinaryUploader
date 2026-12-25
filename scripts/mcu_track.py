@@ -259,7 +259,7 @@ def check_target(d, name, what):
     """(ID, kind, value or None) for the name and value of a check. Raises ValueError."""
     ids = {}
     for kind, key, c in mcu_project.objects(d):
-        if kind != "component" and kind != "bus":
+        if kind in ("signal", "variable", "rule"):
             ids[(c.get("label") or c.get("name") or str(key)).lower()] = (c["id"], kind, key)
     if name.lower() not in ids:
         raise ValueError(f"Nothing in this configuration is called {name}.")

@@ -5,12 +5,15 @@ import tkinter as tk
 from copy import deepcopy
 from tkinter import colorchooser, ttk
 
+import mcu_expr
+import mcu_link
 import mcu_logic as logic
 import mcu_model as model
 import mcu_power
 import mcu_project
 import mcu_pwm
 import mcu_sim
+import mcu_tasks
 from bench_mcu_dialogs import fill, text_box, tree, window
 
 
@@ -722,6 +725,13 @@ class StepDialog:
             f.add("name", "Name", s["name"], note="letters, digits, _")
         if do == "Cancel":
             f.add("target", "Cancel", s["target"], names(d, "rule"))
+        if do == "Call":
+            f.add("target", "Function", s["target"], functions(d))
+            f.add("give", "Set before", given_text(d, s["give"]), note="speed = 5, mode = other")
+            f.add("wait", "Wait until it ends", s["wait"])
+            f.add("ms", "Cancel it after", s["ms"], note="ms while waiting, 0 never")
+        if do == "Transmit":
+            f.add("target", "Message", s["target"], frames(d, True))
         if do == "Send":
             f.add("text", "Text", s["text"])
             f.add("source", "Add the value of", s["source"], {"Nothing": "", **names(d, "number")})
@@ -744,6 +754,8 @@ class StepDialog:
                     v["value"] = round(number * (10 if v["unit"] == "percent" else 1))
                 except (ValueError, OverflowError):
                     raise ValueError("Use a number for the value.") from None
+            if self.step["do"] == "Call":
+                v["give"] = given(self.d, v["give"])
             if self.step["do"] == "Callback":
                 # Callbacks with one name are one function, so they share an ID.
                 v["id"] = callback_id(self.d, v["name"], self.step["id"])
@@ -751,6 +763,40 @@ class StepDialog:
             return self.ui.error(exc)
         self.result = {**self.step, **v}
         self.win.destroy()
+
+
+def frames(d, send):
+    """Shown text to ID of the protocol messages that a rule can wait for or send."""
+    out = {}
+    for k in mcu_link.links(d):
+        for x in mcu_link.items(k):
+            if mcu_link.modbus(k):
+                fits = x["write"] and k["kind"] == mcu_link.KINDS[3] if send else True
+            else:
+                fits = x["send"] == send
+            if fits:
+                out[f"{k['name']}.{x['name']}"] = x["id"]
+    return out
+
+
+def functions(d):
+    return {r["name"]: r["id"] for r in d.get("rules", []) if r["trigger"]["type"] == "Function"}
+
+
+def given_text(d, items):
+    return ", ".join(f"{logic.label(d, a)} = {logic.label(d, b) if isinstance(b, str) else b}" for a, b in items)
+
+
+def given(d, text):
+    """Read "speed = 5, mode = other" into (variable, number or variable) pairs."""
+    table = {v["name"].lower(): v["id"] for v in d.get("variables", [])}
+    out = []
+    for part in filter(None, (x.strip() for x in text.split(","))):
+        name, _, value = (x.strip().lower() for x in part.partition("="))
+        if name not in table or not (value in table or re.fullmatch(r"-?[0-9]{1,9}", value)):
+            raise ValueError(f"Use variable = number or variable = other variable instead of {part}.")
+        out.append([table[name], table[value] if value in table else int(value)])
+    return out
 
 
 def callback_id(d, name, current):
@@ -949,6 +995,7 @@ class RuleDialog:
             r["policy"],
             {"Ignore the new event": "Ignore", "Start again": "Restart", "Run once more after": "Queue"},
         )
+        f.add("limit", "Stop after", r.get("limit", 0), note="ms, 0 no limit")
         when = ttk.LabelFrame(top, text="When", padding=8)
         when.pack(side="left", anchor="n", padx=(20, 0), fill="both", expand=True)
         self.kind = ttk.Combobox(when, state="readonly", values=logic.TRIGGERS)
@@ -1034,6 +1081,11 @@ class RuleDialog:
             f.add("store", "Number after it", t["store"], {"None": "", **names(self.d, "value")})
         if kind == "Start":
             ttk.Label(self.slot, text="Once, when the program starts.").pack(anchor="w", pady=6)
+        if kind == "Frame":
+            table = frames(self.d, False)
+            f.add("source", "Message", t["source"] or first(table), table)
+        if kind == "Function":
+            ttk.Label(self.slot, text="Only when another rule calls it. Several rules can share it.\nPass values in variables, return results the same way.").pack(anchor="w", pady=6)
 
     def items(self):
         return self.rule[BRANCH_NAMES[self.branch.get()]]
@@ -1062,6 +1114,16 @@ class RuleDialog:
         if do == "Check":
             step["when"] = None
         sources = dict(Output="output", Pulse="output", PWM="pwm", Variable="number", Cancel="rule")
+        if do == "Call":
+            table = functions(self.d)
+            if not table:
+                return self.ui.error("There is no function yet. Make a rule with the trigger Function first.")
+            step["target"] = first(table)
+        if do == "Transmit":
+            table = frames(self.d, True)
+            if not table:
+                return self.ui.error("There is no message to send yet. Add one under Protocols first.")
+            step["target"] = first(table)
         if do in sources:
             table = names(self.d, sources[do])
             if not table:
@@ -1121,6 +1183,8 @@ class RuleDialog:
         try:
             r = self.collect()
             r["name"] = r["name"].strip()
+            if not r["limit"]:
+                del r["limit"]
             d = deepcopy(self.ui.data)
             items = d.setdefault("rules", [])
             at = next((i for i, x in enumerate(items) if x["id"] == r["id"]), None)
@@ -1223,7 +1287,7 @@ class VariableDialog:
     def __init__(self, ui, variable):
         self.ui = ui
         self.variable = v = logic.full(variable, logic.VARIABLE)
-        self.win = win = window(ui, "Variable", (520, 480))
+        self.win = win = window(ui, "Variable", (640, 610))
         body = ttk.Frame(win, padding=14)
         body.pack(fill="both", expand=True)
         footer(body, win, "Apply", self.accept)
@@ -1239,6 +1303,9 @@ class VariableDialog:
         f.add("known", "Known at start", v["known"])
         f.add("keep", "Keep after restart", v["keep"])
         f.add("age", "Expires after", v["age"], note="ms, 0 never")
+        f.add("digits", "Decimal places", v.get("digits", 0), note="display only, 1 shows 235 as 23.5")
+        f.add("calc", "Calculated as", logic.calculation(ui.data, v), note="empty for a normal variable")
+        ttk.Label(body, wraplength=600, text=mcu_expr.HELP + " A calculated variable is updated in every pass of the main loop.").pack(anchor="w", pady=(8, 0))
         ttk.Label(
             body,
             text="Code in user.h sets it with bench_set. An expired or unknown value makes conditions unavailable.",
@@ -1251,6 +1318,21 @@ class VariableDialog:
         except ValueError as exc:
             return self.ui.error(exc)
         v["choices"] = [x.strip() for x in v["choices"].split(",") if x.strip()]
+        text = v.pop("calc").strip()
+        if not v["digits"]:
+            del v["digits"]
+        elif not 0 < v["digits"] <= 6:
+            return self.ui.error("Use 0 to 6 decimal places.")
+        if text:
+            names = {}
+            for p, c in self.ui.data["pins"].items():
+                if c["mode"] == "ADC":
+                    names[p.lower()] = names[(c["label"] or p).lower()] = c["id"]
+            names.update({x["name"].lower(): x["id"] for x in self.ui.data.get("variables", [])})
+            try:
+                v["calc"] = mcu_expr.parse(text, names)
+            except ValueError as exc:
+                return self.ui.error(exc)
         d = deepcopy(self.ui.data)
         items = d.setdefault("variables", [])
         at = next((i for i, x in enumerate(items) if x["id"] == v["id"]), None)
@@ -1258,6 +1340,47 @@ class VariableDialog:
             items.append(v)
         else:
             items[at] = v
+        issues = new_errors(self.ui.data, d)
+        if issues:
+            return self.ui.error("\n".join(issues))
+        self.ui.commit(d)
+        self.win.destroy()
+
+
+class TaskDialog:
+    def __init__(self, ui, index=None):
+        self.ui, self.index = ui, index
+        names = [t["name"] for t in ui.data.get("tasks", [])]
+        t = mcu_tasks.full(ui.data["tasks"][index] if index is not None else dict(name=logic.unused("task", names)))
+        self.win = win = window(ui, "Task")
+        body = ttk.Frame(win, padding=16)
+        body.pack(fill="both", expand=True)
+        footer(body, win, "Apply", self.accept)
+        self.form = f = Form(body)
+        f.frame.pack(fill="x")
+        f.add("name", "Name", t["name"], note="gives BENCH_TASK_ and the name in user.h")
+        f.add("once", "Only once", t["once"])
+        f.add("ms", "Period or delay", t["ms"], note="ms")
+        f.add("budget", "Expected duration", t["budget"], note="microseconds, 0 unknown. Only for the plan.")
+        if mcu_tasks.rtos(ui.data):
+            f.add("stack", "Stack", t["stack"], note="bytes")
+            f.add("priority", "Priority", t["priority"], note="0-10, the main loop has 1")
+            cores = {"Any core": -1, **{f"Core {i}": i for i in range(mcu_tasks.cores(ui.data))}}
+            f.add("core", "Core", t["core"], cores)
+            f.add("watchdog", "Restart the chip when it hangs", t["watchdog"])
+        self.task = t
+
+    def accept(self):
+        try:
+            t = {**self.task, **self.form.get()}
+        except ValueError as exc:
+            return self.ui.error(exc)
+        d = deepcopy(self.ui.data)
+        items = d.setdefault("tasks", [])
+        if self.index is None:
+            items.append(t)
+        else:
+            items[self.index] = t
         issues = new_errors(self.ui.data, d)
         if issues:
             return self.ui.error("\n".join(issues))
@@ -1279,6 +1402,7 @@ class LogicWindow:
         self.make_rules()
         self.make_diagram()
         self.make_variables()
+        self.make_tasks()
         self.make_preview()
         self.refresh()
 
@@ -1435,6 +1559,74 @@ class LogicWindow:
         self.variables.panel.pack(fill="both", expand=True)
         self.variables.bind("<Double-1>", lambda event: self.edit_variable())
 
+    def make_tasks(self):
+        page = ttk.Frame(self.tabs, padding=10)
+        self.tabs.add(page, text="Tasks")
+        self.task_note = ttk.Label(page, wraplength=1000)
+        self.task_note.pack(anchor="w", pady=(0, 8))
+        pal = self.ui.app.palette
+        self.plan = tk.Canvas(page, height=190, background=pal["field"], highlightthickness=1, highlightbackground=pal["border"])
+        self.plan.pack(side="bottom", fill="x", pady=(8, 0))
+        self.plan.bind("<Configure>", lambda event: self.draw_tasks())
+        buttons_row(
+            page, ("Add...", lambda: TaskDialog(self.ui)), ("Edit...", self.edit_task), ("Delete", self.delete_task)
+        ).pack(side="bottom", anchor="w", pady=(8, 0))
+        columns = {"name": ("Task", 200), "when": ("Runs", 180), "budget": ("Expected duration", 160), "system": ("Stack, priority, core", 260), "check": ("Watchdog", 160)}
+        self.tasks = tree(page, columns, 7)
+        self.tasks.panel.pack(fill="both", expand=True)
+        self.tasks.bind("<Double-1>", lambda event: self.edit_task())
+
+    def edit_task(self):
+        found = self.tasks.selection()
+        if found:
+            TaskDialog(self.ui, int(found[0]))
+
+    def delete_task(self):
+        found = self.tasks.selection()
+        if found:
+            d = deepcopy(self.ui.data)
+            del d["tasks"][int(found[0])]
+            if not d["tasks"]:
+                del d["tasks"]
+            self.ui.commit(d)
+
+    def show_tasks(self):
+        d = self.ui.data
+        rtos = mcu_tasks.rtos(d)
+        self.tasks.delete(*self.tasks.get_children())
+        for i, t in enumerate(mcu_tasks.tasks(d)):
+            when = ("once after " if t["once"] else "every ") + logic.duration(t["ms"])
+            core = "any core" if t["core"] < 0 else f"core {t['core']}"
+            system = f"{t['stack']} bytes, {t['priority']}, {core}" if rtos else "main loop"
+            budget = f"{t['budget']} us" if t["budget"] else "not given"
+            self.tasks.insert("", "end", iid=str(i), values=(t["name"], when, budget, system, "yes" if t["watchdog"] else "no"))
+        kind = "as FreeRTOS tasks beside the main loop" if rtos else "one after another in the main loop"
+        self.task_note.configure(
+            text=f"Your function user_task in user.h runs {kind}. A run that comes too late is skipped and counted in bench_task_states. "
+            f"Expected load {mcu_tasks.load(d):.1f} % of one core, calculated from the durations that you give, not measured. The picture shows the plan."
+        )
+        self.draw_tasks()
+
+    def draw_tasks(self):
+        d, c, pal = self.ui.data, self.plan, self.ui.app.palette
+        items = mcu_tasks.tasks(d)
+        c.delete("all")
+        if not items:
+            c.create_text(12, 20, anchor="w", fill=pal["text"], text="No task yet.")
+            return
+        span = min(60000, max(4 * min(t["ms"] for t in items), max(t["ms"] for t in items) * 1.1))
+        left, width = 130, c.winfo_width() - 145
+        high = min(26, (c.winfo_height() - 30) / len(items))
+        for i, t in enumerate(items):
+            c.create_text(8, 24 + (i + 0.5) * high, anchor="w", text=t["name"][:16], fill=pal["text"])
+            c.create_line(left, 24 + (i + 1) * high, left + width, 24 + (i + 1) * high, fill=pal["border"])
+        for n in range(6):
+            x = left + width * n / 5
+            c.create_text(x, 10, text=logic.duration(round(span * n / 5)), fill=pal["text"], anchor="e" if n == 5 else "center")
+        for i, start, end in mcu_tasks.planned(d, span):
+            x = left + width * start / span
+            c.create_rectangle(x, 27 + i * high, max(x + 2, min(left + width, left + width * end / span)), 21 + (i + 1) * high, fill=pal["accent"], outline="")
+
     def make_preview(self):
         page = ttk.Frame(self.tabs, padding=10)
         self.tabs.add(page, text="Offline preview")
@@ -1499,11 +1691,14 @@ class LogicWindow:
             low, high = logic.bounds(v)
             span = ", ".join(v["choices"]) if v["type"] == "State" else f"{low} to {high} {v['unit']}"
             start = logic.value_text(d, v["id"], v["initial"]) if v["known"] else "unknown"
+            if v.get("calc") is not None:
+                start = "= " + logic.calculation(d, v)
             if v["keep"]:
                 start += ", then the stored value"
             used = ", ".join(logic.where_used(d, v["id"]))
             self.variables.insert("", "end", iid=v["id"], values=(v["name"], v["type"], span, start, used))
         self.restore(self.variables, chosen)
+        self.show_tasks()
         size = logic.memory(d)
         self.memory.configure(text=f"About {size} bytes of RAM" if size else "")
         self.show_detail()

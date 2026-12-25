@@ -11,9 +11,12 @@ Rule
 
 from copy import deepcopy
 
+import mcu_expr
+import mcu_link
 import mcu_power
 import mcu_project
 import mcu_pwm
+import mcu_tasks
 from mcu_devices import BOARDS
 
 BEHAVIOURS = ("Momentary button", "Toggle on press", "Latching switch")
@@ -36,14 +39,14 @@ TOUCH = dict(press=20, release=10, direction="Falling")
 TYPES = ("Whole number", "Yes / No", "State")
 VARIABLE = dict(name="value", type="Whole number", low=0, high=100, initial=0, known=True, age=0, unit="", keep=False)
 
-TRIGGERS = ("Button", "Threshold", "Timer", "Start", "Variable", "State", "Message")
+TRIGGERS = ("Button", "Threshold", "Timer", "Start", "Variable", "State", "Message", "Function", "Frame")
 MOVES = ("Enter", "Leave", "After")
 OPS = (">", ">=", "<", "<=")
 COMPARE = ("==", "!=") + OPS
-STEPS = ("Output", "Pulse", "PWM", "Wait", "Check", "Variable", "Callback", "Cancel", "Send", "Save", "Sleep", "Repeat")
+STEPS = ("Output", "Pulse", "PWM", "Wait", "Check", "Variable", "Callback", "Cancel", "Call", "Transmit", "Send", "Save", "Sleep", "Repeat")
 POLICIES = ("Ignore", "Restart", "Queue")
 BRANCHES = ("then", "else", "unavailable")
-RULE = dict(name="rule", enabled=False, priority=50, policy="Ignore")
+RULE = dict(name="rule", enabled=False, priority=50, policy="Ignore", limit=0)
 SAMPLE_MS = 20  # ADC and touch sampling period of the generated firmware.
 LONGEST = 86400000  # One day. Keeps every elapsed time far below the wrap of the millisecond counter.
 RAMP = 60000
@@ -117,6 +120,8 @@ STEP = dict(
     Variable=dict(target="", op="Set", value=0),
     Callback=dict(id="", name="my_action"),
     Cancel=dict(target=""),
+    Call=dict(target="", give=[], wait=False, ms=0),
+    Transmit=dict(target=""),
     Send=dict(text="hello", source=""),
     Save=dict(),
     Sleep=dict(mode="Light", ms=10000),
@@ -130,6 +135,8 @@ TRIGGER = dict(
     Variable=dict(source=""),
     State=dict(source="", event="Enter", value=0, ms=1000),
     Message=dict(text="", store=""),
+    Function=dict(),
+    Frame=dict(source=""),
 )
 
 
@@ -146,12 +153,18 @@ def check(d):
             mcu_pwm.check(c["pwm"])
     if "power" in d:
         mcu_power.check(d["power"])
+    mcu_tasks.check(d)
+    mcu_link.check(d)
     for key in ("variables", "rules"):
         items = d.get(key, [])
         if not isinstance(items, list) or not all(isinstance(x, dict) for x in items):
             raise ValueError(f"Invalid {key}.")
     for v in d.get("variables", []):
         _shape(v, VARIABLE, "variable")
+        if v.get("calc") is not None:
+            mcu_expr.check(v["calc"])
+        if type(v.get("digits", 0)) is not int or not 0 <= v.get("digits", 0) <= 6:
+            raise ValueError("Invalid number of decimal places.")
         if not isinstance(v.get("choices", []), list) or not all(
             isinstance(x, str) for x in v.get("choices", [])
         ):
@@ -174,6 +187,10 @@ def check(d):
                 _shape(s, STEP[s["do"]], "rule step")
                 if s["do"] == "Check":
                     _check_condition(s.get("when"))
+                if s["do"] == "Call" and not all(
+                    isinstance(g, list) and len(g) == 2 and isinstance(g[0], str) and type(g[1]) in (int, str) for g in s.get("give", [])
+                ):
+                    raise ValueError("Invalid values for a function.")
 
 
 # ---- views used by the generator, the simulator and the editor -------------------------------------
@@ -189,7 +206,33 @@ def buttons(d):
 
 
 def variables(d):
-    return [full(v, VARIABLE) for v in d.get("variables", [])]
+    # A calculated value is unknown until its first calculation.
+    return [{**full(v, VARIABLE), **({"known": False} if v.get("calc") is not None else {})} for v in d.get("variables", [])]
+
+
+def calculated(d):
+    """Indexes of the calculated variables, each after the ones that it needs. Raises ValueError for a loop."""
+    items = d.get("variables", [])
+    index = {v["id"]: i for i, v in enumerate(items) if v.get("calc") is not None}
+    order, active = [], []
+
+    def visit(ident):
+        i = index[ident]
+        if ident in active:
+            names = [items[index[x]]["name"] for x in active[active.index(ident) :]]
+            raise ValueError("Calculations need each other: " + " > ".join(names + names[:1]))
+        if i in order:
+            return
+        active.append(ident)
+        for ref in mcu_expr.refs(items[i]["calc"]):
+            if ref in index:
+                visit(ref)
+        active.pop()
+        order.append(i)
+
+    for ident in index:
+        visit(ident)
+    return order
 
 
 def rules(d):
@@ -200,7 +243,7 @@ def rules(d):
 
 def leaders(active):
     """Index of the first rule with the same trigger, for each rule. Equal triggers are one event."""
-    triggers = [r["trigger"] for r in active]
+    triggers = [(r["trigger"], r["id"] if r["trigger"]["type"] == "Function" else "") for r in active]
     return [triggers.index(t) for t in triggers]
 
 
@@ -215,7 +258,7 @@ def _complete(r):
 
 def used(d):
     """True when the project needs the event runtime."""
-    return bool(buttons(d) or rules(d) or d.get("variables"))
+    return bool(buttons(d) or rules(d) or d.get("variables") or d.get("tasks") or d.get("links"))
 
 
 def subscribed(d, c, b):
@@ -264,6 +307,8 @@ def analog(d):
         if r["trigger"]["type"] == "Threshold":
             wanted.add(r["trigger"]["source"])
         wanted |= {leaf["left"] for c in conditions(r) for leaf in leaves(c)}
+    for v in d.get("variables", []):
+        wanted |= set(mcu_expr.refs(v.get("calc")))
     return [p for p, c in d["pins"].items() if c["mode"] == "ADC" and c.get("id") in wanted]
 
 
@@ -330,6 +375,11 @@ def label(d, value):
         return d["pins"][key]["label"] or key
     if kind in ("variable", "rule"):
         return d[kind + "s"][key]["name"]
+    if kind == "link":
+        return d["links"][key]["name"]
+    if kind == "message":
+        k = mcu_link.links(d)[key[0]]
+        return f"{k['name']}.{mcu_link.items(k)[key[1]]['name']}"
     return "missing item" if not kind else str(key)
 
 
@@ -357,8 +407,20 @@ def value_text(d, target, value):
                 return "yes" if value else "no"
             if v["type"] == "State" and 0 <= value < len(v.get("choices", [])):
                 return v["choices"][value]
-            return f"{value} {v['unit']}".strip()
+            return f"{decimal(value, v.get('digits', 0))} {v['unit']}".strip()
     return str(value)
+
+
+def decimal(value, digits):
+    """235 with one decimal place is 23.5."""
+    if not digits:
+        return str(value)
+    text = str(abs(value)).rjust(digits + 1, "0")
+    return ("-" if value < 0 else "") + text[:-digits] + "." + text[-digits:]
+
+
+def calculation(d, v):
+    return mcu_expr.text(v["calc"], lambda i: label(d, i)) if v.get("calc") is not None else ""
 
 
 def condition_text(d, c):
@@ -400,13 +462,17 @@ def trigger_text(d, t):
         return f"{name} {t['event'].lower()}s {value}"
     if kind == "Message":
         return f'message "{t["text"]}"' + (f" with a number for {label(d, t['store'])}" if t["store"] else "")
+    if kind == "Frame":
+        return f"{label(d, t['source'])} arrives"
+    if kind == "Function":
+        return "called by another rule"
     return "start-up"
 
 
 def step_text(d, s):
     s = full(s, STEP[s["do"]])
     do = s["do"]
-    if do in ("Output", "Pulse", "PWM", "Variable", "Cancel"):
+    if do in ("Output", "Pulse", "PWM", "Variable", "Cancel", "Call"):
         name = label(d, s["target"])
     if do == "Output":
         return "toggle " + name if s["value"] == "Toggle" else f"turn {name} {s['value'].lower()}"
@@ -427,6 +493,16 @@ def step_text(d, s):
         return f"call {s['name']}"
     if do == "Cancel":
         return f"cancel {name}"
+    if do == "Transmit":
+        return f"send {label(d, s['target'])}"
+    if do == "Call":
+        given = ", ".join(
+            f"{label(d, a)} = {label(d, b) if isinstance(b, str) else value_text(d, a, b)}" for a, b in s["give"]
+        )
+        text = f"run {name}" + (f" with {given}" if given else "")
+        if s["wait"]:
+            text += " and wait for it" + (f", at most {duration(s['ms'])}" if s["ms"] else "")
+        return text
     if do == "Send":
         return f'send "{s["text"]}"' + (f" and {label(d, s['source'])}" if s["source"] else "")
     if do == "Save":
@@ -444,6 +520,8 @@ def rule_text(d, r):
     for branch, word in zip(BRANCHES, (" then ", " otherwise ", " if unavailable ")):
         if r[branch]:
             text += "," + word + ", ".join(step_text(d, s) for s in r[branch])
+    if r["limit"]:
+        text += f", stopped after {duration(r['limit'])}"
     return text + "."
 
 
@@ -495,6 +573,11 @@ def where_used(d, value):
         mcu_project._collect({k: v for k, v in r.items() if k != "id"}, found)
         if value in found:
             out.append(r["name"])
+    out += [v["name"] for v in d.get("variables", []) if value in mcu_expr.refs(v.get("calc"))]
+    for k in d.get("links", []):
+        found = set()
+        mcu_project._collect({**k, "id": ""}, found)
+        out += [k["name"]] * (value in found)
     out += [c["type"] for c in d["components"] if value in c.get("options", {}).values()]
     return out
 
@@ -511,13 +594,17 @@ def duplicate_rule(d, index):
 
 def busy_steps(items):
     """True when a list of steps takes time, so that repeating it cannot block the main loop."""
-    return any(s["do"] in ("Wait", "Pulse", "Sleep") or (s["do"] == "PWM" and s["ms"]) for s in items)
+    return any(s["do"] in ("Wait", "Pulse", "Sleep") or (s["do"] == "PWM" and s["ms"]) or (s["do"] == "Call" and s["wait"]) for s in items)
 
 
 def _immediate(r):
     """Variables that a rule can change without any delay after its trigger."""
     for branch in BRANCHES:
         for s in r[branch]:
+            if s["do"] == "Call":
+                yield s["target"], None
+                for target, value in s["give"]:
+                    yield target, value if type(value) is int else None
             if busy_steps([s]):
                 break
             if s["do"] == "Variable":
@@ -530,6 +617,8 @@ def cycles(d):
     listens = {}
     for r in active:
         t = r["trigger"]
+        if t["type"] == "Function":
+            listens[r["id"]] = [(r["id"], None)]
         if t["type"] in ("Variable", "Threshold") and not t.get("dwell"):
             listens.setdefault(t["source"], []).append((r["id"], None))
         if t["type"] == "State" and t["event"] != "After":
@@ -537,6 +626,11 @@ def cycles(d):
             only = t["value"]
             test = (lambda x, v=only: x == v) if t["event"] == "Enter" else (lambda x, v=only: x != v)
             listens.setdefault(t["source"], []).append((r["id"], test))
+    # A calculated variable changes with everything that it depends on.
+    items = d.get("variables", [])
+    for v in reversed([items[i] for i in calculated(d)]):
+        for ref in set(mcu_expr.refs(v["calc"])):
+            listens.setdefault(ref, []).extend((q, None) for q, _ in listens.get(v["id"], []))
     edges = {
         r["id"]: [q for v, x in _immediate(r) for q, test in listens.get(v, []) if test is None or test(x)]
         for r in active
@@ -559,6 +653,30 @@ def cycles(d):
     for node in edges:
         visit(node, [])
     return [[names[x] for x in loop] for loop in found]
+
+
+def calls(d):
+    """Loops in the call graph, as lists of rule names. Even a call that waits first would never end."""
+    active = rules(d)
+    graph = {r["id"]: {s["target"] for _, _, s in steps(r) if s["do"] == "Call"} for r in active}
+    names = {r["id"]: r["name"] for r in active}
+    done = set()
+
+    def visit(node, path):
+        if node in path:
+            return path[path.index(node) :]
+        if node in done or node not in graph:
+            return None
+        found = next(filter(None, (visit(q, path + [node]) for q in sorted(graph[node]))), None)
+        done.add(node)
+        return found
+
+    return [[names[x] for x in loop] for loop in filter(None, (visit(node, []) for node in graph))]
+
+
+def late(d):
+    """True when a rule or a call has a time limit."""
+    return any(r["limit"] or any(s["do"] == "Call" and s["wait"] and s["ms"] for *_, s in steps(r)) for r in rules(d))
 
 
 def unsupported(d):
@@ -653,10 +771,24 @@ def _check_trigger(d, t):
         _in_range(d, t["source"], t["value"])
         if t["event"] not in MOVES or not 1 <= t["ms"] <= LONGEST:
             raise ValueError("has invalid state settings")
+    if kind == "Frame":
+        k, x = _frame(d, t["source"])
+        if x.get("send"):
+            raise ValueError(f"waits for {label(d, t['source'])}, which this board sends")
     if kind == "Message":
         _check_text(t["text"])
+        if t["store"] and _target(d, t["store"], ("variable",)).get("calc") is not None:
+            raise ValueError(f"stores a number in {label(d, t['store'])}, which is calculated")
         if t["store"] and full(_target(d, t["store"], ("variable",)), VARIABLE)["type"] == "State":
             raise ValueError("cannot store a received number in a State variable")
+
+
+def _frame(d, value):
+    at = mcu_link.target(d, value)
+    if at is None:
+        raise ValueError("refers to a missing protocol message")
+    k = mcu_link.links(d)[at[0]]
+    return k, mcu_link.items(k)[at[1]]
 
 
 def _check_text(text):
@@ -704,6 +836,28 @@ def _check_step(d, s, last):
             raise ValueError("adds a number that is too large")
     if do == "Cancel":
         _target(d, s["target"], ("rule",))
+    if do == "Variable" and target.get("calc") is not None:
+        raise ValueError(f"sets {target['name']}, which is calculated")
+    if do == "Call":
+        r = _target(d, s["target"], ("rule",))
+        if r["trigger"]["type"] != "Function":
+            raise ValueError(f"calls {r['name']}, which does not start as a function")
+        if not r.get("enabled"):
+            raise ValueError(f"calls {r['name']}, which is disabled")
+        if not 0 <= s["ms"] <= LONGEST:
+            raise ValueError("has an invalid time limit for a function")
+        for target, value in s["give"]:
+            v = _target(d, target, ("variable",))
+            if v.get("calc") is not None:
+                raise ValueError(f"sets {v['name']}, which is calculated")
+            if type(value) is int:
+                _in_range(d, target, value)
+            else:
+                _target(d, value, ("variable",))
+    if do == "Transmit":
+        k, x = _frame(d, s["target"])
+        if k["kind"] == "Modbus server" or not x["write" if mcu_link.modbus(k) else "send"]:
+            raise ValueError(f"sends {label(d, s['target'])}, which this board only receives")
     if do == "Callback":
         from mcu_model import valid_label
 
@@ -803,6 +957,15 @@ def validate(d, error, warn):
         if v["type"] == "State" and not 2 <= len(v.get("choices", [])) <= 32:
             error("", text + " needs 2 to 32 states.")
             continue
+        if v.get("calc") is not None:
+            if v["keep"] or v["age"]:
+                error("", text + " is calculated, so it cannot expire or survive a restart by itself.")
+            for ref in mcu_expr.refs(v["calc"]):
+                try:
+                    if _target(d, ref, ("signal", "variable")).get("mode", "ADC") != "ADC":
+                        raise ValueError(f"cannot use {label(d, ref)} here")
+                except ValueError as exc:
+                    error("", f"{text}: the calculation {exc}.")
         low, high = bounds(v)
         if not -(1 << 30) < low < high < 1 << 30 or not low <= v["initial"] <= high:
             error("", text + " has an invalid range or initial value.")
@@ -813,6 +976,12 @@ def validate(d, error, warn):
                 error("", text + " cannot both expire and survive a restart.")
             if not BOARDS[d["board"]].family.startswith("AVR") and BOARDS[d["board"]].family != "ESP":
                 error("", text + " can survive a restart only on ESP32 and ATmega boards.")
+    mcu_tasks.validate(d, error, warn)
+    mcu_link.validate(d, error, warn)
+    try:
+        calculated(d)
+    except ValueError as exc:
+        return error("", f"{exc}.")
     if not used(d):
         return
     reason = unsupported(d)
@@ -831,6 +1000,8 @@ def validate(d, error, warn):
         names.add(r["name"].lower())
         if r["policy"] not in POLICIES or not 0 <= r["priority"] <= 100:
             problems.append("has an invalid priority or retrigger setting")
+        if not 0 <= r["limit"] <= LONGEST:
+            problems.append("has an invalid time limit")
         if not any(r[branch] for branch in BRANCHES):
             problems.append("has no action")
 
@@ -863,6 +1034,8 @@ def validate(d, error, warn):
         for _, _, s in steps(r):
             if s["do"] == "Callback" and names.setdefault(s["name"].upper(), s["id"]) != s["id"]:
                 error("", f"Two callbacks are called {s['name']}. Rename one of them.")
+    for loop in calls(d):
+        error("", "Functions call each other: " + " > ".join(loop + loop[:1]) + ".")
     for loop in cycles(d):
         error("", "Rules trigger each other without a delay: " + " > ".join(loop + loop[:1]) + ".")
     _conflicts(d, active, error, warn)
@@ -886,7 +1059,7 @@ def validate(d, error, warn):
 def _conflicts(d, active, error, warn):
     for i, a in enumerate(active):
         for b in active[i + 1 :]:
-            if a["trigger"] != b["trigger"]:
+            if a["trigger"] != b["trigger"] or a["trigger"]["type"] == "Function":
                 continue
             one, two = _writers(d, a), _writers(d, b)
             for target in one:
@@ -916,6 +1089,7 @@ def memory(d):
         + 20 * len(dimmed)
         + 6 * len(analog(d))
         + 20
+        + sum(mcu_link.capacity(d) + 48 for _ in d.get("links", []))
         + (50 if uses(d, "Message") else 0)
         + (5 * len(kept(d)) + 24 if kept(d) else 0)
     )
@@ -943,7 +1117,11 @@ def notes(d):
                 yield f"{p} PWM: {exc}"
     for v in variables(d):
         low, high = bounds(v)
-        yield f"Variable {v['name']}: {v['type']}, {low} to {high} {v['unit']}".rstrip()
+        yield f"Variable {v['name']}: {v['type']}, {low} to {high} {v['unit']}".rstrip() + (f" = {calculation(d, v)}" if v.get("calc") is not None else "")
+    for t in mcu_tasks.tasks(d):
+        yield f"Task {t['name']}: " + (f"once after {duration(t['ms'])}" if t["once"] else f"every {duration(t['ms'])}")
+    for k in mcu_link.links(d):
+        yield f"Protocol {k['name']}: {k['kind']} on {k['bus']}, " + ", ".join(x["name"] for x in mcu_link.items(k))
     for r in d.get("rules", []):
         state = "" if r.get("enabled") else " (disabled)"
         yield f"Rule {r['name']}{state}: {rule_text(d, r)}"

@@ -5,9 +5,12 @@ that attach() writes into the main file, so test_mcu_logic.py can run it on the 
 same behaviour in Python. Change both together.
 """
 
+import mcu_expr
+import mcu_link
 import mcu_logic as logic
 import mcu_project
 import mcu_pwm
+import mcu_tasks
 from mcu_devices import BOARDS
 
 HEADER = "src/bench_logic.h"
@@ -433,6 +436,9 @@ class Writer:
         self.messages = [(i, r) for i, r in self.first if r["trigger"]["type"] == "Message"]
         self.sleeps = bool(logic.sleeps(d))
         self.rule = {r["id"]: i for i, r in enumerate(self.rules)}
+        self.calls = logic.uses(d, "Call")
+        self.late = logic.late(d)
+        self.calculated = logic.calculated(d)
         pin_id = lambda p: d["pins"][p]["id"]
         self.reading = {pin_id(p): i for i, p in enumerate(self.analog)}
         self.output = {pin_id(p): i for i, p in enumerate(self.digital)}
@@ -485,6 +491,11 @@ class Writer:
                 if s["do"] == "Callback" and s["id"] not in seen:
                     seen.add(s["id"])
                     lines.append((s["id"], "DO", s["name"]))
+        if self.late:
+            names = [r["name"] for r in self.rules]
+            for i, r in enumerate(self.rules):
+                name = "".join(x if x.isascii() and x.isalnum() else "_" for x in r["name"])
+                lines.append((r["id"], "RULE", name + (f"_{i}" if [n.upper() for n in names].count(r["name"].upper()) > 1 or not name.isidentifier() else "")))
         for value, kind, name in lines:
             yield f"#define {constant(value)} {number(value)}"
             yield f"#define BENCH_{kind}_{name.upper()} {constant(value)}"
@@ -567,6 +578,16 @@ class Writer:
                 else:
                     yield f"  if (bf_length == {size} && bf_same(bf_line, {text}, {size})) {emit}"
             yield "}"
+        if self.d.get("links"):
+            rules = {r["trigger"]["source"]: i for i, r in self.first if r["trigger"]["type"] == "Frame"}
+            yield "\n".join(mcu_link.generate(self.d, self.variable, rules))
+        if self.calculated:
+            yield mcu_expr.C
+            yield "static void bf_calculate(void) {\n  bf_num x;"
+            for i in self.calculated:
+                yield f"  x = {mcu_expr.code(self.variables[i]['calc'], self.value)};"
+                yield f"  if (!x.k || !bf_set({i}, x.v)) bf_variables[{i}].known = 0;"
+            yield "}"
         if self.rules:
             yield from self.sequences()
         if self.sleeps:
@@ -601,6 +622,8 @@ class Writer:
         for name, (body, other) in cases.items():
             out.append(f"static inline uint8_t {name} {{\n  switch (id) {{")
             for i, v in enumerate(self.variables):
+                if i in self.calculated and "bench_get" not in name:
+                    continue
                 out.append(f"    case {constant(v['id'])}: " + body.replace("{i}", str(i)))
             out.append(f"    default: return {other};\n  }}\n}}")
         return "\n".join(out)
@@ -612,7 +635,29 @@ class Writer:
         yield f"static const uint8_t bf_entry[BF_RULES][3] = {{{rows}}};"
         policy = ", ".join(str(logic.POLICIES.index(r["policy"])) for r in self.rules)
         yield f"static const uint8_t bf_policy[BF_RULES] = {{{policy}}};"
-        yield SEQUENCE
+        text = SEQUENCE
+        if self.calls:
+            text = text.replace("static void bf_steps(uint8_t i);", """static void bf_steps(uint8_t i);
+/* A function starts with the event that this puts in the queue. */
+static uint8_t bf_called[BF_RULES];
+static void bf_call(uint8_t i) {
+  if (bf_count < BF_QUEUE) bf_called[i] = 1;
+  bf_emit(0xff, i, 0, 0);
+}""")
+        if self.late:
+            text = text.replace("static void bf_steps(uint8_t i);", """static void bf_steps(uint8_t i);
+@static void bf_report_late(uint32_t id) {
+  bench_event e = {0, 0, 0, 0};
+  e.id = id; e.event = BENCH_EVENT_LATE;
+  user_event(&e);
+}""", 1)
+            limits = any(r["limit"] for r in self.rules)
+            asks = any(s["do"] == "Call" and s["wait"] and s["ms"] for r in self.rules for *_, s in logic.steps(r))
+            arrays = ["bf_begun[BF_RULES]"] * limits + ["bf_asked[BF_RULES]"] * asks
+            text = text.replace("@", f"static uint32_t {', '.join(arrays)};\n", 1)
+            if limits:
+                text = text.replace("s->running = 1;", "s->running = 1; bf_begun[i] = bf_clock;")
+        yield text
         yield from bodies
         yield "static void bf_steps(uint8_t i) {\n  switch (i) {"
         yield from (f"    case {i}: bf_rule_{i}(); break;" for i in range(len(self.rules)))
@@ -684,6 +729,28 @@ class Writer:
             if s["target"] == self.rules[index]["id"]:
                 return [f"bf_cancel({index}); return;"]
             return [f"bf_cancel({self.rule[s['target']]});"] if s["target"] in self.rule else [";"]
+        if do == "Call":
+            t, lines = self.rule[s["target"]], []
+            for target, value in s["give"]:
+                i = self.variable[target]
+                if type(value) is int:
+                    lines.append(f"bf_set({i}, {value}L);")
+                else:
+                    v = f"bf_variables[{self.variable[value]}]"
+                    lines.append(f"if (!{v}.known || !bf_set({i}, {v}.value)) bf_variables[{i}].known = 0;")
+            lines.append(f"bf_call({t});")
+            if not s["wait"]:
+                return lines
+            lines.append((f"bf_asked[{index}] = bf_clock; " if s["ms"] else "") + f"bf_wait(s, 0, {n}); return;")
+            lines.append(f"case {n}: if (bf_called[{t}] || bf_sequences[{t}].running) {{")
+            if s["ms"]:
+                lines.append(
+                    f"  if (bf_clock - bf_asked[{index}] >= {s['ms']}UL) {{ bf_cancel({t}); s->running = 0; bf_report_late({constant(s['target'])}); return; }}"
+                )
+            return lines + [f"  bf_wait(s, 0, {n}); return; }}"]
+        if do == "Transmit":
+            i, item = mcu_link.target(self.d, s["target"])
+            return [f"bf_transmit{'_register' * mcu_link.modbus(mcu_link.links(self.d)[i])}({i}, {item});"]
         if do == "Send":
             if not s["source"]:
                 return [f"bf_send({quote(s['text'])}, 0, 0);"]
@@ -732,6 +799,11 @@ class Writer:
             out.append("        bf_emit(0xfe, n, (uint8_t)bf_variables[n].value, 0);\n    }")
         if sampled:
             out.append(f"    bf_sampled = bf_clock - {logic.SAMPLE_MS};")
+        if self.d.get("links"):
+            out.append(
+                "    for (n = 0; n < BF_LINKS; ++n) {\n      bf_ports[n].cycle = bf_clock - bf_links[n].period;\n"
+                "      bf_ports[n].cursor = bf_links[n].count;\n    }"
+            )
         out += [f"    bf_emit(0xff, {i}, 0, 0);" for i in starts]
         out += ["    bf_started = 1;", "  }"]
         for i, v in enumerate(self.variables):
@@ -754,6 +826,10 @@ class Writer:
                     f"{int(t['direction'] == 'Rising')});"
                 )
             out.append("  }")
+        if self.d.get("links"):
+            out.append("  for (n = 0; n < BF_LINKS; ++n) bf_link_poll(n);")
+        if self.calculated:
+            out.append("  bf_calculate();")
         for i, (_, c, b) in enumerate(self.buttons):
             events = logic.subscribed(self.d, c, b)
             mask = sum(1 << (logic.EVENTS.index(e) + 1) for e in events)
@@ -798,6 +874,12 @@ class Writer:
                 "  for (n = 0; n < BF_RULES; ++n)\n"
                 "    if (bf_sequences[n].running && bf_clock - bf_sequences[n].at >= bf_sequences[n].wait) bf_run(n);"
             )
+        for i, r in enumerate(self.rules):
+            if r["limit"]:
+                out.append(
+                    f"  if (bf_sequences[{i}].running && bf_clock - bf_begun[{i}] >= {r['limit']}UL) "
+                    f"{{ bf_cancel({i}); bf_report_late({constant(r['id'])}); }}"
+                )
         out += [
             "  for (n = bf_count; n; --n) {",
             "    bf_item e = bf_queue[bf_head];",
@@ -825,6 +907,8 @@ class Writer:
         out = ["static void bf_dispatch(const bf_item *e) {"]
         if self.rules:
             out.append("  uint8_t go[BF_RULES], n;")
+        if self.calls:
+            out.append("  if (e->source == 0xff) bf_called[e->event] = 0;")
         for i, r in enumerate(self.rules):
             t = r["trigger"]
             if t["type"] == "Button":
@@ -858,7 +942,7 @@ class Writer:
         return "\n".join(out)
 
     def header(self):
-        names = ", ".join(f"BENCH_EVENT_{name}" for name in EVENT_NAMES)
+        names = ", ".join(f"BENCH_EVENT_{name}" for name in EVENT_NAMES + ["LATE"] * self.late)
         yield "/* Generated by Bench Flasher. Edit src/user.h instead. */"
         yield "#pragma once\n#include <stdint.h>\n#define BENCH_LOGIC 1"
         yield f"enum {{ BENCH_EVENT_NONE, {names} }};"
@@ -949,6 +1033,9 @@ def user_code(d):
             if s["do"] == "Callback" and s["id"] not in seen:
                 seen.add(s["id"])
                 lines.append(f"    case {constant(s['id'])}: /* {s['name']} */ break;")
+    if d.get("tasks"):
+        lines += ["    default: break;", "  }", "}", mcu_tasks.user_code(d)]
+        return "\n".join(lines + ["#endif", ""])
     return "\n".join(lines + ["    default: break;", "  }", "}", "#endif", ""])
 
 
@@ -1078,9 +1165,9 @@ def attach(d, b, out, code, init, symbol):
             "AVR C": f"({s}_INPUT & {s}_MASK) != 0",
         }[fw]
 
-    def write(p):
+    def write(p, on="on"):
         s, c = name(p), d["pins"][p]
-        on = "on" if c["active"] == "HIGH" else "!on"
+        on = on if c["active"] == "HIGH" else "!" + on
         if fw == "STM32Cube" and d["ll_gpio"]:
             return (
                 f"if ({on}) LL_GPIO_SetOutputPin({s}_PORT, {s}_PIN); "
@@ -1141,7 +1228,19 @@ def attach(d, b, out, code, init, symbol):
     if w.dimmed:
         switch("void bf_drive(uint8_t i, int32_t value)", [drive(p) for p in w.dimmed], "break;")
     _services(d, b, w, code, init, name)
+    if d.get("links"):
+        drive_direction = lambda p: [write(p, x).removesuffix(" break;") for x in ("1", "0")]
+        reads, writes = mcu_link.adapters(d, name, drive_direction)
+        switch("int16_t bf_link_read(uint8_t i)", reads, "return -1;")
+        switch("void bf_link_write(uint8_t i, const uint8_t *data, uint16_t n)", writes, "break;")
     code.append('#include "bench_logic.h"')
+    after, tasks = [FALLBACK], ""
+    if d.get("tasks"):
+        head, body = mcu_tasks.generate(d)
+        if mcu_tasks.rtos(d):
+            head = '#include "esp_timer.h"\n#include "esp_task_wdt.h"\n' + head
+        code.append(head)
+        after, tasks = [FALLBACK, mcu_tasks.FALLBACK, body], "bench_tasks(); "
     if w.messages and logic.serial(d) and not d["diagnostic"]:
-        return [FALLBACK], "while (Serial.available()) bench_receive((char)Serial.read()); bench_poll(); "
-    return [FALLBACK], "bench_poll(); "
+        return after, "while (Serial.available()) bench_receive((char)Serial.read()); bench_poll(); " + tasks
+    return after, "bench_poll(); " + tasks

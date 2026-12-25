@@ -100,7 +100,7 @@ def size(project_id):
 
 # Comparison
 
-GROUPS = dict(signal="Wiring", bus="Buses", component="Parts", variable="Behaviour", rule="Behaviour")
+GROUPS = dict(signal="Wiring", bus="Buses", component="Parts", variable="Behaviour", rule="Behaviour", link="Protocols", message="Protocols")
 
 
 def name(kind, key, c):
@@ -131,14 +131,14 @@ def differences(old, new):
             if kind in ("signal", "bus") and before != key:
                 out.append((group, name(kind, key, c), "Pin" if kind == "signal" else "Bus", before, key))
             for field in [*x, *(f for f in c if f not in x)]:
-                if x.get(field) != c.get(field) and field not in ("id", "legacy_id"):
+                if x.get(field) != c.get(field) and field not in ("id", "legacy_id", "messages", "registers"):
                     title = {"label": "Name", "name": "Name", "pins": "Pins"}.get(field, field)
                     out.append((group, name(kind, key, c), title, _short(x.get(field, "")), _short(c.get(field, ""))))
     for order in ("rules", "variables", "components"):
         x, y = ([c["id"] for c in d.get(order, []) if c["id"] in a and c["id"] in b] for d in (old, new))
         if x != y:
             out.append(("Behaviour", order.title(), "Order", "", "changed"))
-    skipped = {"pins", "buses", "components", "variables", "rules", "schema", *SKIPPED}
+    skipped = {"pins", "buses", "components", "variables", "rules", "links", "schema", *SKIPPED}
     for field in [*old, *(f for f in new if f not in old)]:
         if field not in skipped and old.get(field) != new.get(field):
             group = "Board" if field in ("board", "model", "revision", "family", "framework", "clock", "adc_bits") else "Settings"
@@ -147,7 +147,7 @@ def differences(old, new):
                 out += [(group, field, k, _short(x.get(k, "")), _short(y.get(k, ""))) for k in {**x, **y} if x.get(k) != y.get(k)]
             else:
                 out.append((group, field, "", _short(x), _short(y)))
-    return sorted(out, key=lambda r: ("Board", "Wiring", "Buses", "Parts", "Behaviour", "Settings").index(r[0]))
+    return sorted(out, key=lambda r: ("Board", "Wiring", "Buses", "Parts", "Behaviour", "Protocols", "Settings").index(r[0]))
 
 
 def wiring(old, new):

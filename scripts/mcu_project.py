@@ -23,6 +23,8 @@ KINDS = dict(
     function="fun",
     action="act",
     rule="rul",
+    link="lnk",
+    message="msg",
 )
 ID = re.compile("(?:" + "|".join(KINDS.values()) + ")_[0-9a-f]{16}")
 
@@ -57,6 +59,10 @@ def objects(d):
     for kind in ("variable", "rule"):
         for index, c in enumerate(d.get(kind + "s", [])):
             yield kind, index, c
+    for index, k in enumerate(d.get("links", [])):
+        yield "link", index, k
+        for i, c in enumerate(k.get("registers" if k.get("kind", "").startswith("Modbus") else "messages", [])):
+            yield "message", (index, i), c
 
 
 def ids(d):
@@ -135,16 +141,26 @@ def identity(d):
     for v in variables:
         if v.get("keep") is False:
             del v["keep"]
+        v.pop("digits", None)  # Only for the display.
     if not spec.get("trace"):
         spec.pop("trace", None)
     spec.pop("board_profile", None)  # Connectors and reservations, the chip stays the same.
     spec.pop("layout", None)  # The same firmware in other files.
     spec.pop("power", None)  # The power budget is a calculation, not firmware.
+    for r in firmware:
+        if not r.get("limit"):
+            r.pop("limit", None)
+    for t in spec.get("tasks", []):
+        t.pop("budget", None)
+    if not spec.get("tasks"):
+        spec.pop("tasks", None)
+    if not spec.get("links"):
+        spec.pop("links", None)
     if firmware or variables:
         spec["logic"] = dict(
             rules=[{k: v for k, v in r.items() if k not in ("name", "enabled")} for r in firmware],
             variables=variables,
-            ids={value: key for value, (kind, key) in ids(spec).items() if kind in ("signal", "bus")},
+            ids={value: key for value, (kind, key) in ids(spec).items() if kind in ("signal", "bus", "link", "message")},
         )
     spec["schema"] = 1
     spec.pop("project_id", None)
@@ -167,11 +183,11 @@ def unknown(d):
     import mcu_model
     import mcu_tim
 
-    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power", "layout", "libraries", "trace", "board_profile"}
+    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power", "layout", "libraries", "trace", "board_profile", "tasks", "links"}
     yield from (k for k in d if k not in known)
     pin = {*mcu_model.pin_config(), "id", "button", "touch", "pwm"}
     for kind, key, c in objects(d):
-        if kind in ("variable", "rule"):
+        if kind in ("variable", "rule", "link", "message"):
             continue
         group, fields = {
             "signal": ("pins", pin),

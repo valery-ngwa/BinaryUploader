@@ -30,6 +30,7 @@ from mcu_view import Pinout
 import mcu_logic
 import mcu_pwm
 import bench_mcu_board
+import bench_mcu_link
 import bench_mcu_desk
 import bench_mcu_logic
 import bench_mcu_project
@@ -80,7 +81,7 @@ class Configurator:
         self.legacy = False  # The opened file still has an older format.
         self.draft = None
         self.draft_timer = None
-        self.logic = None
+        self.logic = self.linker = None
         self.calibration = None
         self.own_board = None, None
         self.stale_job = None  # A job started for a project that is no longer open.
@@ -126,6 +127,7 @@ class Configurator:
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         menu.add_command(label="Rules", command=self.rules)
+        menu.add_command(label="Protocols", command=self.protocols)
         menu.add_command(label="Inspect", command=self.inspect)
         editor = tk.Menu(menu, tearoff=False)
         for title, name in [
@@ -326,6 +328,12 @@ class Configurator:
             self.logic = LogicWindow(self)
         self.logic.win.lift()
         return self.logic
+
+    def protocols(self):
+        if self.linker is None or not self.linker.win.winfo_exists():
+            self.linker = bench_mcu_link.LinkWindow(self)
+        self.linker.win.lift()
+        return self.linker
 
     def inspect(self):
         if self.inspector is None or not self.inspector.win.winfo_exists():
@@ -949,6 +957,8 @@ class Configurator:
         self.refresh_code()
         if self.logic is not None:
             self.logic.refresh()
+        if self.linker and self.linker.win.winfo_exists():
+            self.linker.refresh()
 
     def jump(self, event):
         sel = self.messages.curselection()

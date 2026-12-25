@@ -553,7 +553,7 @@ class TemplateForm:
         self.table.panel.pack(fill="both", expand=True, pady=6)
         self.table.bind("<Double-1>", self.toggle)
         self.table.bind("<space>", self.toggle)
-        self.items = {c["id"]: (history.name(k, key, c), k) for k, key, c in mcu_project.objects(self.d)}
+        self.items = {c["id"]: (history.name(k, key, c), k) for k, key, c in mcu_project.objects(self.d) if k != "message"}
         self.chosen = set(self.items)
         self.show()
         line = ttk.Frame(body)

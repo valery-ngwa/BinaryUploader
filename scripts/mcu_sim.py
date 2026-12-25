@@ -6,6 +6,8 @@ test_mcu_logic.py feeds both the same input and compares every output.
 
 import re
 
+import mcu_expr
+import mcu_link
 import mcu_logic as logic
 import mcu_project
 import mcu_pwm
@@ -153,7 +155,8 @@ class Sequence:
         self.running = self.loops = self.at = self.wait = self.owner = 0
         self.branch, self.step = "", 0
         self.queued = self.pulse = self.ramp = None
-        self.resting = False
+        self.resting = self.asking = False
+        self.begun = self.asked = 0
 
 
 class Engine:
@@ -209,6 +212,11 @@ class Engine:
         }
         self.entered = {}
         self.keep = [v["id"] for v in logic.variables(d) if v["keep"]]
+        self.called = set()
+        self.ports = [mcu_link.Port(self, d, k) for k in mcu_link.links(d)]
+        self.frames = {r["trigger"]["source"]: r["id"] for r in self.first if r["trigger"]["type"] == "Frame"}
+        items = logic.variables(d)
+        self.calculated = [(items[i]["id"], items[i]["calc"]) for i in logic.calculated(d)]
         self.queue = []
         self.started = self.lost = False
         self.sample_at = 0
@@ -281,6 +289,15 @@ class Engine:
             return int(running == right)
         known, value = self.read(left)
         return int(OPS[c["op"]](value, right)) if known else 2
+
+    # ---- protocols
+
+    def arrived(self, message):
+        if message in self.frames:
+            self.emit("rule", self.frames[message], 0, 0)
+
+    def transmit(self, link, data):
+        self.record("tx", link["id"], data, text=f"{link['name']} sends {data.hex(' ').upper()}")
 
     # ---- messages, storage and sleep
 
@@ -431,6 +448,7 @@ class Engine:
                 return
             self.cancel(r["id"])
         s.branch, s.step, s.loops, s.running, s.resting = branch, 0, 0, 1, False
+        s.begun, s.asking = self.clock, False
         self.record("run", r["id"], branch, text=f"Rule {r['name']} runs {branch}")
         self.run(r)
 
@@ -439,6 +457,7 @@ class Engine:
         self.steps(r, s)
         if not s.running and s.queued:
             s.branch, s.queued, s.step, s.loops, s.running, s.resting = s.queued, None, 0, 0, 1, False
+            s.begun, s.asking = self.clock, False
             self.steps(r, s)
 
     def pause(self, s, ms):
@@ -487,6 +506,32 @@ class Engine:
                 self.cancel(step["target"])
                 if step["target"] == r["id"]:
                     return
+            elif do == "Call":
+                target = step["target"]
+                if not s.asking:
+                    for key, value in step["give"]:
+                        known, number = self.read(value) if isinstance(value, str) else (1, value)
+                        if not known or not self.set(key, number):
+                            self.invalidate(key)
+                    if len(self.queue) < logic.capacity(self.d):
+                        self.called.add(target)
+                    self.emit("rule", target, 0, 0)
+                    if step["wait"]:
+                        s.asking, s.asked = True, self.clock
+                        s.at, s.wait = self.clock, 0
+                        return
+                elif target in self.called or self.sequences[target].running:
+                    if step["ms"] and elapsed(self.clock, s.asked) >= step["ms"]:
+                        self.cancel(target)
+                        s.running = 0
+                        self.record("late", target, text=f"Rule {logic.label(self.d, target)} took too long")
+                        return
+                    s.at, s.wait = self.clock, 0
+                    return
+                s.asking = False
+            elif do == "Transmit":
+                i, item = mcu_link.target(self.d, step["target"])
+                self.ports[i].transmit(item)
             elif do == "Send":
                 known, value = self.read(step["source"]) if step["source"] else (1, None)
                 text = step["text"] + (" unknown" if not known else "" if value is None else f" {value}")
@@ -561,6 +606,8 @@ class Engine:
 
     def dispatch(self, item):
         source, event, state, ms = item
+        if source == "rule":
+            self.called.discard(event)
         # Every rule is evaluated on the same values before any of them acts.
         go = [
             (r, ("else", "then", "unavailable")[self.test(r["when"])])
@@ -605,6 +652,12 @@ class Engine:
                 self.sampled[key] = self.readings.get(p)
             for i, touch in self.touches.items():
                 touch.felt = touch.feel(self.readings.get(self.inputs[i][0], 0))
+        for port in self.ports:
+            port.poll()
+        for key, calc in self.calculated:
+            value = mcu_expr.value(calc, lambda i: (lambda known, x: x if known else None)(*self.read(i)))
+            if value is None or not self.set(key, value):
+                self.invalidate(key)
         for i, (p, c, b) in enumerate(self.inputs):
             if i in self.touches:
                 if self.touches[i].felt != 2:
@@ -632,6 +685,11 @@ class Engine:
             s = self.sequences[r["id"]]
             if s.running and elapsed(self.clock, s.at) >= s.wait:
                 self.run(r)
+        for r in self.rules:
+            s = self.sequences[r["id"]]
+            if r["limit"] and s.running and elapsed(self.clock, s.begun) >= r["limit"]:
+                self.cancel(r["id"])
+                self.record("late", r["id"], text=f"Rule {r['name']} took too long")
         for _ in range(len(self.queue)):
             self.dispatch(self.queue.pop(0))
         if self.lost:
@@ -647,7 +705,7 @@ class Engine:
 
 HELP = (
     "One line per change: time in ms, name, value. Buttons take press or release, ADC and touch inputs a "
-    "number, variables a value or unknown. message is received text. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
+    "number, variables a value or unknown, protocols received bytes such as AA 55 01. message is received text. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
 )
 
 
@@ -660,7 +718,10 @@ def parse(d, text):
         c = d["pins"][p]
         names[p.lower()] = names[(c["label"] or p).lower()] = c["id"]
     for v in logic.variables(d):
-        names[v["name"].lower()] = v["id"]
+        if v.get("calc") is None:
+            names[v["name"].lower()] = v["id"]
+    for k in mcu_link.links(d):
+        names[k["name"].lower()] = k["id"]
     out = []
     for n, line in enumerate(text.splitlines(), 1):
         words = line.split("#")[0].split(None, 2)
@@ -688,6 +749,11 @@ def _value(d, target, value, n):
         if value in ("release", "off", "0"):
             return 0
         raise ValueError(f"Line {n}: use press or release.")
+    if kind == "link":
+        try:
+            return bytes.fromhex(value)
+        except ValueError:
+            raise ValueError(f"Line {n}: use bytes such as AA 55 01.") from None
     if value == "unknown":
         return None
     if kind == "variable":
@@ -720,6 +786,9 @@ def play(d, script, length):
                     engine.receive(value + "\n")
                 continue
             kind, key = ids[target]
+            if kind == "link":
+                engine.ports[key].waiting += value
+                continue
             if kind == "variable":
                 if value is None:
                     engine.invalidate(target)

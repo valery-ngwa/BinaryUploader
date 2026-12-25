@@ -590,6 +590,8 @@ class ExportWindow:
         graph = mcu_export.needs(d)
         names = {}
         for kind, key, c in mcu_project.objects(d):
+            if kind == "message":
+                continue  # Part of its protocol.
             names[c["id"]] = c.get("label") or c.get("name") or (c["profile"]["name"] if "profile" in c else c.get("type")) or key
         for ident, name in names.items():
             users = [names[i] for i, wanted in graph.items() if ident in wanted and i not in self.gone]

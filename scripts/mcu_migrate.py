@@ -79,7 +79,7 @@ def migrate(d, board, fw, locks=None, cancelled=lambda: False):
     out = model.new(board, d["name"])
     out["framework"] = fw
     out["diagnostic"] = d["diagnostic"] and fw in ("Arduino", "ESP-IDF", "Pico SDK")
-    for key in ("variables", "rules", "components", "libraries", "layout"):
+    for key in ("variables", "rules", "components", "libraries", "layout", "tasks", "links"):
         if key in d:
             out[key] = deepcopy(d[key])
     same_chip = a.model == b.model and d["framework"] == fw

@@ -14,7 +14,7 @@ from mcu_devices import BOARDS
 from mcu_logic import unused
 
 FORMAT = 1
-PARTS = ("pins", "buses", "components", "variables", "rules")
+PARTS = ("pins", "buses", "components", "variables", "rules", "links")
 
 
 def folder():
@@ -32,20 +32,20 @@ def closure(d, chosen):
 def create(d, name, description="", chosen=None):
     if not re.fullmatch(r"[\w .()-]{1,60}", name) or name != name.strip():
         raise ValueError("Use letters, digits, spaces, dots or brackets for the template name.")
-    everything = {c["id"] for _, _, c in mcu_project.objects(d)}
+    everything = {c["id"] for kind, _, c in mcu_project.objects(d) if kind != "message"}
     keep = closure(d, chosen if chosen is not None else everything)
     if not keep:
         raise ValueError("Choose at least one part of the project.")
     small = deepcopy(d)
     for key in ("pins", "buses"):
         small[key] = {k: c for k, c in d[key].items() if c["id"] in keep}
-    for key in ("components", "variables", "rules"):
+    for key in ("components", "variables", "rules", "links"):
         small[key] = [deepcopy(c) for c in d.get(key, []) if c["id"] in keep]
     b = BOARDS[d["board"]]
     return dict(
         format=FORMAT, id=mcu_project.fresh("project").replace("prj_", ""), version=1, name=name, description=description,
         board=d["board"], framework=d["framework"], volts=b.volts, complete=chosen is None,
-        data={k: small[k] for k in PARTS},
+        data={k: small[k] for k in PARTS if k != "links" or small[k]},
     )
 
 
@@ -165,6 +165,10 @@ def insert(d, t, pins):
     for key in ("variables", "rules"):
         for c in data[key]:
             out.setdefault(key, []).append(dict(c, name=unused(c["name"], [x["name"] for x in out.get(key, [])])))
+    for k in data.get("links", []):
+        if any(x["bus"] == k["bus"] for x in out.get("links", [])):
+            raise ValueError(f"{k['bus']} is already used by another protocol.")
+        out.setdefault("links", []).append(dict(k, name=unused(k["name"], [x["name"] for x in out.get("links", [])])))
     if not out.get("rules"):
         out.pop("rules", None)
     if not out.get("variables"):

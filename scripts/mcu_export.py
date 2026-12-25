@@ -313,7 +313,13 @@ def documents(d, prefix="docs/"):
 def needs(d):
     """Map the ID of each object to the IDs it cannot work without."""
     pins = {p: c["id"] for p, c in d["pins"].items()}
-    out = {c["id"]: set() for _, _, c in mcu_project.objects(d)}
+    out = {c["id"]: set() for kind, _, c in mcu_project.objects(d) if kind != "message"}
+    # A message belongs to its protocol, so a rule needs the whole protocol.
+    owner = {x["id"]: k["id"] for k in d.get("links", []) for x in (*k.get("messages", []), *k.get("registers", [])) if "id" in x}
+    for k in d.get("links", []):
+        out[k["id"]] |= {i for i in mcu_project.ID.findall(json.dumps(k)) if i in out} - {k["id"]}
+        if k.get("bus") in d["buses"]:
+            out[k["id"]].add(d["buses"][k["bus"]]["id"])
     for c in d["components"]:
         wanted = out[c["id"]]
         wanted |= {pins[p] for p in (c["pin"], *c.get("options", {}).values()) if p in pins}
@@ -329,7 +335,7 @@ def needs(d):
                     wanted.add(d["buses"][k]["id"])
     for r in d.get("rules", []):
         text = json.dumps({k: v for k, v in r.items() if k != "id"})
-        out[r["id"]] |= {i for i in set(mcu_project.ID.findall(text)) if i in out}
+        out[r["id"]] |= {i for i in (owner.get(i, i) for i in mcu_project.ID.findall(text)) if i in out}
     return out
 
 
@@ -344,7 +350,7 @@ def without(d, removed):
     d = deepcopy(d)
     for key in ("pins", "buses"):
         d[key] = {k: c for k, c in d[key].items() if c["id"] not in gone}
-    for key in ("components", "variables", "rules"):
+    for key in ("components", "variables", "rules", "links"):
         if key in d:
             d[key] = [c for c in d[key] if c["id"] not in gone]
     return d, gone

@@ -145,6 +145,10 @@ def words(d, ident):
         return [f"bf_part_{key}", f"bf_show_{key}", f"bf_sense_{key}"]
     if kind == "variable":
         return [f"BENCH_VAR_{tail}", f"0x{tail}", d["variables"][key]["name"]]
+    if kind == "link":
+        return ["bench_links", d["links"][key]["name"]]
+    if kind == "message":
+        return [f"0x{tail}", mcu_logic.label(d, ident).split(".")[1]]
     rule = d["rules"][key]
     out = [f"0x{tail}", rule["name"]]
     for *_, step in mcu_logic.steps(rule):
