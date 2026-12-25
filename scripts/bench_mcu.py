@@ -24,6 +24,9 @@ import mcu_advanced
 import mcu_idf
 import mcu_ports
 from mcu_view import Pinout
+import mcu_logic
+import mcu_pwm
+from bench_mcu_logic import ButtonDialog, LogicWindow, PwmDialog
 from bench_mcu_dialogs import (
     CompatibilityWindow,
     MoveDialog,
@@ -69,6 +72,7 @@ class Configurator:
         self.legacy = False  # The opened file still has an older format.
         self.draft = None
         self.draft_timer = None
+        self.logic = None
         self.stale_job = None  # A job started for a project that is no longer open.
         self.built = ""
         self.pin = ""
@@ -104,6 +108,7 @@ class Configurator:
         )
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
+        menu.add_command(label="Rules", command=self.rules)
         self.win.configure(menu=menu)
         self.update_recent()
         for key, fn in [
@@ -283,6 +288,18 @@ class Configurator:
                     btn.bind(event, self.hide_tip)
                 self.actions[name] = btn
         self.set_busy(self.app.busy)
+
+    def rules(self):
+        if self.logic is None or not self.logic.win.winfo_exists():
+            self.logic = LogicWindow(self)
+        self.logic.win.lift()
+        return self.logic
+
+    def ask(self, title, text):
+        return messagebox.askyesno(title, text, parent=self.win)
+
+    def add_rule_for(self, pin):
+        self.rules().add_rule(self.data["pins"][pin]["id"])
 
     def compatibility(self):
         CompatibilityWindow(self)
@@ -745,6 +762,16 @@ class Configurator:
             except ValueError:
                 return self.error("Use whole numbers for numeric properties.")
             entry["locked"] = locked.get()
+            extras = {"button": ("Input", "Touch"), "touch": ("Touch",), "pwm": ("PWM",)}
+            lost = [k for k, modes in extras.items() if k in entry and entry["mode"] not in modes]
+            if lost and not self.ask(
+                "Change function",
+                f"{entry['mode']} does not support the {' and '.join(lost)} settings of this pin. "
+                "Remove them? Undo restores them.",
+            ):
+                return
+            for k in lost:
+                del entry[k]
             d = deepcopy(self.data)
             d["pins"][p] = entry
             self.commit(d)
@@ -755,11 +782,37 @@ class Configurator:
         button(actions, "Reset pin", self.clear_pin)
         if p in self.data["pins"]:
             button(actions, "Move...", lambda: MoveDialog(self, p))
+            self.pin_extras(frame, p, self.data["pins"][p])
+
+    def pin_extras(self, frame, p, c):
+        """Behaviour of a configured pin that has its own window."""
+        row = ttk.Frame(frame)
+        text = ""
+        if c["mode"] in ("Input", "Touch"):
+            button(row, "Button behaviour...", lambda: ButtonDialog(self, p))
+            if "button" in c:
+                button(row, "Add rule...", lambda: self.add_rule_for(p))
+                text = mcu_logic.button_text(p, c, mcu_logic.full(c["button"], mcu_logic.BUTTON))
+        elif c["mode"] == "PWM" and (not mcu_pwm.managed(self.data) or "pwm" in c):
+            button(row, "PWM timing...", lambda: PwmDialog(self, p))
+            if "pwm" in c:
+                text = "This pin has its own timing. The value above is not used."
+        used = mcu_logic.where_used(self.data, c["id"])
+        if used:
+            text += ("\n" if text else "") + "Used by rules: " + ", ".join(used)
+        row.pack(pady=2)
+        if text:
+            ttk.Label(frame, text=text, wraplength=270, justify="left").pack(anchor="w", pady=4)
 
     def clear_pin(self):
         if self.data["pins"].get(self.pin, {}).get("locked"):
             return self.error("Unlock and apply before resetting.")
         d = deepcopy(self.data)
+        used = mcu_logic.where_used(d, d["pins"].get(self.pin, {}).get("id"))
+        if used and not self.ask(
+            "Reset pin", f"These rules use {self.pin}: {', '.join(used)}. Reset it anyway? Undo restores it."
+        ):
+            return
         d["pins"].pop(self.pin, None)
         self.commit(d)
 
@@ -842,6 +895,8 @@ class Configurator:
         self.view.draw()
         self.refresh_pages()
         self.refresh_code()
+        if self.logic is not None:
+            self.logic.refresh()
 
     def jump(self, event):
         sel = self.messages.curselection()

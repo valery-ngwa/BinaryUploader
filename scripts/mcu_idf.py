@@ -132,6 +132,9 @@ def analog(d, p, c, s, code, init):
 
 
 def output(d, p, c, s, ch, code, init):
+    import mcu_pwm
+
+    custom = any("pwm" in x for x in d["pins"].values())
     if c["wave_hz"]:
         code.extend(['#include "driver/dac_cosine.h"', f"static dac_cosine_handle_t dac_{p};"])
         init.extend(
@@ -154,15 +157,30 @@ def output(d, p, c, s, ch, code, init):
         return
     if ch == 0:
         code.append('#include "driver/ledc.h"')
+    if ch == 0 and not custom:
         init.extend(
             [
                 f"ledc_timer_config_t pwm={{.speed_mode=LEDC_LOW_SPEED_MODE,.duty_resolution=LEDC_TIMER_8_BIT,.timer_num=LEDC_TIMER_0,.freq_hz={d['system'].get('pwm_hz',5000)},.clk_cfg=LEDC_AUTO_CLK}};",
                 "ESP_ERROR_CHECK(ledc_timer_config(&pwm));",
             ]
         )
+    timer, count = 0, c["duty"]
+    if custom:
+        timing = mcu_pwm.plan(d, p)
+        ch, timer = mcu_pwm.channels(d)[p]
+        count = timing.count
+        # Pins that share a timer have the same settings, so only the first one configures it.
+        if next(q for q, (_, t) in mcu_pwm.channels(d).items() if t == timer) == p:
+            hz = c["pwm"].get("hz", 5000) if "pwm" in c else d["system"].get("pwm_hz", 5000)
+            init.extend(
+                [
+                    f"ledc_timer_config_t pwm{timer}={{.speed_mode=LEDC_LOW_SPEED_MODE,.duty_resolution=(ledc_timer_bit_t){timing.bits},.timer_num=(ledc_timer_t){timer},.freq_hz={hz},.clk_cfg=LEDC_AUTO_CLK}};",
+                    f"ESP_ERROR_CHECK(ledc_timer_config(&pwm{timer}));",
+                ]
+            )
     init.extend(
         [
-            f"ledc_channel_config_t cfg_{p}={{.gpio_num={s},.speed_mode=LEDC_LOW_SPEED_MODE,.channel=LEDC_CHANNEL_{ch},.timer_sel=LEDC_TIMER_0,.duty={c['duty']},.flags.output_invert={int(c['invert'])}}};",
+            f"ledc_channel_config_t cfg_{p}={{.gpio_num={s},.speed_mode=LEDC_LOW_SPEED_MODE,.channel=LEDC_CHANNEL_{ch},.timer_sel=LEDC_TIMER_{timer},.duty={count},.flags.output_invert={int(c['invert'])}}};",
             f"ESP_ERROR_CHECK(ledc_channel_config(&cfg_{p}));",
         ]
     )
@@ -355,6 +373,9 @@ static void bf_command(const char *cmd) {
     return;
   }}""")
     channel = 0
+    import mcu_pwm
+
+    custom = any("pwm" in x for x in d["pins"].values())
     for p, c in d["pins"].items():
         gpio = "GPIO_NUM_" + p[2:]
         mode = c["mode"]
@@ -368,13 +389,16 @@ static void bf_command(const char *cmd) {
                 )
         if mode == "PWM":
             prefix = f"PWM {p} "
+            scale = f" && (duty=(duty*{mcu_pwm.plan(d, p).full}+127)/255)>=0" if custom else ""
+            if custom:
+                channel = mcu_pwm.channels(d)[p][0]
             code.append(f"""  if(!strncmp(cmd,"{prefix}",{len(prefix)})){{
     int duty=bf_number(cmd+{len(prefix)});
-    bool ok=duty>=0 && duty<=255 && ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE,LEDC_CHANNEL_{channel},duty,0)==ESP_OK;
+    bool ok=duty>=0 && duty<=255{scale} && ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE,LEDC_CHANNEL_{channel},duty,0)==ESP_OK;
     bf_reply(ok?"BF1 OK":"BF1 ERROR");return;
   }}""")
             channel += 1
-    if channel:
+    if channel and not custom:
         code.append("""  if(!strncmp(cmd,"HZ ",3)){
     int hz=bf_number(cmd+3);
     if(hz>=100 && hz<=40000 && ledc_set_freq(LEDC_LOW_SPEED_MODE,LEDC_TIMER_0,hz)==ESP_OK)

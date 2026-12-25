@@ -1,0 +1,577 @@
+"""Offline preview of buttons, variables and rules. It never touches a serial port.
+
+Engine follows bench_logic.h step by step, with the same order and the same integer arithmetic.
+test_mcu_logic.py feeds both the same input and compares every output.
+"""
+
+import mcu_logic as logic
+import mcu_project
+import mcu_pwm
+from mcu_timing import WRAP, elapsed
+
+OPS = {
+    "==": lambda a, b: a == b,
+    "!=": lambda a, b: a != b,
+    ">": lambda a, b: a > b,
+    ">=": lambda a, b: a >= b,
+    "<": lambda a, b: a < b,
+    "<=": lambda a, b: a <= b,
+}
+
+
+def divide(a, b):
+    """C integer division, which truncates towards zero."""
+    return abs(a) // b * (1 if a >= 0 else -1)
+
+
+class Button:
+    def __init__(self, engine, i, b, events):
+        self.engine, self.i = engine, i
+        self.mode = logic.BEHAVIOURS.index(b["mode"])
+        self.events = set(events)
+        self.most = max([logic.CLICKS.get(e, 0) for e in events] or [0])
+        self.debounce, self.window = b["debounce"], b["window"]
+        self.hold = b["long"] if {"Long", "Repeat"} & self.events else 0
+        self.very = b["very"] if "Very long" in self.events else 0
+        self.repeat = b["repeat"] if "Repeat" in self.events else 0
+        self.ready = self.raw = self.stable = self.armed = self.clicks = self.held = self.on = 0
+        self.edge = self.pressed = self.released = self.repeated = 0
+
+    def emit(self, event, state, ms=0):
+        if event in self.events:
+            self.engine.emit(self.i, event, state, ms)
+
+    def finish(self):
+        event = logic.GESTURES[1 + self.clicks]
+        self.clicks = 0
+        self.emit(event, self.on)
+
+    def poll(self, raw):
+        now = self.engine.clock
+        if not self.ready:
+            self.ready, self.raw, self.stable, self.edge, self.armed = 1, raw, raw, now, int(not raw)
+            self.on = 0 if self.mode == 1 else raw
+            return
+        if raw != self.raw:
+            self.raw, self.edge = raw, now
+        if self.clicks and not self.stable and elapsed(now, self.released) >= self.window:
+            self.finish()
+        held = elapsed(now, self.pressed)
+        if self.mode == 0 and self.stable and self.armed:
+            if self.hold and not self.held and held >= self.hold:
+                self.held, self.clicks = 1, 0
+                self.repeated = (self.pressed + self.hold) % WRAP
+                if not self.very:
+                    self.emit("Long", 1, held)
+            if self.very and self.held < 2 and held >= self.very:
+                self.held, self.clicks = 2, 0
+                self.emit("Very long", 1, held)
+        if raw != self.stable and elapsed(now, self.edge) >= self.debounce:
+            self.accept(raw, now, held)
+        if self.mode == 0 and self.repeat and self.stable and self.armed and self.held:
+            late = elapsed(now, self.repeated)
+            if late >= self.repeat:
+                self.repeated = (self.repeated + late // self.repeat * self.repeat) % WRAP
+                self.emit("Repeat", 1, elapsed(now, self.pressed))
+
+    def accept(self, raw, now, held):
+        self.stable = raw
+        if self.mode == 2:
+            self.on = raw
+            self.engine.emit(self.i, "On" if raw else "Off", raw, 0)
+        elif raw:
+            self.pressed, self.held, self.armed = now, 0, 1
+            if self.mode == 1:
+                self.on = int(not self.on)
+                self.engine.emit(self.i, "On" if self.on else "Off", self.on, 0)
+            else:
+                self.on = 1
+                self.emit("Press", 1)
+        elif self.mode == 0:
+            self.on = 0
+            if self.armed:
+                self.emit("Release", 0, held)
+                if self.held == 1 and self.very:
+                    self.emit("Long", 0, held)
+                if not self.held and self.most:
+                    self.released = now
+                    self.clicks += 1
+                    if self.clicks >= self.most:
+                        self.finish()
+            self.armed = 1
+
+
+class Touch:
+    def __init__(self, c):
+        self.press, self.release = c["press"], c["release"]
+        self.rising = c["direction"] == "Rising"
+        self.sum = self.count = self.on = 0
+        self.felt = 2
+
+    def feel(self, raw):
+        if self.count < 8:
+            self.sum += raw
+            self.count += 1
+            if self.count == 8:
+                self.sum *= 2
+            return 2
+        base = divide(self.sum, 16)
+        strength = raw - base if self.rising else base - raw
+        if self.on:
+            if strength <= self.release:
+                self.on = 0
+        elif strength >= self.press:
+            self.on = 1
+        if not self.on and strength <= self.release:
+            if strength < -self.press:
+                self.sum = raw * 16
+            else:
+                self.sum += raw - base
+        return self.on
+
+
+class Variable:
+    def __init__(self, v):
+        self.low, self.high = logic.bounds(v)
+        self.value, self.known, self.age, self.at = v["initial"], int(v["known"]), v["age"], 0
+
+
+class Output:
+    def __init__(self, on):
+        self.on, self.owner = on, 0
+
+
+class Dimmer:
+    def __init__(self, count):
+        self.value, self.start, self.to, self.since, self.ms, self.owner = count, 0, 0, 0, 0, 0
+
+
+class Sequence:
+    def __init__(self):
+        self.running = self.loops = self.at = self.wait = self.owner = 0
+        self.branch, self.step = "", 0
+        self.queued = self.pulse = self.ramp = None
+
+
+class Engine:
+    """levels maps pins to 0 or 1, readings maps pins to ADC or touch values (None when unavailable)."""
+
+    def __init__(self, d, start=0):
+        self.d = d
+        self.clock = start % WRAP
+        self.inputs = logic.buttons(d)
+        self.rules = logic.rules(d)
+        leaders = logic.leaders(self.rules)
+        self.leader = {r["id"]: self.rules[n]["id"] for r, n in zip(self.rules, leaders)}
+        self.first = [r for r in self.rules if self.leader[r["id"]] == r["id"]]
+        self.levels = {
+            p: int(b["active"] == "LOW") for p, c, b in self.inputs if c["mode"] == "Input"
+        }
+        self.readings = {}
+        self.log = []  # (clock, kind, ...) tuples
+        self.trace = []  # The same as readable lines
+        self.buttons = [
+            Button(self, i, b, logic.subscribed(d, c, b)) for i, (_, c, b) in enumerate(self.inputs)
+        ]
+        self.touches = {
+            i: Touch(logic.full(c.get("touch", {}), logic.TOUCH))
+            for i, (_, c, _) in enumerate(self.inputs)
+            if c["mode"] == "Touch"
+        }
+        self.variables = {v["id"]: Variable(v) for v in logic.variables(d)}
+        self.analog = {d["pins"][p]["id"]: p for p in logic.analog(d)}
+        self.sampled = {}
+        digital, dimmed = logic.outputs(d)
+        pins = d["pins"]
+        self.outputs = {
+            pins[p]["id"]: Output(int(pins[p]["initial"] == pins[p]["active"])) for p in digital
+        }
+        self.plans = {pins[p]["id"]: mcu_pwm.plan(d, p) for p in dimmed}
+        self.dimmers = {key: Dimmer(plan.count) for key, plan in self.plans.items()}
+        self.button = {c["id"]: b for (_, c, _), b in zip(self.inputs, self.buttons)}
+        self.sequences = {r["id"]: Sequence() for r in self.rules}
+        self.crossing = {r["id"]: [0, 0] for r in self.rules}
+        self.timers = {}
+        self.queue = []
+        self.started = self.lost = False
+        self.sample_at = 0
+
+    # ---- log
+
+    def record(self, *entry, text=""):
+        self.log.append((self.clock, *entry))
+        if text:
+            self.trace.append((self.clock, text))
+
+    def emit(self, source, event, state, ms):
+        if len(self.queue) >= logic.capacity(self.d):
+            self.lost = True
+            return
+        self.queue.append((source, event, state, ms))
+
+    # ---- values
+
+    def set(self, value_id, value):
+        v = self.variables[value_id]
+        changed = not v.known or v.value != value
+        if not v.low <= value <= v.high:
+            return False
+        v.value, v.at, v.known = value, self.clock, 1
+        if changed:
+            self.emit(value_id, "", 0, 0)
+            text = f"{logic.label(self.d, value_id)} = {logic.value_text(self.d, value_id, value)}"
+            self.record("set", value_id, value, text=text)
+        return True
+
+    def invalidate(self, value_id):
+        self.variables[value_id].known = 0
+
+    def read(self, source):
+        """Return (known, value)."""
+        if source in self.variables:
+            v = self.variables[source]
+            return v.known, v.value
+        value = self.sampled.get(source)
+        return value is not None, value or 0
+
+    def test(self, c):
+        """1 true, 0 false, 2 unknown."""
+        if c is None:
+            return 1
+        if "all" in c:
+            results = [self.test(x) for x in c["all"]]
+            return 0 if 0 in results else 2 if 2 in results else 1
+        if "any" in c:
+            results = [self.test(x) for x in c["any"]]
+            return 1 if 1 in results else 2 if 2 in results else 0
+        if "not" in c:
+            return (1, 0, 2)[self.test(c["not"])]
+        left, right = c["left"], c["right"]
+        if c["op"] == "is":
+            if left in self.button:
+                return int(self.button[left].on == right) if self.button[left].ready else 2
+            if left in self.outputs:
+                return int(self.outputs[left].on == right)
+            running = self.sequences[left].running if left in self.sequences else 0
+            return int(running == right)
+        known, value = self.read(left)
+        return int(OPS[c["op"]](value, right)) if known else 2
+
+    # ---- outputs
+
+    def put(self, key, value):
+        o = self.outputs[key]
+        o.on = int(not o.on) if value == "Toggle" else int(value == "On")
+        o.owner = (o.owner + 1) % 65536
+        self.record("out", key, o.on, text=f"{logic.label(self.d, key)} {'on' if o.on else 'off'}")
+
+    def dim(self, key, to, ms, shown=None):
+        x = self.dimmers[key]
+        x.start, x.to, x.since, x.ms = x.value, to, self.clock, ms
+        x.owner = (x.owner + 1) % 65536
+        share = shown or f"{100*to/self.plans[key].full:.1f} %"
+        note = f" over {logic.duration(ms)}" if ms else ""
+        self.trace.append((self.clock, f"{logic.label(self.d, key)} to {share}{note}"))
+        if not ms:
+            x.value = to
+            self.record("pwm", key, to)
+
+    def ramp(self, key):
+        x = self.dimmers[key]
+        if not x.ms:
+            return
+        passed = elapsed(self.clock, x.since)
+        value = x.to
+        if passed >= x.ms:
+            x.ms = 0
+        else:
+            value = x.start + divide((x.to - x.start) * passed, x.ms)
+        if value != x.value:
+            x.value = value
+            self.record("pwm", key, value)
+
+    # ---- sequences
+
+    def release(self, s):
+        if s.pulse and self.outputs[s.pulse].owner == s.owner:
+            self.put(s.pulse, "Off")
+        if s.ramp and self.dimmers[s.ramp].owner == s.owner:
+            self.dimmers[s.ramp].ms = 0
+        s.pulse = s.ramp = None
+
+    def cancel(self, key):
+        s = self.sequences.get(key)
+        if s is None:
+            return
+        if s.running:
+            self.release(s)
+            self.trace.append((self.clock, f"Rule {logic.label(self.d, key)} cancelled"))
+        s.running, s.queued = 0, None
+
+    def start(self, r, branch):
+        s = self.sequences[r["id"]]
+        if not r[branch]:
+            return
+        if s.running:
+            if r["policy"] == "Ignore":
+                self.trace.append((self.clock, f"Rule {r['name']} is already running, ignored"))
+                return
+            if r["policy"] == "Queue":
+                s.queued = branch
+                return
+            self.cancel(r["id"])
+        s.branch, s.step, s.loops, s.running = branch, 0, 0, 1
+        self.trace.append((self.clock, f"Rule {r['name']} runs {branch}"))
+        self.run(r)
+
+    def run(self, r):
+        s = self.sequences[r["id"]]
+        self.steps(r, s)
+        if not s.running and s.queued:
+            s.branch, s.queued, s.step, s.loops, s.running = s.queued, None, 0, 0, 1
+            self.steps(r, s)
+
+    def pause(self, s, ms):
+        s.at, s.wait = self.clock, ms
+        s.step += 1
+
+    def steps(self, r, s):
+        self.release(s)
+        while s.running:
+            items = r[s.branch]
+            if s.step >= len(items):
+                s.running = 0
+                return
+            step = items[s.step]
+            do = step["do"]
+            if do == "Output":
+                self.put(step["target"], step["value"])
+            elif do == "Pulse":
+                self.put(step["target"], "On")
+                s.pulse, s.owner = step["target"], self.outputs[step["target"]].owner
+                return self.pause(s, step["ms"])
+            elif do == "PWM":
+                key = step["target"]
+                shown = f"{step['value']} us" if step["unit"] == "us" else None
+                self.dim(key, self.plans[key].counts(step["value"], step["unit"]), step["ms"], shown)
+                if step["ms"]:
+                    s.ramp, s.owner = key, self.dimmers[key].owner
+                    return self.pause(s, step["ms"])
+            elif do == "Wait":
+                return self.pause(s, step["ms"])
+            elif do == "Check":
+                result = self.test(step["when"])
+                if result == 2 and r["unavailable"] and s.branch != "unavailable":
+                    self.trace.append((self.clock, f"Rule {r['name']} check is unavailable"))
+                    s.branch, s.step, s.loops = "unavailable", 0, 0
+                    continue
+                if result != 1:
+                    self.trace.append((self.clock, f"Rule {r['name']} stops at its check"))
+                    s.running = 0
+                    return
+            elif do == "Variable":
+                self.change(step)
+            elif do == "Callback":
+                self.record("action", step["id"], text=f"Callback {step['name']}")
+            elif do == "Cancel":
+                self.cancel(step["target"])
+                if step["target"] == r["id"]:
+                    return
+            elif do == "Repeat":
+                s.loops += 1
+                if not step["count"] or s.loops < step["count"]:
+                    s.step = 0
+                    continue
+            s.step += 1
+
+    def change(self, step):
+        key, value = step["target"], step["value"]
+        v = self.variables[key]
+        if step["op"] == "Set":
+            self.set(key, value)
+        elif v.known:
+            self.set(key, max(v.low, min(v.high, v.value + value)))
+
+    # ---- main loop
+
+    def cross(self, r):
+        t = r["trigger"]
+        known, value = self.read(t["source"])
+        state = self.crossing[r["id"]]
+        if not known:
+            state[0] = 0
+            return
+        compare = OPS[t["op"]]
+        shift = t["hysteresis"] if t["op"][0] == ">" else -t["hysteresis"]
+        active, rearm = compare(value, t["level"]), not compare(value + shift, t["level"])
+        if not state[0]:
+            state[0] = 3 if active and not t["first"] else 1
+        if state[0] == 1 and active:
+            state[:] = 2, self.clock
+        if state[0] == 2:
+            if not active:
+                state[0] = 1
+            elif elapsed(self.clock, state[1]) >= t["dwell"]:
+                state[0] = 3
+                self.emit("rule", r["id"], 0, 0)
+        elif state[0] == 3 and rearm:
+            state[0] = 1
+
+    def matches(self, r, source, event):
+        t = r["trigger"]
+        if t["type"] == "Button":
+            return isinstance(source, int) and self.inputs[source][1]["id"] == t["source"] and event == t["event"]
+        if t["type"] == "Variable":
+            return source == t["source"]
+        return source == "rule" and event == self.leader[r["id"]]
+
+    def dispatch(self, item):
+        source, event, state, ms = item
+        # Every rule is evaluated on the same values before any of them acts.
+        go = [
+            (r, ("else", "then", "unavailable")[self.test(r["when"])])
+            for r in self.rules
+            if self.matches(r, source, event)
+        ]
+        if isinstance(source, int):
+            pin, c, _ = self.inputs[source]
+            self.record("event", c["id"], event, state, ms, text=f"{c['label'] or pin}: {event.lower()}")
+        for r, branch in go:
+            self.start(r, branch)
+
+    def poll(self, now=None):
+        if now is not None:
+            self.clock = now % WRAP
+        if not self.started:
+            self.timers = {r["id"]: self.clock for r in self.first if r["trigger"]["type"] == "Timer"}
+            for v in self.variables.values():
+                v.at = self.clock
+            self.sample_at = (self.clock - logic.SAMPLE_MS) % WRAP
+            for r in self.first:
+                if r["trigger"]["type"] == "Start":
+                    self.emit("rule", r["id"], 0, 0)
+            self.started = True
+        for v in self.variables.values():
+            if v.known and v.age and elapsed(self.clock, v.at) > v.age:
+                v.known = 0
+        if elapsed(self.clock, self.sample_at) >= logic.SAMPLE_MS:
+            self.sample_at = self.clock
+            for key, p in self.analog.items():
+                self.sampled[key] = self.readings.get(p)
+            for i, touch in self.touches.items():
+                touch.felt = touch.feel(self.readings.get(self.inputs[i][0], 0))
+        for i, (p, c, b) in enumerate(self.inputs):
+            if i in self.touches:
+                if self.touches[i].felt != 2:
+                    self.buttons[i].poll(self.touches[i].felt)
+            else:
+                self.buttons[i].poll(int(self.levels[p] == (b["active"] == "HIGH")))
+        for r in self.first:
+            if r["trigger"]["type"] == "Threshold":
+                self.cross(r)
+        for r in self.first:
+            if r["trigger"]["type"] == "Timer":
+                late, ms = elapsed(self.clock, self.timers[r["id"]]), r["trigger"]["ms"]
+                if late >= ms:
+                    self.timers[r["id"]] = (self.timers[r["id"]] + late // ms * ms) % WRAP
+                    self.emit("rule", r["id"], 0, 0)
+        for key in self.dimmers:
+            self.ramp(key)
+        for r in self.rules:
+            s = self.sequences[r["id"]]
+            if s.running and elapsed(self.clock, s.at) >= s.wait:
+                self.run(r)
+        for _ in range(len(self.queue)):
+            self.dispatch(self.queue.pop(0))
+        if self.lost:
+            self.lost = False
+            self.record("overflow", text="Event queue full, events were lost")
+
+
+# ---- scripted preview ------------------------------------------------------------------------------
+
+HELP = (
+    "One line per change: time in ms, name, value. Buttons take press or release, ADC and touch inputs a "
+    "number, variables a value or unknown. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
+)
+
+
+def parse(d, text):
+    """Read a script into (time, target ID, value) tuples. Raises ValueError with the line number."""
+    names = {}
+    for p, c, _ in logic.buttons(d):
+        names[p.lower()] = names[(c["label"] or p).lower()] = c["id"]
+    for p in logic.analog(d):
+        c = d["pins"][p]
+        names[p.lower()] = names[(c["label"] or p).lower()] = c["id"]
+    for v in logic.variables(d):
+        names[v["name"].lower()] = v["id"]
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        words = line.split("#")[0].split(None, 2)
+        if not words:
+            continue
+        try:
+            when = int(words[0])
+            target, value = names[words[1].lower()], words[2].strip().lower()
+        except (ValueError, IndexError, KeyError):
+            raise ValueError(f"Line {n}: use a time in ms, a known name and a value.") from None
+        if not 0 <= when <= 3600000:
+            raise ValueError(f"Line {n}: use a time from 0 to 3600000 ms.")
+        out.append((when, target, _value(d, target, value, n)))
+    return sorted(out, key=lambda x: x[0])
+
+
+def _value(d, target, value, n):
+    kind, key = mcu_project.ids(d)[target]
+    if kind == "signal" and d["pins"][key]["mode"] == "Input":
+        if value in ("press", "on", "1"):
+            return 1
+        if value in ("release", "off", "0"):
+            return 0
+        raise ValueError(f"Line {n}: use press or release.")
+    if value == "unknown":
+        return None
+    if kind == "variable":
+        v = logic.full(d["variables"][key], logic.VARIABLE)
+        choices = [c.lower() for c in v.get("choices", [])]
+        if v["type"] == "State" and value in choices:
+            return choices.index(value)
+        if v["type"] == "Yes / No" and value in ("yes", "no"):
+            return int(value == "yes")
+    try:
+        return int(value)
+    except ValueError:
+        raise ValueError(f"Line {n}: {value} is not a whole number.") from None
+
+
+def play(d, script, length):
+    """Play a script one millisecond at a time. Yields the engine now and then, so a window can stay alive."""
+    engine = Engine(d)
+    ids = mcu_project.ids(d)
+    active = {p: b["active"] == "HIGH" for p, _, b in logic.buttons(d)}
+    waiting = list(script)
+    for now in range(length + 1):
+        engine.clock = now
+        while waiting and waiting[0][0] <= now:
+            _, target, value = waiting.pop(0)
+            kind, key = ids[target]
+            if kind == "variable":
+                if value is None:
+                    engine.invalidate(target)
+                elif not engine.set(target, value):
+                    engine.trace.append((now, f"{logic.label(d, target)}: {value} is out of range, ignored"))
+            elif d["pins"][key]["mode"] == "Input":
+                engine.levels[key] = int(active[key] == bool(value))
+            else:
+                engine.readings[key] = value
+        engine.poll(now)
+        if now % 500 == 499:
+            yield engine
+    yield engine
+
+
+def run(d, script, length):
+    for engine in play(d, script, length):
+        pass
+    return engine

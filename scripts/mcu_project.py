@@ -11,8 +11,8 @@ import uuid
 from copy import deepcopy
 
 SCHEMA = 2
-# Later phases add variables, events and rules. Their prefixes are reserved here so that references to
-# them are already recognised, kept and rewritten when a project is duplicated.
+# Events and functions are reserved for later phases. References to every kind are recognised, kept and
+# rewritten when a project is duplicated.
 KINDS = dict(
     project="prj",
     signal="sig",
@@ -54,6 +54,9 @@ def objects(d):
         yield "bus", bus, c
     for index, c in enumerate(d["components"]):
         yield "component", index, c
+    for kind in ("variable", "rule"):
+        for index, c in enumerate(d.get(kind + "s", [])):
+            yield kind, index, c
 
 
 def ids(d):
@@ -126,6 +129,15 @@ def identity(d):
     spec = deepcopy({k: v for k, v in d.items() if k not in ("created", "modified")})
     if spec["schema"] == 1:
         return spec
+    # Rules refer to objects by ID, so those IDs have to stay while the firmware contains rules.
+    firmware = [r for r in spec.pop("rules", []) if r.get("enabled")]
+    variables = spec.pop("variables", [])
+    if firmware or variables:
+        spec["logic"] = dict(
+            rules=[{k: v for k, v in r.items() if k not in ("name", "enabled")} for r in firmware],
+            variables=variables,
+            ids={value: key for value, (kind, key) in ids(spec).items() if kind in ("signal", "bus")},
+        )
     spec["schema"] = 1
     spec.pop("project_id", None)
     if "legacy_project_id" in spec:
@@ -147,10 +159,12 @@ def unknown(d):
     import mcu_model
     import mcu_tim
 
-    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id"}
+    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules"}
     yield from (k for k in d if k not in known)
-    pin = {*mcu_model.pin_config(), "id"}
+    pin = {*mcu_model.pin_config(), "id", "button", "touch", "pwm"}
     for kind, key, c in objects(d):
+        if kind in ("variable", "rule"):
+            continue
         group, fields = {
             "signal": ("pins", pin),
             "bus": ("buses", BUS_FIELDS),

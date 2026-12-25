@@ -1,6 +1,7 @@
 """Versioned project state. Only validated data can reach a generator."""
 
 import json
+import mcu_logic
 import mcu_pico
 import mcu_project
 import mcu_ports
@@ -158,6 +159,7 @@ def decode(raw):
     if set(mcu_advanced.DEFAULT) - set(d["advanced"]) or not typed(d["advanced"], mcu_advanced.DEFAULT):
         raise ValueError("Invalid advanced settings.")
     if schema > 1:
+        mcu_logic.check(d)
         mcu_project.check_ids(d)
         mcu_project.fill_ids(d, d["project_id"])
     return d
@@ -327,6 +329,8 @@ def validate(d):
         if p in b.warning:
             result.append(("Warning", p, b.warning[p] + ". Check external connections."))
     validate_resources(d, b, error, result)
+    if d["schema"] > 1:
+        mcu_logic.validate(d, error, lambda p, msg: result.append(("Warning", p, msg)))
     import mcu_resources
 
     reported = {p for level, p, _ in result if level == "Error"}

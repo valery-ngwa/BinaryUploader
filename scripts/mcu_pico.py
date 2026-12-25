@@ -41,7 +41,6 @@ def diagnostics(d, token, symbol):
         "  cmd+=sizeof(prefix)-1;",
         '  if(!strcmp(cmd,"MEMORY")){ printf("BF1 Build flash=%u Heap allocated=%u bytes\\n",(unsigned)PICO_FLASH_SIZE_BYTES,(unsigned)mallinfo().uordblks); return; }',
     ]
-    bits = d["system"].get("pwm_bits", 8)
     for pin, c in d["pins"].items():
         name = symbol(pin, c)
         mode = c["mode"]
@@ -58,6 +57,9 @@ def diagnostics(d, token, symbol):
                     f'  if (!strcmp(cmd,"{op} {pin}")) {{ gpio_put({name},{value}); puts("BF1 OK"); return; }}'
                 )
         if mode == "PWM":
+            import mcu_pwm
+
+            full = mcu_pwm.plan(d, pin).full
             prefix = f"PWM {pin} "
             code.extend(
                 [
@@ -65,7 +67,7 @@ def diagnostics(d, token, symbol):
                     f"    const char *s=cmd+{len(prefix)};",
                     '    if (*s && strlen(s)<=3 && strspn(s,"0123456789")==strlen(s)) {',
                     "      unsigned v=atoi(s); if (v<=255) {",
-                    f'        pwm_set_gpio_level({name}, (({ "255-v" if c["invert"] else "v" })*{1<<bits}u+127)/255);',
+                    f'        pwm_set_gpio_level({name}, (({ "255-v" if c["invert"] else "v" })*{full}u+127)/255);',
                     '        puts("BF1 OK"); return; } } }',
                 ]
             )
@@ -308,11 +310,18 @@ pico_add_extra_outputs(bench)
         elif c["mode"] == "PWM":
             v = 255 - c["duty"] if c["invert"] else c["duty"]
             level = round(v * (1 << bits) / 255)
+            pin_bits, pin_divider = bits, divider
+            if "pwm" in c:
+                import mcu_pwm
+
+                own = mcu_pwm.plan(d, p)
+                pin_bits, pin_divider = own.bits, round(own.divider * 16)
+                level = mcu_pwm.electrical(c, own)
             init.extend(
                 [
                     f"gpio_set_function({s},GPIO_FUNC_PWM);",
-                    f"pwm_set_clkdiv_int_frac(pwm_gpio_to_slice_num({s}),{divider//16},{divider%16});",
-                    f"pwm_set_wrap(pwm_gpio_to_slice_num({s}),{(1<<bits)-1});",
+                    f"pwm_set_clkdiv_int_frac(pwm_gpio_to_slice_num({s}),{pin_divider//16},{pin_divider%16});",
+                    f"pwm_set_wrap(pwm_gpio_to_slice_num({s}),{(1<<pin_bits)-1});",
                     f"pwm_set_gpio_level({s},{level});",
                     f"pwm_set_enabled(pwm_gpio_to_slice_num({s}),true);",
                 ]
@@ -357,9 +366,15 @@ pico_add_extra_outputs(bench)
         loop.insert(loop.index("user_loop();"), "bf_poll();")
     if watchdog:
         init.append(f"watchdog_enable({watchdog},true);")
+    import mcu_logic_c
+    from mcu_devices import BOARDS
+
+    after, events = mcu_logic_c.attach(d, BOARDS[key], out, code, init, symbol)
+    if events:
+        loop.insert(loop.index("user_loop();"), events.strip())
     out["src/main.c"] = "\n".join(
         code
-        + ['#include "user.h"', "int main(void) {"]
+        + ['#include "user.h"', *after, "int main(void) {"]
         + ["  " + x for x in init]
         + ["  user_setup();", "  while (true) { " + " ".join(loop) + " }", "}", ""]
     )

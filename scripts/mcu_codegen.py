@@ -9,8 +9,11 @@ import mcu_avr
 import mcu_pico
 import mcu_advanced
 import mcu_idf
+import mcu_logic
+import mcu_logic_c
 import mcu_ports
 import mcu_parts
+import mcu_pwm
 import json
 import mcu_store
 from mcu_devices import BOARDS
@@ -49,34 +52,36 @@ def files(d):
         if d.get("ports", {}).get("spim"):
             ini += "build_flags = -DSPI_32MHZ_INTERFACE=1\n"
         ini += mcu_parts.libraries(d, b)
-        out["src/main.cpp"] = arduino(d, b)
+        out["src/main.cpp"] = arduino(d, b, out)
     elif fw == "AVR C":
         ini = ini.split("framework =")[0]
-        out["src/main.c"] = mcu_avr.generate(d, b, symbol)
+        out["src/main.c"] = mcu_avr.generate(d, b, symbol, out)
     elif fw == "ESP-IDF":
         out["CMakeLists.txt"] = (
             "cmake_minimum_required(VERSION 3.16)\ninclude($ENV{IDF_PATH}/tools/cmake/project.cmake)\nproject(bench_mcu)\n"
         )
         out["src/CMakeLists.txt"] = 'idf_component_register(SRCS "main.c" INCLUDE_DIRS ".")\n'
         out["sdkconfig.defaults"] = f"CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_{b.mhz}=y\n"
-        out["src/main.c"] = idf(d)
+        out["src/main.c"] = idf(d, out)
     else:
-        out["src/main.c"] = hal(d, b)
+        out["src/main.c"] = hal(d, b, out)
     if b.family == "ESP":
         ini = mcu_idf.flash(d, b, out, ini)
     if fw != "Pico SDK":
         out["platformio.ini"] = ini
     out["src/user.h"] = (
-        "#pragma once\nstatic void user_setup(void) {}\nstatic void user_loop(void) {}\n"
+        mcu_logic_c.user_code(d)
+        if mcu_logic.used(d)
+        else "#pragma once\nstatic void user_setup(void) {}\nstatic void user_loop(void) {}\n"
     )
     return out
 
 
 def pwm_channels(d):
-    return {p: i for i, p in enumerate(sorted(p for p, c in d["pins"].items() if c["mode"] == "PWM"))}
+    return {p: channel for p, (channel, _) in mcu_pwm.channels(d).items()}
 
 
-def arduino(d, b):
+def arduino(d, b, out):
     head = ["#include <Arduino.h>"]
     if d["diagnostic"] and d["board"].startswith("esp32-s3-devkitc-1-n"):
         head.append("#include <soc/esp32s3/spiram.h>")
@@ -184,9 +189,13 @@ def arduino(d, b):
             init.append(f"(void)bf_read_{p}({s});")
         elif mode == "PWM" and b.family == "ESP":
             ch = pwm_channels(d)[p]
+            hz, bits = d["system"].get("pwm_hz", 5000), 8
+            if "pwm" in c:
+                timing = mcu_pwm.plan(d, p)
+                hz, bits, duty = c["pwm"].get("hz", 5000), timing.bits, mcu_pwm.electrical(c, timing)
             init.extend(
                 [
-                    f"ledcSetup({ch}, {d['system'].get('pwm_hz',5000)}, 8);",
+                    f"ledcSetup({ch}, {hz}, {bits});",
                     f"ledcAttachPin({s}, {ch});",
                     f"ledcWrite({ch}, {duty});",
                 ]
@@ -227,9 +236,10 @@ def arduino(d, b):
     if d["diagnostic"]:
         head.append(diagnostics(d))
     service = mcu_ports.arduino(d, head, init)
-    head.append('#include "user.h"')
+    after, events = mcu_logic_c.attach(d, b, out, head, init, symbol)
+    head.extend(['#include "user.h"'] + after)
     init.append("user_setup();")
-    loop = "bf_poll(); " if d["diagnostic"] else ""
+    loop = ("bf_poll(); " if d["diagnostic"] else "") + events
     return (
         "\n".join(head)
         + "\n\nvoid setup() {\n  "
@@ -241,7 +251,7 @@ def arduino(d, b):
     )
 
 
-def idf(d):
+def idf(d, out):
     code = [
         '#include "driver/gpio.h"',
         '#include "esp_err.h"',
@@ -308,10 +318,13 @@ def idf(d):
             init.append(f"ESP_ERROR_CHECK(gpio_set_level({s}, {int(c['initial']=='HIGH')}));")
     if d["diagnostic"]:
         mcu_idf.diagnostics(d, token(d), code, init)
-        loop = "bf_poll(); " + loop
+    after, events = mcu_logic_c.attach(d, BOARDS[d["board"]], out, code, init, symbol)
+    loop = ("bf_poll(); " if d["diagnostic"] else "") + events + loop
     return (
         "\n".join(code)
-        + '\n#include "user.h"\nvoid app_main(void) {\n  '
+        + '\n#include "user.h"\n'
+        + "".join(line + "\n" for line in after)
+        + "void app_main(void) {\n  "
         + "\n  ".join(init)
         + "\n  user_setup();\n  for (;;) { "
         + loop
@@ -319,7 +332,7 @@ def idf(d):
     )
 
 
-def hal(d, b):
+def hal(d, b, out):
     family = b.model[5:7].lower()
     code = [f'#include "stm32{family}xx_hal.h"']
     if d["ll_gpio"]:
@@ -352,9 +365,13 @@ def hal(d, b):
         )
     mcu_hal.peripherals(d, b, code, init)
     loop = mcu_advanced.generate(d, b, code, init)
+    after, events = mcu_logic_c.attach(d, b, out, code, init, symbol)
+    loop = events + loop
     return (
         "\n".join(code)
-        + '\n#include "user.h"\nint main(void) {\n  '
+        + '\n#include "user.h"\n'
+        + "".join(line + "\n" for line in after)
+        + "int main(void) {\n  "
         + "\n  ".join(init)
         + "\n  user_setup();\n  while (1) { "
         + loop
@@ -439,10 +456,15 @@ def diagnostics(d):
             )
             if c["invert"]:
                 write = write.replace(", v)", ", 255-v)")
+            if "pwm" in c:
+                full = mcu_pwm.plan(d, p).full
+                level = "255-v" if c["invert"] else "v"
+                write = f"ledcWrite({pwm_channels(d)[p]}, (({level})*{full}L+127)/255)"
             out.append(
                 f'  if (cmd.startsWith("{prefix}")) {{ long v=cmd.substring({len(prefix)}).toInt(); if(v>=0 && v<=255) {{ {write}; Serial.println("BF1 OK"); }} return; }}'
             )
-    if BOARDS[d["board"]].family == "ESP" and pwm_channels(d):
+    custom = any("pwm" in c for c in d["pins"].values())
+    if BOARDS[d["board"]].family == "ESP" and pwm_channels(d) and not custom:
         out.append(
             '  if(cmd.startsWith("HZ ")){ long hz=cmd.substring(3).toInt(); if(hz<100 || hz>40000) return;'
         )
@@ -553,6 +575,8 @@ def plan(d, folder):
             same = disk is None or (disk["board"], disk["name"]) == (d["board"], d["name"])
         if not same:
             problems.append("This folder belongs to a different project. Choose a new export folder.")
+        for name in {mcu_logic_c.HEADER, mcu_logic_c.EXAMPLE} & (set(old) - set(content)):
+            content[name] = mcu_logic_c.UNUSED  # Emptied instead of deleted when the last rule goes.
         if set(old) - set(content):
             problems.append("Choose a fresh folder for this framework.")
     for name, text in content.items():
@@ -565,7 +589,10 @@ def plan(d, folder):
             changes.append(Change(name, "create", text))
             continue
         if name == USER:
-            changes.append(Change(name, "keep", reason="Your code. Never replaced."))
+            reason = "Your code. Never replaced."
+            if mcu_logic_c.HEADER in content and b"BENCH_EVENTS" not in path.read_bytes():
+                reason += f" It has no event functions yet. Copy them from {mcu_logic_c.EXAMPLE}."
+            changes.append(Change(name, "keep", reason=reason))
             continue
         before = path.read_text(encoding="utf8", errors="replace")
         change = Change(name, "update", text, before)

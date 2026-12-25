@@ -1,6 +1,7 @@
 """Register-level AVR C supported on classic 16 MHz Arduino targets."""
 
 from mcu_model import timer
+import mcu_logic_c
 import mcu_ports
 
 MEGA = (
@@ -19,7 +20,7 @@ def port_bit(p, mega):
     return ("D" if n < 8 else "B", n % 8)
 
 
-def generate(d, b, symbol):
+def generate(d, b, symbol, out):
     mega = b.model == "ATmega2560"
     code = ["#include <avr/io.h>", "#include <avr/interrupt.h>"]
     init = []
@@ -82,9 +83,10 @@ def generate(d, b, symbol):
                 "TIMSK1=_BV(OCIE1A); sei();",
             ]
         )
+    after, events = mcu_logic_c.attach(d, b, out, code, init, symbol)
     return "\n".join(
         code
-        + ['#include "user.h"', "int main(void) {"]
+        + ['#include "user.h"', *after, "int main(void) {"]
         + ["  " + line for line in init]
-        + ["  user_setup();", "  for (;;) user_loop();", "}", ""]
+        + ["  user_setup();", "  for (;;) { " + events + "user_loop(); }" if events else "  for (;;) user_loop();", "}", ""]
     )

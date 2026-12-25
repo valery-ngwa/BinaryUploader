@@ -1,4 +1,4 @@
-# MCU Configurator in Bench Flasher 1.22.0
+# MCU Configurator in Bench Flasher 1.23.0
 
 ## Workspace
 
@@ -39,6 +39,90 @@ F1 selects Device. F2 toggles the left panel and F3 toggles the right panel. F4 
 Drafts and the last 20 backups of each folder are in `%LOCALAPPDATA%\BenchFlasher\mcu`.
 
 The **Summary** panel starts with a list of used pins, timers, DMA channels and other resources. **Device > Compatibility matrix** shows what each board and framework offers and which builds were recorded. Background and known gaps are in [PHASE_5A_AUDIT.md](PHASE_5A_AUDIT.md).
+
+## Buttons, PWM timing and rules
+
+These settings add code to the exported firmware only when a project uses them. Projects without them export the same files as before. Nothing in these windows drives a pin. Changes reach a board only after you export, build and flash.
+
+### Buttons and touch
+
+1. Configure a pin as **Input** or **Touch**, select it and press **Button behaviour**.
+2. Choose **Momentary button**, **Toggle on press** or **Latching switch**, then set the pressed level and timing. The example timeline shows when each event is reported.
+3. Tick the events your code needs and press **Apply**.
+
+| Setting | Start value | Meaning |
+| --- | --- | --- |
+| Debounce | 30 ms | A level counts after it was stable for this long. |
+| Click window | 350 ms | A next press within this time after a release continues a double or triple click. |
+| Long press | 1000 ms | Reported at this time, or on release if Very long is also used. |
+| Very long press | 5000 ms | Replaces Long. |
+| Repeat every | 250 ms | Repeats while held, starting after the long press time. |
+
+A button held through a reset is ignored until it is released. Single is reported at once if neither Double nor Triple is used, and otherwise after the click window.
+
+Touch pins also have a press and a release threshold, counted from the idle value that the firmware tracks. Read the electrode under **Live test**, idle and touched, and set both thresholds between the two. The original ESP32 counts down on touch. The ESP32-S2 and S3 count up.
+
+### PWM timing
+
+Select a **PWM** pin and press **PWM timing**. Choose a preset for an LED, fan, DC motor, servo or passive buzzer, or enter frequency, resolution, start value and limits. The window shows the achievable frequency, period, resolution and active time. The waveform is calculated, not measured. With **Pulse width**, the pulse stays the same when the frequency changes. If pins share a timer, one checkbox applies the timing to all of them.
+
+This is available for ESP32 boards and for Pico and Pico 2. Other frameworks control their PWM timers themselves, so their pins keep the shared settings.
+
+### Rules
+
+Open **Rules** from the menu, or select a button and press **Add rule**. A rule has a trigger, optional conditions and up to three action lists.
+
+| Part | Choices |
+| --- | --- |
+| When | A button or touch event, a value crossing a threshold, a timer, start-up, or a changed variable |
+| If | Comparisons in nested **All of**, **Any of** and **Not** groups |
+| Then, Otherwise, If unavailable | Output, pulse, PWM value or ramp, wait, check again, change a variable, call your code, cancel another rule, repeat |
+
+New and duplicated rules start disabled. Rules for the same event run by priority, then in list order, and all of them see the values from before the event. Waits do not block the firmware. **If still running** decides whether a new event is ignored, starts the rule again or runs it once more afterwards.
+
+A value is unavailable if it is unknown or has expired. A condition that depends on it runs **If unavailable**, never **Otherwise**. Export is blocked if rules conflict over an output, trigger each other endlessly or refer to something that was deleted.
+
+**Variables** hold whole numbers, yes or no, or named states. They start from their initial value after each reset.
+
+### Offline preview
+
+The **Offline preview** tab runs the enabled rules on this PC. Enter one change per line with its time in ms, the name and the value:
+
+```text
+100 KEY press
+250 KEY release
+3000 temperature 41
+```
+
+### Your code
+
+`src/user.h` receives the events and callbacks. `src/events_example.h` lists the names of this project. Projects exported before 1.23 keep their own `user.h`, and the build prints a note until the two functions are added:
+
+```cpp
+#ifdef BENCH_LOGIC
+#define BENCH_EVENTS 1
+static void user_event(const bench_event *e) {
+  if (e->id == BENCH_PIN_KEY && e->event == BENCH_EVENT_DOUBLE) { /* your code */ }
+}
+static void user_action(uint32_t id) {
+  if (id == BENCH_DO_START_PAIRING) { /* your code */ }
+}
+#endif
+```
+
+Set variables with `bench_set(BENCH_VAR_TEMPERATURE, 41)` and mark them unknown with `bench_invalidate`. Keep both functions and the main loop short, because buttons are read once per loop.
+
+### Known limits
+
+| Area | Not available in 1.23 |
+| --- | --- |
+| Buttons | Matrix keypads and encoders |
+| PWM | Phase, dead time and fault inputs outside the existing STM32 TIM1 settings, colour groups, exact timing on frameworks that manage their timers |
+| Touch | Guided calibration, sliders and wheels, wake-up, external controllers such as MPR121 |
+| Rules | Graphical diagram, state machines with entry and exit actions, serial and network triggers, FreeRTOS tasks, stored variables |
+| Preview | Playback of recorded data |
+
+ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds and PWM waveforms have not been checked on physical boards.
 
 ## Profile coverage
 

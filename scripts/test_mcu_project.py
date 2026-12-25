@@ -13,6 +13,7 @@ from unittest.mock import patch
 from test_bench_flasher import close_window, make_app
 import mcu_codegen as gen
 import mcu_compat
+import mcu_logic
 import mcu_model as m
 import mcu_project as project
 import mcu_resources as resources
@@ -60,6 +61,12 @@ LEGACY = json.dumps(
 
 def legacy(**changes):
     return m.decode(json.dumps(dict(json.loads(LEGACY), **changes)))
+
+
+def rule_for(d, signal):
+    step = {"do": "Output", "target": signal, "value": "Toggle"}
+    when = {"left": signal, "op": "is", "right": 1}
+    return dict(mcu_logic.fresh_rule(d), when=when, then=[step], enabled=True)
 
 
 class Identity(unittest.TestCase):
@@ -134,16 +141,14 @@ class Identity(unittest.TestCase):
     def test_rename_and_move_keep_references(self):
         d = project.migrate(legacy())
         signal = d["pins"]["D7"]["id"]
-        # Rules arrive in Phase 8. A field that is unknown today stands in for one.
-        rule = "rul_" + "0" * 16
-        d["rules"] = [{"id": rule, "when": signal}]
+        d["rules"] = [rule_for(d, signal)]
         d["pins"]["D7"]["label"] = "DATA_COMMAND"
         moved = project.move(d, "D7", "D8")
         self.assertEqual(moved["pins"]["D8"]["id"], signal)
         self.assertEqual(moved["pins"]["D8"]["label"], "DATA_COMMAND")
         self.assertNotIn("D7", moved["pins"])
         self.assertEqual(moved["components"][0]["options"]["DC"], "D8")
-        self.assertEqual(moved["rules"][0]["when"], signal)
+        self.assertEqual(moved["rules"][0]["when"]["left"], signal)
         self.assertIn(signal, project.ids(moved))
         self.assertIn("D7", d["pins"])
         self.assertEqual(project.move(moved, "D8", "D7"), d)
@@ -164,10 +169,10 @@ class Identity(unittest.TestCase):
 
     def test_duplicate_rewrites_references(self):
         d = project.migrate(legacy())
-        d["rules"] = [{"id": "rul_" + "0" * 16, "when": d["pins"]["D7"]["id"]}]
+        d["rules"] = [rule_for(d, d["pins"]["D7"]["id"])]
         copy = project.duplicate(d, "Fan_copy")
         self.assertFalse(project.references(d) & project.references(copy))
-        self.assertEqual(copy["rules"][0]["when"], copy["pins"]["D7"]["id"])
+        self.assertEqual(copy["rules"][0]["when"]["left"], copy["pins"]["D7"]["id"])
         self.assertEqual(m.decode(json.dumps(copy)), copy)
 
 

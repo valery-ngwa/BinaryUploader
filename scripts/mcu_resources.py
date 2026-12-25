@@ -8,8 +8,10 @@ from collections import namedtuple
 
 import mcu_advanced
 import mcu_idf
+import mcu_logic
 import mcu_ports
 import mcu_project
+import mcu_pwm
 import mcu_tim
 from mcu_devices import BOARDS
 
@@ -31,10 +33,7 @@ def allocations(d):
     def claim(kind, name, owner, text, pin="", shared=False):
         out.append(Claim(kind, name, owner, text, pin, shared))
 
-    # The Arduino writer numbers LEDC channels by sorted pin name, the ESP-IDF writer in entry order.
-    pwm = [p for p, c in d["pins"].items() if c["mode"] == "PWM"]
-    if fw == "Arduino":
-        pwm.sort()
+    pwm = mcu_pwm.pins(d)
     for p, c in d["pins"].items():
         owner = c.get("id", p)
         text = (c["label"] or p) + " " + c["mode"]
@@ -42,7 +41,10 @@ def allocations(d):
         if c["irq"] != "None" and b.family == "STM32":
             claim("interrupt", "EXTI line " + p[2:], owner, text, p)
         if c["mode"] == "PWM" and b.family == "ESP":
-            claim("timer", f"LEDC channel {pwm.index(p)}", owner, text, p)
+            channel, unit = mcu_pwm.channels(d)[p]
+            claim("timer", f"LEDC channel {channel}", owner, text, p)
+            if any("pwm" in d["pins"][q] for q in pwm):
+                claim("timer", f"LEDC timer {unit}", owner, text, p, True)
         if c["mode"] == "PWM" and b.family == "Pico":
             n = int(p[2:]) % 16
             claim("timer", f"PWM slice {n//2} channel {'AB'[n%2]}", owner, text, p)
@@ -86,6 +88,11 @@ def allocations(d):
     ):
         if ports.get(key):
             claim("timer", name, "ports", mcu_ports.options(d)[key][ports[key]])
+
+    if fw == "AVR C" and mcu_logic.used(d):
+        claim("timer", "Timer0", "system", "1 ms clock for buttons and rules")
+    if mcu_logic.used(d):
+        claim("memory", f"About {mcu_logic.memory(d)} bytes", "system", "Event runtime", "", True)
 
     for signal, (route, _) in mcu_ports.dma_routes(d).items():
         claim("dma", route, signal, signal)

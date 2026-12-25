@@ -26,7 +26,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 # Single source of truth for the version. installer\build_installer.ps1 reads this line.
-APP_VERSION = "1.22.0"
+APP_VERSION = "1.23.0"
 APP_NAME = "Bench Flasher"
 log = logging.getLogger("bench_flasher")
 
@@ -1145,6 +1145,8 @@ def apply_theme(root, palette=None):
     style.configure("TFrame", background=p["bg"])
     style.configure("TLabel", background=p["bg"], foreground=p["text"], font=("Segoe UI", 10))
     style.configure("Hint.TLabel", background=p["bg"], foreground=p["muted"], font=("Segoe UI", 9))
+    style.configure("TLabelframe", background=p["bg"], bordercolor=p["border"], relief="solid")
+    style.configure("TLabelframe.Label", background=p["bg"], foreground=p["text"])
     style.configure("TNotebook", background=p["bg"], borderwidth=0, tabmargins=(2, 6, 2, 0))
     style.layout("Workspace.TNotebook.Tab", [])
     style.configure("Workspace.TNotebook", tabmargins=0, borderwidth=0)
