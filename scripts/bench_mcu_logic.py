@@ -1313,6 +1313,7 @@ class LogicWindow:
             ("Up", lambda: self.shift(-1)),
             ("Down", lambda: self.shift(1)),
             ("Delete", lambda: self.delete("rules", self.rules)),
+            ("Code...", self.go_to_code),
         )
         foot.pack(side="bottom", anchor="w", pady=(8, 0))
         self.detail = ttk.Label(page, wraplength=1000, justify="left")
@@ -1320,6 +1321,11 @@ class LogicWindow:
         self.rules.panel.pack(fill="both", expand=True)
         self.rules.bind("<<TreeviewSelect>>", lambda event: self.show_detail())
         self.rules.bind("<Double-1>", lambda event: self.edit_rule())
+
+    def go_to_code(self):
+        i = self.index("rules", self.rules)
+        if i is not None:
+            self.ui.desk.go(self.ui.data["rules"][i]["id"])
 
     def make_diagram(self):
         page = ttk.Frame(self.tabs, padding=10)

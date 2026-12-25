@@ -18,6 +18,7 @@ import mcu_resources
 import mcu_store
 import mcu_clocks
 import mcu_catalog
+import mcu_history
 import mcu_parts
 import bench_icons
 import mcu_tim
@@ -27,6 +28,7 @@ import mcu_ports
 from mcu_view import Pinout
 import mcu_logic
 import mcu_pwm
+import bench_mcu_desk
 import bench_mcu_logic
 import bench_mcu_project
 from bench_mcu_logic import ButtonDialog, CalibrateDialog, LogicWindow, PowerDialog, PwmDialog
@@ -99,6 +101,9 @@ class Configurator:
             ("Compare changes...", lambda: bench_mcu_project.compare_changes(self)),
             ("Export project...", lambda: bench_mcu_project.ExportWindow(self)),
             ("Restore previous export...", self.restore_export),
+            ("History...", lambda: bench_mcu_desk.HistoryWindow(self)),
+            ("Templates...", lambda: bench_mcu_desk.TemplateWindow(self)),
+            ("Move to another board...", lambda: bench_mcu_desk.MigrateWindow(self)),
             ("Reset assignments", self.reset),
         ]:
             file.add_command(label=title, command=fn)
@@ -116,6 +121,16 @@ class Configurator:
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         menu.add_command(label="Rules", command=self.rules)
+        editor = tk.Menu(menu, tearoff=False)
+        for title, name in [
+            ("Open project", "project"),
+            ("Show folder", "reveal"),
+            ("Compare in editor...", "compare_versions"),
+            ("Build in an editor...", "guide"),
+            ("Editor settings...", "settings"),
+        ]:
+            editor.add_command(label=title, command=lambda n=name: getattr(self.desk, n)())
+        menu.add_cascade(label="Editor", menu=editor)
         menu.add_command(label="Libraries", command=lambda: bench_mcu_project.LibraryWindow(self))
         menu.add_command(label="Power budget", command=lambda: PowerDialog(self))
         self.win.configure(menu=menu)
@@ -233,6 +248,8 @@ class Configurator:
         self.output_tabs.bind("<<NotebookTabChanged>>", self.output_changed)
         self.output_tabs.bind("<Configure>", self.fit_output_tabs)
         self.output_tabs.select(self.code_frame)
+        self.desk = bench_mcu_desk.Desk(self, self.workspace)
+        self.console.bind("<Double-1>", self.desk.console_click)
         self.filter()
         self.refresh()
         self.theme()
@@ -791,6 +808,7 @@ class Configurator:
         button(actions, "Reset pin", self.clear_pin)
         if p in self.data["pins"]:
             button(actions, "Move...", lambda: MoveDialog(self, p))
+            button(actions, "Code...", lambda: self.desk.go(self.data["pins"][p]["id"]))
             self.pin_extras(frame, p, self.data["pins"][p])
 
     def pin_extras(self, frame, p, c):
@@ -1116,6 +1134,10 @@ class Configurator:
         self.digest = digest
         self.legacy = False
         self.clean = deepcopy(self.data)
+        try:
+            mcu_history.record(self.data)
+        except OSError as exc:
+            self.app.status.configure(text=f"Saved, but the history could not be written. {exc}")
         self.write_draft()
         self.update_recent()
         self.refresh()
@@ -1834,6 +1856,7 @@ class Configurator:
         button(bar, "Find", self.search_code)
         button(bar, "Copy", self.copy_code)
         button(bar, "Save file", self.save_file)
+        button(bar, "Go to setting", lambda: self.desk.find_in_configuration())
         area = ttk.Frame(frame)
         area.pack(fill="both", expand=True)
         area.columnconfigure(0, weight=1)
@@ -2135,6 +2158,7 @@ class Configurator:
                 todo = answer if isinstance(answer, gen.Plan) else todo
             self.output = gen.apply(todo)
             self.app.status.configure(text=f"Exported {self.output}")
+            self.desk.written()
             return self.output
         except (OSError, ValueError) as exc:
             self.error(exc)

@@ -113,7 +113,7 @@ class ImportWindow:
         self.box.pack(fill="both", expand=True)
         actions = ttk.Frame(body)
         actions.pack(fill="x", pady=(10, 0))
-        for text, fn in (("Use / leave out", self.toggle), ("Correct...", self.correct), ("Not covered...", self.gaps), ("Save report...", self.report)):
+        for text, fn in (("Use / leave out", self.toggle), ("Correct...", self.correct), ("Open in editor", self.open_editor), ("Not covered...", self.gaps), ("Save report...", self.report)):
             ttk.Button(actions, text=text, command=fn).pack(side="left", padx=(0, 8))
         ttk.Button(actions, text="Close", command=self.win.destroy).pack(side="right")
         self.accept_button = ttk.Button(actions, text="Create draft", style="Primary.TButton", command=self.accept)
@@ -299,6 +299,12 @@ class ImportWindow:
         self.chosen.add(f.key)
         self.refill(f)
 
+    def open_editor(self):
+        f = self.current()
+        if f and f.where:
+            path, line = f.where[0][:2]
+            self.ui.desk.start(self.path, self.path / path, line)
+
     def gaps(self):
         if self.scan:
             text = "A pin without a finding is not proven to be free.\n\n" + ("\n".join(self.scan.gaps) or "Nothing was skipped.")
@@ -441,7 +447,7 @@ class CompareWindow:
         if not self.rows:
             text = "No differences. Nothing needs to be written."
         else:
-            text = f"{len(self.rows)} differences, {open_} changed on both sides. Importing changes only the draft, never the files."
+            text = f"{len(self.rows)} difference{'s' * (len(self.rows) != 1)}, {open_} changed on both sides. Importing changes only the draft, never the files."
         if self.scan and self.scan.gaps:
             text += f" {len(self.scan.gaps)} gaps in the analysis."
         self.state.configure(text=text)

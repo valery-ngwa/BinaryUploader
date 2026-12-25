@@ -246,7 +246,7 @@ def leaves(c):
 
 def steps(r):
     for branch in BRANCHES:
-        for i, s in enumerate(r[branch]):
+        for i, s in enumerate(r.get(branch, [])):
             yield branch, i, s
 
 
@@ -459,7 +459,7 @@ def diagram(d, r):
         before, text = source, word if r["when"] else ""
         if branch != "then" and not r["when"]:
             before = None  # Reached only from a check.
-        for i, s in enumerate(r[branch]):
+        for i, s in enumerate(r.get(branch, [])):
             node = dict(kind="step", text=step_text(d, s), column=source + 1 + i, row=row, at=(branch, i))
             nodes.append(node)
             here = len(nodes) - 1

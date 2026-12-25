@@ -1932,6 +1932,8 @@ class Flasher:
         self.picotool=str(data.get("picotool") or "")
         width = data.get("mcu_code_width")
         self.mcu_code_width = width if type(width) is int and width >= 340 else 0
+        self.mcu_editor_path = str(data.get("mcu_editor") or "")
+        self.mcu_editor_new = data.get("mcu_editor_new") is True
         recent = data.get("mcu_recent", [])
         self.mcu_recent = [p for p in recent if isinstance(p, str)][:8] if isinstance(recent, list) else []
         self.saved_port = str(data.get("port") or "")
@@ -2018,6 +2020,8 @@ class Flasher:
             "profiles": self.profiles,
             "mcu_recent": self.mcu_recent,
             "mcu_code_width": self.mcu_code_width,
+            "mcu_editor": self.mcu_editor_path,
+            "mcu_editor_new": self.mcu_editor_new,
             "pico_sdk": self.pico_sdk,
             "picotool": self.picotool,
             "profile": self.profile.get(),
