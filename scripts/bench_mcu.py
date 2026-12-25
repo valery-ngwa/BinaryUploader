@@ -141,6 +141,7 @@ class Configurator:
         menu.add_cascade(label="Editor", menu=editor)
         menu.add_command(label="Wiring", command=self.wiring)
         menu.add_command(label="Debug", command=self.debug)
+        menu.add_command(label="Releases", command=self.releases)
         menu.add_command(label="Libraries", command=lambda: bench_mcu_project.LibraryWindow(self))
         menu.add_command(label="Power budget", command=lambda: PowerDialog(self))
         self.win.configure(menu=menu)
@@ -348,13 +349,22 @@ class Configurator:
 
         return WiringWindow(self)
 
-    def debug(self):
+    @staticmethod
+    def core_folders():
         import os
 
+        home = [os.environ.get("PLATFORMIO_CORE_DIR"), Path.home() / ".platformio"]
+        return [Path(p) for p in home if p]
+
+    def debug(self):
         import bench_mcu_debug
 
-        home = [os.environ.get("PLATFORMIO_CORE_DIR"), Path.home() / ".platformio"]
-        return bench_mcu_debug.DebugWindow(self, [Path(p) for p in home if p])
+        return bench_mcu_debug.DebugWindow(self, self.core_folders())
+
+    def releases(self):
+        import bench_mcu_release
+
+        return bench_mcu_release.ReleaseWindow(self, self.core_folders())
 
     def ask_reports(self):
         """Event reports stop by themselves 8 seconds after the last request."""
