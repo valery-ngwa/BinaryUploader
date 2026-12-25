@@ -139,6 +139,7 @@ class Configurator:
         ]:
             editor.add_command(label=title, command=lambda n=name: getattr(self.desk, n)())
         menu.add_cascade(label="Editor", menu=editor)
+        menu.add_command(label="Debug", command=self.debug)
         menu.add_command(label="Libraries", command=lambda: bench_mcu_project.LibraryWindow(self))
         menu.add_command(label="Power budget", command=lambda: PowerDialog(self))
         self.win.configure(menu=menu)
@@ -340,6 +341,14 @@ class Configurator:
             self.inspector = bench_mcu_track.InspectWindow(self)
         self.inspector.win.lift()
         return self.inspector
+
+    def debug(self):
+        import os
+
+        import bench_mcu_debug
+
+        home = [os.environ.get("PLATFORMIO_CORE_DIR"), Path.home() / ".platformio"]
+        return bench_mcu_debug.DebugWindow(self, [Path(p) for p in home if p])
 
     def ask_reports(self):
         """Event reports stop by themselves 8 seconds after the last request."""
