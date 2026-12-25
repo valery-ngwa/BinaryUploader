@@ -15,7 +15,10 @@ import mcu_ports
 import mcu_parts
 import mcu_pwm
 import json
+import os
+import mcu_export
 import mcu_store
+import mcu_sync
 from mcu_devices import BOARDS
 from mcu_model import decode, validate, timer, AUX, DISPLAYS, COMPONENTS
 from mcu_project import token
@@ -29,7 +32,8 @@ def value(p):
     return p[2:] if p.startswith("IO") else p[1:] if p.startswith("D") else p
 
 
-def files(d):
+def files(d, top="../../include/"):
+    """The generated text files of a project. top is where the modular layout finds its public headers."""
     d = decode(json.dumps(d))
     errors = [f"{p} {m}" for level, p, m in validate(d) if level == "Error"]
     if errors:
@@ -52,7 +56,8 @@ def files(d):
         if d.get("ports", {}).get("spim"):
             ini += "build_flags = -DSPI_32MHZ_INTERFACE=1\n"
         ini += mcu_parts.libraries(d, b)
-        out["src/main.cpp"] = arduino(d, b, out)
+        parts = {}
+        out["src/main.cpp"] = arduino(d, b, out, parts)
     elif fw == "AVR C":
         ini = ini.split("framework =")[0]
         out["src/main.c"] = mcu_avr.generate(d, b, symbol, out)
@@ -74,6 +79,8 @@ def files(d):
         if mcu_logic.used(d)
         else "#pragma once\nstatic void user_setup(void) {}\nstatic void user_loop(void) {}\n"
     )
+    if d.get("layout") == mcu_export.MODULES:
+        return mcu_export.arrange(d, out, parts if fw == "Arduino" else None, top)
     return out
 
 
@@ -81,15 +88,19 @@ def pwm_channels(d):
     return {p: channel for p, (channel, _) in mcu_pwm.channels(d).items()}
 
 
-def arduino(d, b, out):
-    head = ["#include <Arduino.h>"]
+def arduino(d, b, out, parts=None):
+    head, init = mcu_export.Lines(["#include <Arduino.h>"]), mcu_export.Lines()
+
+    def module(name):
+        head.module = init.module = name
+
     if d["diagnostic"] and d["board"].startswith("esp32-s3-devkitc-1-n"):
         head.append("#include <soc/esp32s3/spiram.h>")
     if d["diagnostic"] and b.family in ("STM32", "Nucleo", "Renesas RA4M1", "SAM3X", "Nordic"):
         head.append("#include <malloc.h>")
     if b.family == "Nordic":
         head.append("#include <Adafruit_TinyUSB.h>")
-    init = []
+    module("buses")
     for key, c in d["buses"].items():
         pins = [value(p) for p in c["pins"]]
         hz = c["rate"]
@@ -147,6 +158,7 @@ def arduino(d, b, out):
             init.append(f"Serial{key[4:]}.begin({hz}{args});")
             if b.family == "ESP8266" and remap:
                 init.append("Serial.swap();")
+    module("pins")
     if b.family == "AVR" and d["reference"] != "AVCC":
         ref = (
             "EXTERNAL"
@@ -206,6 +218,7 @@ def arduino(d, b, out):
             init.append(f"(void)touchRead({s});")
         elif mode == "DAC":
             init.append(f"dacWrite({s}, {duty});")
+    module("controller")
     if timer(d):
         div, bits, top, actual = timer(d)
         head.extend(["volatile uint32_t bf_ticks = 0;", "ISR(TIMER1_COMPA_vect) { ++bf_ticks; }"])
@@ -220,6 +233,7 @@ def arduino(d, b, out):
                 "interrupts();",
             ]
         )
+    module("parts")
     for i, c in enumerate(d["components"]):
         opts = c.get("options", {})
         for role in AUX.get(c["type"], {}):
@@ -233,6 +247,7 @@ def arduino(d, b, out):
         if c["type"] in ("I2C LCD", "OLED display", "BME280 sensor"):
             head.append(f"constexpr uint8_t bf_address_{i} = {int(c['value'],0)};")
         mcu_parts.generate(i, c, head, init, d)
+    module("controller")
     if d["diagnostic"]:
         head.append(diagnostics(d))
     service = mcu_ports.arduino(d, head, init)
@@ -241,6 +256,8 @@ def arduino(d, b, out):
     head.extend(['#include "user.h"'] + after + sensing)
     init.append("user_setup();")
     loop = ("bf_poll(); " if d["diagnostic"] else "") + calls + events
+    if parts is not None:
+        parts.update(head=head, init=init, loop=service + loop + "user_loop(); ")
     return (
         "\n".join(head)
         + "\n\nvoid setup() {\n  "
@@ -504,6 +521,7 @@ def diagnostics(d):
 
 MANIFEST = ".bench-generated.json"
 USER = "src/user.h"
+OPTIONAL = ("bench_logic.h", "events_example.h")  # Emptied when the last rule goes.
 
 
 @dataclass
@@ -515,8 +533,12 @@ class Change:
     text: str = ""
     old: str = ""
     reason: str = ""
+    combined: str = None  # Both edits together, when they do not touch the same lines.
+    record: str = ""  # Digest of the generated text when something else is on disk.
 
     def diff(self):
+        if isinstance(self.text, bytes):
+            return "This file is not text."
         lines = difflib.unified_diff(
             self.old.splitlines(), self.text.splitlines(), "on disk", "new", lineterm=""
         )
@@ -549,8 +571,34 @@ def _config(path):
         return None
 
 
-def plan(d, folder):
+def _earlier(folder, old):
+    """The files of the last export, generated again from its unchanged config.json."""
+    raw = mcu_store.file_digest(folder / "config.json")
+    if not raw or raw != old.get("config.json"):
+        return {}
+    config = _config(folder / "config.json")
+    try:
+        return files(config) if config else {}
+    except ValueError:
+        return {}
+
+
+def _linked(folder, path):
+    """True when a link or junction on the way leads somewhere else."""
+    parent = path.parent
+    while not parent.exists() and parent != folder:
+        parent = parent.parent
+    if path.is_symlink() or folder.is_symlink():
+        return True
+    here = os.path.join(os.path.realpath(folder), parent.relative_to(folder))
+    return parent.exists() and os.path.normcase(os.path.realpath(parent)) != os.path.normcase(os.path.normpath(here))
+
+
+def plan(d, folder, resolve=None, content=None):
     """Compare the generated project with a folder. Read-only.
+
+    resolve maps the name of a manually edited file to "combine" or "replace", as chosen by the user.
+    content replaces the generated files, for exports that are not a PlatformIO project.
 
     A generated file may be replaced only when three things agree: its name is one this project
     generates, its content still matches the digest recorded at the last export, and config.json in the
@@ -559,7 +607,11 @@ def plan(d, folder):
     folder = Path(folder)
     if mcu_store.pending(folder):
         raise mcu_store.Interrupted(f"An earlier write to {folder} was interrupted. Restore it first.")
-    content = files(d)
+    resolve = resolve or {}
+    if content is None:
+        content = files(d)
+        if d.get("layout"):
+            content.update(mcu_export.documents(d))
     d = decode(content["config.json"])  # The frozen copy that these files were generated from.
     manifest = folder / MANIFEST
     problems, changes = [], []
@@ -569,8 +621,11 @@ def plan(d, folder):
     if folder.exists() and not manifest.exists() and any(folder.iterdir()):
         problems.append("Choose an empty project directory.")
         return Plan(folder, changes, problems, {})
+    owned = mcu_export.owned(content)
     expected = {MANIFEST: mcu_store.file_digest(manifest)}
     old = {}
+    earlier = None
+    kept = mcu_sync.accepted(folder)
     if manifest.exists():
         try:
             old = json.loads(manifest.read_text(encoding="utf8"))
@@ -587,24 +642,32 @@ def plan(d, folder):
             same = disk is None or (disk["board"], disk["name"]) == (d["board"], d["name"])
         if not same:
             problems.append("This folder belongs to a different project. Choose a new export folder.")
-        for name in {mcu_logic_c.HEADER, mcu_logic_c.EXAMPLE} & (set(old) - set(content)):
+        for name in {n for n in old if n.endswith(OPTIONAL)} - set(content):
             content[name] = mcu_logic_c.UNUSED  # Emptied instead of deleted when the last rule goes.
         if set(old) - set(content):
             problems.append("Choose a fresh folder for this framework.")
     for name, text in content.items():
         path = folder / name
-        if path.is_symlink() or path.parent.is_symlink():
+        if path.is_symlink() or path.parent.is_symlink() or _linked(folder, path):
             problems.append("Choose a regular output folder.")
             continue
         expected[name] = current = mcu_store.file_digest(path)
         if not current:
             changes.append(Change(name, "create", text))
             continue
-        if name == USER:
+        if name in owned:
             reason = "Your code. Never replaced."
-            if mcu_logic_c.HEADER in content and b"BENCH_EVENTS" not in path.read_bytes():
-                reason += f" It has no event functions yet. Copy them from {mcu_logic_c.EXAMPLE}."
+            if name.endswith("user.h") and any(n.endswith("bench_logic.h") for n in content) and b"BENCH_EVENTS" not in path.read_bytes():
+                reason += f" It has no event functions yet. Copy them from events_example.h."
             changes.append(Change(name, "keep", reason=reason))
+            continue
+        if isinstance(text, bytes):
+            same = path.read_bytes() == text
+            action = "same" if same else "update" if old.get(name) == current or resolve.get(name) else "blocked"
+            changes.append(Change(name, action, text))
+            if action == "blocked":
+                changes[-1].reason = "Changed outside Bench Flasher"
+                problems.append(f"Preserving {name}. Choose an empty export directory.")
             continue
         before = path.read_text(encoding="utf8", errors="replace")
         change = Change(name, "update", text, before)
@@ -612,9 +675,27 @@ def plan(d, folder):
         if before == text or (config and _undated(config) == _undated(d)):
             change.action = "same"
         elif old.get(name) != current:
+            if earlier is None:
+                earlier = _earlier(folder, old)
+            base = earlier.get(name)
+            if base is not None and mcu_store.digest(mcu_store.encode(base)) == old.get(name):
+                change.combined = mcu_sync.merge(base, before, text)
+            choice = resolve.get(name) or ("combine" if kept.get(name) == current else "")
+            if choice == "replace":
+                change.reason = "Your edits are replaced. A backup is kept."
+                changes.append(change)
+                continue
+            if choice == "combine" and change.combined is not None:
+                change.record = mcu_store.digest(mcu_store.encode(text))
+                change.text = change.combined
+                change.reason = "Your edits are kept"
+                if change.combined == before:
+                    change.action = "keep"
+                changes.append(change)
+                continue
             change.action = "blocked"
             change.reason = "Changed outside Bench Flasher"
-            problems.append(f"Preserving {name}. Choose an empty export directory.")
+            problems.append(f"Preserving {name}. It was changed outside Bench Flasher.")
         changes.append(change)
     sdk = next((c for c in changes if c.name == "sdkconfig.defaults"), None)
     if sdk and sdk.action == "update" and d["framework"] == "ESP-IDF":
@@ -628,19 +709,29 @@ def apply(todo):
     """Write a plan. Every file is checked again first, and a failure restores the previous files."""
     if todo.problems:
         raise ValueError("\n".join(dict.fromkeys(todo.problems)))
+    owned = mcu_export.owned([c.name for c in todo.changes])
     writes = {
-        c.name: mcu_store.encode(c.text) for c in todo.changes if c.action in ("create", "update")
+        c.name: c.text if isinstance(c.text, bytes) else mcu_store.encode(c.text)
+        for c in todo.changes
+        if c.action in ("create", "update")
     }
     recorded = {
-        c.name: mcu_store.digest(writes[c.name]) if c.name in writes else todo.expected[c.name]
+        c.name: c.record or (mcu_store.digest(writes[c.name]) if c.name in writes else todo.expected[c.name])
         for c in todo.changes
-        if c.name != USER
+        if c.name not in owned
     }
     data = json.dumps(recorded).encode("utf8")
     if mcu_store.digest(data) != todo.expected[MANIFEST]:
         writes[MANIFEST] = data
     if writes:
         mcu_store.apply(todo.folder, writes, todo.expected)
+    edited = {
+        c.name: mcu_store.digest(writes[c.name]) if c.name in writes else todo.expected[c.name]
+        for c in todo.changes
+        if c.record
+    }
+    if edited != mcu_sync.accepted(todo.folder):
+        mcu_sync.accept(todo.folder, edited)
     return todo.folder
 
 

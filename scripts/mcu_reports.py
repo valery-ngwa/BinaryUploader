@@ -5,13 +5,14 @@ import mcu_clocks
 import mcu_tim
 import mcu_advanced
 import mcu_logic
+import mcu_catalog
 import mcu_parts
 import mcu_resources
 import json
 from collections import Counter
 from pathlib import Path
 from mcu_devices import BOARDS
-from mcu_model import validate, signals, COMPONENTS
+from mcu_model import validate, signals, roles, AUX, COMPONENTS
 from mcu_view import layout, category, COLORS
 
 
@@ -50,6 +51,51 @@ def rows(d):
             buses.get(p, "").split(" ", 1)[0],
             c.get("description", ""),
         ]
+
+
+def wiring(d):
+    """One row per terminal of each part. Supply and ground are listed, but they are not GPIO."""
+    b = BOARDS[d["board"]]
+    yield ["Part", "Terminal", "Board pin", "Position", "Signal", "Connection", "Notes"]
+    for n, c in enumerate(d["components"], 1):
+        kind = COMPONENTS.get(c["type"], ("", "", ""))[0]
+        options = c.get("options", {})
+        custom = c["type"] == mcu_catalog.CUSTOM
+        name = f"{n}. " + (c["profile"]["name"] if custom else c["type"])
+        note = c["profile"]["notes"] if custom else COMPONENTS.get(c["type"], ("", "", ""))[1]
+        ends = []
+        if custom:
+            ends = [(t, mode, pin) for t, mode, pin, _ in mcu_catalog.wires(d, c)]
+        else:
+            if kind in ("I2C", "SPI") and kind in d["buses"]:
+                ends = [(r, r, p) for r, p in zip(roles(kind), d["buses"][kind]["pins"])]
+            if kind != "I2C":
+                ends.append(("CS" if kind == "SPI" else "Signal", kind, c["pin"]))
+            ends += [(r, mode, options.get(r, "")) for r, mode in AUX.get(c["type"], {}).items()]
+            ends += [("Supply", "Supply", ""), ("Ground", "Ground", "")]
+        for terminal, mode, pin in ends:
+            state = "Connected" if pin else "External" if mode in mcu_catalog.SUPPLY else "Not assigned"
+            if mode == "Ground":
+                state = "Common ground with the board"
+            label = d["pins"].get(pin, {}).get("label", "")
+            yield [name, terminal, pin, b.position(pin) if pin else "", label or mode, state, note]
+            note = ""
+
+
+def inventory(d):
+    """Bill of materials with quantities."""
+    yield ["Quantity", "Part", "Address or note", "Library"]
+    found = {}
+    for c in d["components"]:
+        custom = c["type"] == mcu_catalog.CUSTOM
+        name = c["profile"]["name"] if custom else c["type"]
+        library = c["profile"]["library"] if custom else mcu_parts.DRIVERS.get(c["type"], ("", ""))[1] if c.get("driver") else ""
+        entry = found.setdefault((name, library), [0, []])
+        entry[0] += 1
+        if c["value"]:
+            entry[1].append(c["value"])
+    for (name, library), (count, values) in found.items():
+        yield [count, name, ", ".join(values), library]
 
 
 def notes(d):
@@ -170,13 +216,19 @@ def write(d, path):
             return "| " + " | ".join(s.replace("|", "&#124;").replace("\n", " ") for s in row) + " |"
 
         head, *body = rows(d)
+        tables = [(head, body)]
+        if d["components"]:
+            first, *rest = wiring(d)
+            tables.append((first, rest))
         path.write_text(
             "# "
             + d["name"]
             + "\n\n"
             + "\n".join("- " + s for s in notes(d))
             + "\n\n"
-            + "\n".join([line(head), line(["---"] * len(head)), *map(line, body)]),
+            + "\n\n".join(
+                "\n".join([line(a), line(["---"] * len(a)), *map(line, z)]) for a, z in tables
+            ),
             encoding="utf8",
         )
     else:
@@ -188,7 +240,7 @@ def pdf(d, path):
     from reportlab.pdfgen.canvas import Canvas
     from reportlab.lib.colors import HexColor
 
-    c = Canvas(str(path), pagesize=(842, 595))
+    c = Canvas(str(path), pagesize=(842, 595), invariant=1)
     b = BOARDS[d["board"]]
 
     def title(text):

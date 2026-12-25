@@ -86,18 +86,17 @@ ACTIONS = {
 class ReviewDialog:
     """Shows what an export changes. accepted stays False unless the user applies it."""
 
-    def __init__(self, ui, todo):
+    def __init__(self, ui, todo, again=None):
         self.accepted = False
         self.todo = todo
+        self.again = again  # Plans once more with the choices for manually edited files.
+        self.resolve = {}
         self.win = win = window(ui, "Review changes", (940, 660))
         body = ttk.Frame(win, padding=14)
         body.pack(fill="both", expand=True)
         ttk.Label(body, text=str(todo.folder), font=("Segoe UI", 11, "bold")).pack(anchor="w")
-        if todo.problems:
-            note = "Nothing can be written here.\n" + "\n".join(dict.fromkeys(todo.problems))
-        else:
-            note = "Replaced files are backed up first. Configuration > Restore previous export undoes this."
-        ttk.Label(body, text=note, wraplength=880).pack(anchor="w", pady=(4, 8))
+        self.note = ttk.Label(body, wraplength=880)
+        self.note.pack(anchor="w", pady=(4, 8))
         self.files = tree(
             body, {"name": ("File", 230), "action": ("Action", 130), "reason": ("Reason", 380)}, 8
         )
@@ -111,20 +110,43 @@ class ReviewDialog:
             actions, text="Apply changes", style="Primary.TButton", command=self.accept
         )
         self.apply_button.pack(side="right", padx=8)
+        self.combine = ttk.Button(actions, text="Combine with my edits", command=lambda: self.choose("combine"))
+        self.replace = ttk.Button(actions, text="Replace my edits", command=lambda: self.choose("replace"))
+        if again:
+            self.combine.pack(side="left")
+            self.replace.pack(side="left", padx=8)
+        self.files.bind("<<TreeviewSelect>>", self.show)
+        self.list()
+
+    def choose(self, how):
+        name = self.todo.changes[int(self.files.selection()[0])].name
+        self.resolve[name] = how
+        self.todo = self.again(self.resolve)
+        self.list()
+
+    def list(self):
+        todo = self.todo
         if todo.problems:
-            self.apply_button.state(["disabled"])
+            note = "Nothing can be written yet.\n" + "\n".join(dict.fromkeys(todo.problems))
+            if self.again and any(c.action == "blocked" for c in todo.changes):
+                note += "\nSelect each blocked file, compare it, then choose what happens to your edits."
+        else:
+            note = "Replaced files are backed up first. Configuration > Restore previous export undoes this."
+        self.note.configure(text=note)
+        self.apply_button.state(["disabled" if todo.problems else "!disabled"])
+        self.files.delete(*self.files.get_children())
         order = list(ACTIONS)
         ranked = sorted(
             range(len(todo.changes)),
             key=lambda i: (
-                todo.changes[i].action not in ("blocked", "update"),
+                todo.changes[i].action != "blocked",
+                todo.changes[i].action != "update",
                 order.index(todo.changes[i].action),
             ),
         )
         for i in ranked:
             c = todo.changes[i]
             self.files.insert("", "end", iid=str(i), values=(c.name, ACTIONS[c.action], c.reason))
-        self.files.bind("<<TreeviewSelect>>", self.show)
         if ranked:
             self.files.selection_set(str(ranked[0]))
             self.show()
@@ -134,18 +156,22 @@ class ReviewDialog:
         if selected:
             c = self.todo.changes[int(selected[0])]
             text = c.diff() if c.action in ("update", "blocked") else c.text
-            fill(self.box, text or ACTIONS[c.action])
+            fill(self.box, "This file is not text." if isinstance(text, bytes) else text or ACTIONS[c.action])
+            blocked = c.action == "blocked"
+            self.combine.state(["!disabled" if blocked and c.combined is not None else "disabled"])
+            self.replace.state(["!disabled" if blocked else "disabled"])
 
     def accept(self):
         self.accepted = True
         self.win.destroy()
 
 
-def review_changes(ui, todo):
-    dialog = ReviewDialog(ui, todo)
+def review_changes(ui, todo, again=None):
+    """The plan to apply, or False when the user cancels."""
+    dialog = ReviewDialog(ui, todo, again)
     dialog.win.grab_set()
     ui.win.wait_window(dialog.win)
-    return dialog.accepted
+    return dialog.accepted and dialog.todo
 
 
 class MoveDialog:

@@ -7,6 +7,8 @@ import mcu_project
 import mcu_ports
 import mcu_clocks
 import mcu_parts
+import mcu_catalog
+import mcu_export
 import mcu_tim
 import mcu_advanced
 import re
@@ -158,6 +160,12 @@ def decode(raw):
         raise ValueError("Invalid timer settings.")
     if set(mcu_advanced.DEFAULT) - set(d["advanced"]) or not typed(d["advanced"], mcu_advanced.DEFAULT):
         raise ValueError("Invalid advanced settings.")
+    if d.get("layout", "") not in ("", mcu_export.MODULES):
+        raise ValueError("Unknown export layout.")
+    if not isinstance(d.get("libraries", []), list):
+        raise ValueError("Invalid library list.")
+    for text in d.get("libraries", []):
+        mcu_catalog.check_library(text)
     if schema > 1:
         mcu_logic.check(d)
         mcu_project.check_ids(d)
@@ -619,7 +627,7 @@ def validate_resources(d, b, error, result):
             assigned[p] = role
     if d["framework"] != "Arduino" and (
         set(d["buses"]) - set(bus_names(d))
-        or d["components"]
+        or any(c["type"] != mcu_catalog.CUSTOM for c in d["components"])
         or (d["diagnostic"] and d["framework"] not in ("Pico SDK", "ESP-IDF"))
         or (d["system"] and d["framework"] not in ("AVR C", "ESP-IDF", "Pico SDK"))
     ):
@@ -871,7 +879,12 @@ def validate_resources(d, b, error, result):
             if key in names or (d["framework"] == "ESP-IDF" and (key == "I2C_SPEED")):
                 error(p, "Generated name conflict. Choose another label.")
             names.add(key)
-    validate_components(d, error)
+    validate_components(d, error, lambda p, msg: result.append(("Warning", p, msg)))
+    if d.get("libraries") and d["framework"] != "Arduino":
+        result.append(("Warning", "", "Project libraries are only added to Arduino projects."))
+    for text, owners, others in mcu_catalog.requirements(d, b):
+        for other in others:
+            result.append(("Warning", "", f"{', '.join(owners)}: {other} was requested, but {text} is used."))
     mcu_parts.validate(d, b, error)
 
 
@@ -896,6 +909,7 @@ COMPONENTS = {
     "DHT11 sensor": ("Input", "Data pin with pull-up", "DHT sensor library"),
     "DHT22 sensor": ("Input", "Data pin with pull-up", "DHT sensor library"),
     "DS18B20 sensor": ("Input", "Data pin with external 4.7 kohm pull-up", "DallasTemperature"),
+    mcu_catalog.CUSTOM: ("Profile", "Wiring of a profile that you choose or define", ""),
 }
 
 
@@ -907,12 +921,15 @@ AUX = {
 }
 
 
-def validate_components(d, error):
+def validate_components(d, error, warn):
     used = set()
     for c in d["components"]:
         p = c["pin"]
         if c["type"] not in COMPONENTS:
             error(p, "Unknown template.")
+            continue
+        if c["type"] == mcu_catalog.CUSTOM:
+            mcu_catalog.validate(d, c, BOARDS[d["board"]], error, warn, used)
             continue
         required = COMPONENTS[c["type"]][0]
         if required in ("SPI", "I2C") and required not in d["buses"]:

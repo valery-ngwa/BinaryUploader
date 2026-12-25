@@ -1,5 +1,7 @@
 """Opt-in Arduino drivers. Only known dependencies and checked values enter source files."""
 
+import mcu_catalog
+
 DRIVERS = {
     "OLED display": ("SSD1306", "adafruit/Adafruit SSD1306@2.5.13"),
     "I2C LCD": ("PCF8574 16x2", "marcoschwartz/LiquidCrystal_I2C@1.1.4"),
@@ -123,15 +125,8 @@ def validate(d, b, error):
 
 
 def libraries(d, b):
-    deps = []
-    for c in d["components"]:
-        if not c.get("driver"):
-            continue
-        kind = c["type"]
-        if kind == "SD card module" and b.family == "ESP":
-            continue
-        deps.append(DRIVERS[kind][1])
-    return "lib_deps =\n" + "".join(f"    {dep}\n" for dep in dict.fromkeys(deps)) if deps else ""
+    deps = [text for text, _, _ in mcu_catalog.requirements(d, b)]
+    return "lib_deps =\n" + "".join(f"    {dep}\n" for dep in deps) if deps else ""
 
 
 def generate(i, c, head, init, d):

@@ -17,6 +17,7 @@ import mcu_project
 import mcu_resources
 import mcu_store
 import mcu_clocks
+import mcu_catalog
 import mcu_parts
 import bench_icons
 import mcu_tim
@@ -27,6 +28,7 @@ from mcu_view import Pinout
 import mcu_logic
 import mcu_pwm
 import bench_mcu_logic
+import bench_mcu_project
 from bench_mcu_logic import ButtonDialog, CalibrateDialog, LogicWindow, PowerDialog, PwmDialog
 from bench_mcu_dialogs import (
     CompatibilityWindow,
@@ -93,6 +95,9 @@ class Configurator:
             ("Save as...", lambda: self.save(True)),
             ("Duplicate", self.duplicate),
             ("Rename", self.rename),
+            ("Import existing project...", lambda: bench_mcu_project.ImportWindow(self)),
+            ("Compare changes...", lambda: bench_mcu_project.compare_changes(self)),
+            ("Export project...", lambda: bench_mcu_project.ExportWindow(self)),
             ("Restore previous export...", self.restore_export),
             ("Reset assignments", self.reset),
         ]:
@@ -111,6 +116,7 @@ class Configurator:
         device.add_command(label="Compatibility matrix", command=self.compatibility)
         menu.add_cascade(label="Device", menu=device)
         menu.add_command(label="Rules", command=self.rules)
+        menu.add_command(label="Libraries", command=lambda: bench_mcu_project.LibraryWindow(self))
         menu.add_command(label="Power budget", command=lambda: PowerDialog(self))
         self.win.configure(menu=menu)
         self.update_recent()
@@ -2122,8 +2128,11 @@ class Configurator:
                 return
             todo = gen.plan(self.data, folder)
             # A new folder needs no review. Existing files are shown before anything is replaced.
-            if (todo.updates or todo.problems) and not review_changes(self, todo):
-                return
+            if todo.updates or todo.problems:
+                answer = review_changes(self, todo, lambda resolve: gen.plan(self.data, folder, resolve))
+                if not answer:
+                    return
+                todo = answer if isinstance(answer, gen.Plan) else todo
             self.output = gen.apply(todo)
             self.app.status.configure(text=f"Exported {self.output}")
             return self.output
@@ -2510,10 +2519,13 @@ class Configurator:
         f = self.comp
         for w in f.winfo_children():
             w.destroy()
-        if self.data["framework"] != "Arduino" and not self.data["components"]:
-            ttk.Label(f, text="Wiring templates require Arduino.").pack()
-            return
-        kind = field(f, "Template", "LED", list(model.COMPONENTS))
+        custom = mcu_catalog.CUSTOM
+        arduino = self.data["framework"] == "Arduino" or any(c["type"] != custom for c in self.data["components"])
+        ttk.Button(f, text="Add custom part...", command=lambda: bench_mcu_project.CustomPart(self)).pack(anchor="w", pady=(0, 6))
+        if not arduino:
+            ttk.Label(f, text="The templates with drivers need Arduino.").pack(anchor="w")
+        kinds = [k for k in model.COMPONENTS if k != custom and arduino]
+        kind = field(f, "Template", "LED" if arduino else "", kinds)
         pin = field(f, "Signal / CS", self.pin, list(self.data["pins"]))
         value = field(f, "Address/note", "")
         driver = tk.BooleanVar()
@@ -2523,6 +2535,8 @@ class Configurator:
         desc.pack(anchor="w", pady=5)
 
         def changed(*_):
+            if not kind.get():
+                return check.configure(state="disabled")
             mode, note, lib = model.COMPONENTS[kind.get()]
             driver.set(False)
             supported = mcu_parts.supported(kind.get(), self.board)
@@ -2545,6 +2559,8 @@ class Configurator:
         kind.trace_add("write", changed)
 
         def add():
+            if not kind.get():
+                return
             item = dict(type=kind.get(), pin=pin.get(), value=value.get(), driver=driver.get())
             if model.COMPONENTS[kind.get()][0] == "I2C":
                 item["pin"] = "I2C"
@@ -2571,9 +2587,7 @@ class Configurator:
             items.insert(
                 "end",
                 ("[Driver] " if c.get("driver") else "")
-                + c["type"]
-                + " / "
-                + c["pin"]
+                + (c["profile"]["name"] if c["type"] == custom else c["type"] + " / " + c["pin"])
                 + " "
                 + c["value"],
             )
@@ -2586,6 +2600,8 @@ class Configurator:
             if items.curselection():
                 index = items.curselection()[0]
                 item = self.data["components"][index]
+                if item["type"] == custom:
+                    return bench_mcu_project.CustomPart(self, index)
                 self.part_settings(deepcopy(item), index)
 
         more = button(bar, "Settings", settings)

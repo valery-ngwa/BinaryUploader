@@ -30,7 +30,7 @@ BUS_FIELDS = {
     *("id", "pins", "rate", "mode", "dma", "target", "width", "address_bits", "cs", "pullups"),
     *("format", "order", "rx", "tx", "RTS", "CTS"),
 }
-COMPONENT_FIELDS = {"id", "type", "pin", "value", "driver", "options"}
+COMPONENT_FIELDS = {"id", "type", "pin", "value", "driver", "options", "profile"}
 
 
 class NewerSchema(ValueError):
@@ -135,6 +135,7 @@ def identity(d):
     for v in variables:
         if v.get("keep") is False:
             del v["keep"]
+    spec.pop("layout", None)  # The same firmware in other files.
     spec.pop("power", None)  # The power budget is a calculation, not firmware.
     if firmware or variables:
         spec["logic"] = dict(
@@ -163,7 +164,7 @@ def unknown(d):
     import mcu_model
     import mcu_tim
 
-    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power"}
+    known = {*mcu_model.new(d["board"]), "ports", "rtc_utc", "legacy_project_id", "variables", "rules", "power", "layout", "libraries"}
     yield from (k for k in d if k not in known)
     pin = {*mcu_model.pin_config(), "id", "button", "touch", "pwm"}
     for kind, key, c in objects(d):
@@ -230,7 +231,8 @@ def dependents(d, pin):
     for index, c in enumerate(d["components"]):
         if c["pin"] == pin:
             yield index, None
-        for role in AUX.get(c["type"], {}):
+        wired = [k for k in c.get("options", {}) if k.startswith("wire.")]
+        for role in (*AUX.get(c["type"], {}), *wired):
             if c.get("options", {}).get(role) == pin:
                 yield index, role
 
