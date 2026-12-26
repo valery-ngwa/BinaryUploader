@@ -1,6 +1,7 @@
 """Register-level AVR C supported on classic 16 MHz Arduino targets."""
 
 from mcu_model import timer
+import mcu_inputs
 import mcu_logic_c
 import mcu_ports
 
@@ -24,6 +25,7 @@ def generate(d, b, symbol, out):
     mega = b.model == "ATmega2560"
     code = ["#include <avr/io.h>", "#include <avr/interrupt.h>"]
     init = []
+    rows = mcu_inputs.rows(d)
     for p, c in d["pins"].items():
         s = symbol(p, c)
         port, bit = port_bit(p, mega)
@@ -52,6 +54,8 @@ def generate(d, b, symbol, out):
                 f"#define {s}_INPUT PIN{port}",
             ]
         )
+        if c.get("id") in rows:
+            code.append(f"#define {s}_DDR DDR{port}")
         output = c["mode"] == "Output"
         high = c["initial"] == "HIGH" if output else c["pull"] == "Up"
         init.extend(

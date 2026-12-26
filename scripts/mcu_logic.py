@@ -12,11 +12,14 @@ Rule
 from copy import deepcopy
 
 import mcu_expr
+import mcu_inputs
+import mcu_keep
 import mcu_link
 import mcu_measure
 import mcu_power
 import mcu_project
 import mcu_pwm
+import mcu_sleep
 import mcu_tasks
 from mcu_devices import BOARDS
 
@@ -125,7 +128,7 @@ STEP = dict(
     Transmit=dict(target=""),
     Send=dict(text="hello", source=""),
     Save=dict(),
-    Sleep=dict(mode="Light", ms=10000),
+    Sleep=dict(mode="Light", ms=10000, pin=""),
     Repeat=dict(count=0),
 )
 TRIGGER = dict(
@@ -171,6 +174,8 @@ def check(d):
             mcu_expr.check(v["calc"])
         if v.get("measure") is not None:
             mcu_measure.check(v["measure"])
+        if v.get("input") is not None:
+            mcu_inputs.check(v["input"])
         if type(v.get("digits", 0)) is not int or not 0 <= v.get("digits", 0) <= 6:
             raise ValueError("Invalid number of decimal places.")
         if not isinstance(v.get("choices", []), list) or not all(
@@ -528,7 +533,10 @@ def step_text(d, s):
     if do == "Save":
         return "save the stored variables"
     if do == "Sleep":
-        return f"{s['mode'].lower()} sleep " + (f"for {duration(s['ms'])}" if s["ms"] else "until an input changes")
+        until = f"for {duration(s['ms'])}" if s["ms"] else "until an input changes" if s["mode"] == "Light" else ""
+        if s["mode"] == "Deep" and s["pin"]:
+            until += (" or " if until else "") + f"until {label(d, s['pin'])} is on"
+        return f"{s['mode'].lower()} sleep {until}"
     return f"run this {s['count']} times in total" if s["count"] else "repeat until cancelled"
 
 
@@ -900,13 +908,12 @@ def _check_step(d, s, last):
 
 
 def _check_sleep(d, s):
-    if s["mode"] not in ("Light", "Deep") or not (0 if s["mode"] == "Light" else 10) <= s["ms"] <= LONGEST:
+    if s["mode"] not in ("Light", "Deep") or not (0 if s["mode"] == "Light" or s["pin"] else 10) <= s["ms"] <= LONGEST:
         raise ValueError("needs a sleep time from 10 ms to one day, or 0 for light sleep until an input changes")
-    if BOARDS[d["board"]].family != "ESP":
-        raise ValueError("sleeps, which is available for ESP32 boards only")
+    mcu_sleep.check(d, s)
     if d["diagnostic"]:
         raise ValueError("sleeps, which would disconnect the live test. Turn off diagnostics")
-    if d["system"].get("watchdog"):
+    if d["system"].get("watchdog") and d["framework"] != "Pico SDK":
         raise ValueError("sleeps, which is not possible with the task watchdog")
     inputs = [c for _, c, _ in buttons(d) if c["mode"] == "Input"]
     if not s["ms"] and not inputs:
@@ -1012,8 +1019,9 @@ def validate(d, error, warn):
         if v["keep"]:
             if v["age"]:
                 error("", text + " cannot both expire and survive a restart.")
-            if not BOARDS[d["board"]].family.startswith("AVR") and BOARDS[d["board"]].family != "ESP":
-                error("", text + " can survive a restart only on ESP32 and ATmega boards.")
+            if not mcu_keep.supported(d):
+                error("", text + " cannot survive a restart on this board. Its program memory has no safe place for it.")
+    mcu_inputs.validate(d, error, warn)
     mcu_tasks.validate(d, error, warn)
     mcu_link.validate(d, error, warn)
     try:
@@ -1077,8 +1085,8 @@ def validate(d, error, warn):
     for loop in cycles(d):
         error("", "Rules trigger each other without a delay: " + " > ".join(loop + loop[:1]) + ".")
     _conflicts(d, active, error, warn)
-    if kept(d) and BOARDS[d["board"]].family.startswith("AVR"):
-        warn("", "Stored variables use EEPROM addresses 0 to 543. Keep other EEPROM data above them.")
+    if kept(d) and mcu_keep.note(d):
+        warn("", mcu_keep.note(d))
     if uses(d, "Message") and not serial(d):
         warn("", "Pass received characters to bench_receive in user.h. This framework has no automatic input.")
     if (uses(d, "Message") or uses(d, "Send")) and serial(d) and not d["diagnostic"]:
@@ -1086,7 +1094,9 @@ def validate(d, error, warn):
             if p in d["pins"]:
                 error(p, "Messages use Serial, which needs this pin.")
     if sleeps(d):
-        if any(c["mode"] == "PWM" for c in d["pins"].values()):
+        for text in mcu_sleep.notes(d, sleeps(d)):
+            warn("", text)
+        if BOARDS[d["board"]].family == "ESP" and any(c["mode"] == "PWM" for c in d["pins"].values()):
             warn("", "PWM signals stop while the chip sleeps.")
         if any(s["mode"] == "Deep" for s in sleeps(d)):
             warn("", "Deep sleep restarts the program. Outputs float until then, so check the circuit.")
@@ -1130,6 +1140,7 @@ def memory(d):
         + sum(mcu_link.capacity(d) + 48 for _ in d.get("links", []))
         + sum(mcu_measure.delay(v["measure"])[1] for v in d.get("variables", []) if v.get("measure") is not None)
         + (50 if uses(d, "Message") else 0)
+        + sum(16 + 8 * len(x["pins"]) for _, x in mcu_inputs.controls(d))
         + (5 * len(kept(d)) + 24 if kept(d) else 0)
     )
 
@@ -1163,6 +1174,8 @@ def notes(d):
             curve = f"{len(x['points'])} curve points" if x["points"] else "no curve"
             smooth = "no filter" if x["filter"] == "None" else f"{x['filter'].lower()} of {x['size']}"
             yield f"Measurement {v['name']}: {label(d, x['source'])} every {duration(x['every'])}, {smooth}, {curve}, plausible {x['low']} to {x['high']}"
+        if v.get("input") is not None:
+            yield f"Input {v['name']}: {mcu_inputs.text(d, v)}"
     for r in d.get("calibrations", []):
         r = {**mcu_measure.RECORD, **r}
         state = "valid" if r["valid"] else "invalid"

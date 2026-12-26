@@ -6,11 +6,14 @@ same behaviour in Python. Change both together.
 """
 
 import mcu_expr
+import mcu_inputs
+import mcu_keep
 import mcu_link
 import mcu_logic as logic
 import mcu_measure
 import mcu_project
 import mcu_pwm
+import mcu_sleep
 import mcu_tasks
 from mcu_devices import BOARDS
 
@@ -396,7 +399,7 @@ static void bf_rest_poll(void) {
     return;
   }
   user_event(&e);
-  cause = bf_sleep(bf_rest == 2, bf_rest_ms);
+  cause = bf_sleep(%s, bf_rest_ms);
   bf_clock = bf_now();
   bf_rest = 0;
 %s  /* state is 1 when an input ended the sleep. That press counts only after the input was released. */
@@ -546,6 +549,8 @@ class Writer:
             yield self.access()
             if self.kept:
                 yield STORE
+            if mcu_inputs.controls(self.d):
+                yield from mcu_inputs.declarations(self.d)
         if self.analog:
             yield ANALOG % len(self.analog)
         crossing = [r for _, r in self.first if r["trigger"]["type"] == "Threshold"]
@@ -614,7 +619,7 @@ class Writer:
         busy += "  for (cause = 0; cause < BF_RULES; ++cause) if (bf_sequences[cause].pulse) busy = 1;\n"
         if self.dimmed:
             busy += "  for (cause = 0; cause < BF_DIMMERS; ++cause) if (bf_dimmers[cause].ms) busy = 1;\n"
-        return SLEEP % (busy, logic.SLEEP_PATIENCE, "  if (!busy) busy = !bf_commit();\n" if self.kept else "", reset)
+        return SLEEP % (busy, logic.SLEEP_PATIENCE, "  if (!busy) busy = !bf_commit();\n" if self.kept else "", "(uint8_t)(bf_rest - 1)" if mcu_sleep.used_pins(self.d) else "bf_rest == 2", reset)
 
     def access(self):
         cases = {
@@ -771,6 +776,8 @@ static void bf_call(uint8_t i) {
             return ["bf_commit();"]
         if do == "Sleep":
             mode = 1 + (s["mode"] == "Deep")
+            if mode == 2 and s["pin"]:
+                mode += 1 + mcu_sleep.used_pins(self.d).index(s["pin"])
             return [
                 f"if (!bf_rest) {{ bf_rest = {mode}; bf_rester = {index}; bf_rest_ms = {s['ms']}UL; "
                 "bf_rest_at = bf_clock; }",
@@ -841,6 +848,7 @@ static void bf_call(uint8_t i) {
             out.append("  }")
         if self.d.get("links"):
             out.append("  for (n = 0; n < BF_LINKS; ++n) bf_link_poll(n);")
+        out += mcu_inputs.polls(self.d)
         if self.calculated:
             out.append("  bf_calculate();")
         for i, (_, c, b) in enumerate(self.buttons):
@@ -1052,40 +1060,12 @@ def user_code(d):
     return "\n".join(lines + ["    default: break;", "  }", "}", "#endif", ""])
 
 
-NVS = """#include "nvs.h"
-#include "nvs_flash.h"
-static uint16_t bf_load(uint8_t slot, uint8_t *data, uint16_t size) {
-  nvs_handle_t h;
-  size_t n = size;
-  if (nvs_open("bench", NVS_READONLY, &h) != ESP_OK) return 0;
-  if (nvs_get_blob(h, slot ? "slot1" : "slot0", data, &n) != ESP_OK) n = 0;
-  nvs_close(h);
-  return (uint16_t)n;
-}
-static void bf_save(uint8_t slot, const uint8_t *data, uint16_t size) {
-  nvs_handle_t h;
-  if (nvs_open("bench", NVS_READWRITE, &h) != ESP_OK) return;
-  if (nvs_set_blob(h, slot ? "slot1" : "slot0", data, size) == ESP_OK) nvs_commit(h);
-  nvs_close(h);
-}"""
-EEPROM = """#include <avr/eeprom.h>
-static uint16_t bf_load(uint8_t slot, uint8_t *data, uint16_t size) {
-  eeprom_read_block(data, (const void *)(uintptr_t)(slot * 272u), size);
-  return size;
-}
-static void bf_save(uint8_t slot, const uint8_t *data, uint16_t size) {
-  eeprom_update_block(data, (void *)(uintptr_t)(slot * 272u), size);
-}"""
-
-
 def _services(d, b, w, code, init, name):
     """Storage, serial and sleep functions, each only when the project needs it."""
     arduino = d["framework"] == "Arduino"
     talks = w.messages or logic.uses(d, "Send")
     if w.kept:
-        code.append(NVS if b.family == "ESP" else EEPROM)
-        if d["framework"] == "ESP-IDF":
-            init.append("nvs_flash_init(); /* A failure is reported as BENCH_EVENT_SAVE_FAILED. */")
+        code.append(mcu_keep.code(d, init))
     if talks and logic.serial(d) and not d["diagnostic"]:
         init.append("Serial.begin(115200);")
     if logic.uses(d, "Send"):
@@ -1097,24 +1077,7 @@ def _services(d, b, w, code, init, name):
             code.append('  if (kind == 1) printf("%s %ld\\n", text, (long)value);')
             code.append('  else printf("%s%s\\n", text, kind ? " unknown" : "");\n}')
     if w.sleeps:
-        pins = [name(p) for p, c, _ in w.buttons if c["mode"] == "Input"]
-        cast = "(gpio_num_t)" if arduino else ""
-        code.append('#include "esp_sleep.h"\n#include "driver/gpio.h"')
-        code.append("static uint8_t bf_sleep(uint8_t deep, uint32_t ms) {")
-        if arduino and talks:
-            code.append("  Serial.flush();")
-        code.append("  esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);")
-        code.append("  if (ms) esp_sleep_enable_timer_wakeup((uint64_t)ms * 1000);")
-        code.append("  if (deep) esp_deep_sleep_start();")
-        for p in pins:  # Wake on any change from the present level.
-            code.append(
-                f"  gpio_wakeup_enable({cast}{p}, gpio_get_level({cast}{p}) ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL);"
-            )
-        if pins:
-            code.append("  esp_sleep_enable_gpio_wakeup();")
-        code.append("  esp_light_sleep_start();")
-        code.extend(f"  gpio_wakeup_disable({cast}{p});" for p in pins)
-        code.append("  return esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO;\n}")
+        code.extend(mcu_sleep.code(d, w, name, talks))
 
 
 FALLBACK = """#ifndef BENCH_EVENTS
@@ -1234,6 +1197,15 @@ def attach(d, b, out, code, init, symbol):
             ],
             "return 0;",
         )
+    if mcu_inputs.controls(d):
+        where = {c["id"]: p for p, c in d["pins"].items()}
+        own = [where[x] for x in mcu_inputs.scanned(d)]
+        read = lambda p: f"return (int32_t)touchRead({name(p)});" if d["pins"][p]["mode"] == "Touch" else f"return ({level(p)}) != 0;"
+        switch("int32_t bf_pin(uint8_t i)", [read(p) for p in own], "return 0;")
+        if mcu_inputs.rows(d):
+            code.append(mcu_inputs.HELPERS.get(fw, ""))
+            code.append(f"static void bf_settle(void) {{ {mcu_inputs.SETTLE[fw]} }}")
+            switch("void bf_row(uint8_t i, uint8_t on)", mcu_inputs.row_code(d, fw, name), "break;")
     if w.analog:
         switch("int32_t bf_sample(uint8_t i)", [f"return {sample(p)};" for p in w.analog], "return -1;")
     if w.digital:

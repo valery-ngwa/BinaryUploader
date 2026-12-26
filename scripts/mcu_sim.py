@@ -9,6 +9,7 @@ import re
 import mcu_expr
 import mcu_link
 import mcu_logic as logic
+import mcu_inputs
 import mcu_measure
 import mcu_project
 import mcu_pwm
@@ -220,6 +221,8 @@ class Engine:
         self.calculated = [(items[i]["id"], items[i].get("calc")) for i in logic.calculated(d)]
         self.meters = {v["id"]: mcu_measure.Meter(v["measure"]) for v in items if v.get("measure") is not None}
         self.metered = {}
+        self.keys = set()  # Pressed keypad keys as (variable ID, key number).
+        self.controls = mcu_inputs.Controls(self, d)
         self.queue = []
         self.started = self.lost = False
         self.sample_at = 0
@@ -385,7 +388,10 @@ class Engine:
         """False while the chip still sleeps."""
         step = self.rest[0]
         since, levels = self.asleep
-        moved = step["mode"] == "Light" and self.levels != levels
+        if step["mode"] == "Light":
+            moved = any(self.levels[p] != levels[p] for p, c, _ in self.inputs if c["mode"] == "Input")
+        else:
+            moved = any(c["id"] == step["pin"] and self.levels[p] == (b["active"] == "HIGH") for p, c, b in self.inputs if c["mode"] == "Input")
         if not moved and not (step["ms"] and elapsed(now, since) >= step["ms"]):
             return False
         if step["mode"] == "Deep":
@@ -675,6 +681,7 @@ class Engine:
                 touch.felt = touch.feel(self.readings.get(self.inputs[i][0], 0))
         for port in self.ports:
             port.poll()
+        self.controls.poll()
         for key, calc in self.calculated:
             if key in self.meters:
                 self.measure(key)

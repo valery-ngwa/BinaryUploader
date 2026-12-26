@@ -9,6 +9,7 @@ import mcu_avr
 import mcu_pico
 import mcu_advanced
 import mcu_idf
+import mcu_keep
 import mcu_logic
 import mcu_logic_c
 import mcu_ports
@@ -72,6 +73,8 @@ def files(d, top="../../include/"):
         out["src/main.c"] = hal(d, b, out)
     if b.family == "ESP":
         ini = mcu_idf.flash(d, b, out, ini)
+    if mcu_logic.kept(d):
+        ini += mcu_keep.limit(d)
     if fw != "Pico SDK":
         out["platformio.ini"] = ini
     out["src/user.h"] = (

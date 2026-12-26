@@ -6,6 +6,7 @@ from copy import deepcopy
 from tkinter import colorchooser, ttk
 
 import mcu_expr
+import mcu_inputs
 import mcu_link
 import mcu_logic as logic
 import mcu_model as model
@@ -13,6 +14,7 @@ import mcu_power
 import mcu_project
 import mcu_pwm
 import mcu_sim
+import mcu_sleep
 import mcu_tasks
 from bench_mcu_dialogs import fill, text_box, tree, window
 
@@ -741,6 +743,8 @@ class StepDialog:
         if do == "Sleep":
             f.add("mode", "Sleep", s["mode"], {"Light, continues here": "Light", "Deep, restarts": "Deep"})
             f.add("ms", "Wake after", s["ms"], note="ms, 0 only when an input changes")
+            wakes = {k: v for k, v in names(d, "button").items() if v in mcu_sleep.wake_pins(d)}
+            f.add("pin", "Deep sleep also ends with", s["pin"], {"Nothing": "", **wakes})
         if do == "Repeat":
             f.add("count", "Runs in total", s["count"], note="0 until cancelled")
         win.grab_set()
@@ -1555,6 +1559,7 @@ class LogicWindow:
             ("Add...", lambda: VariableDialog(self.ui, logic.fresh_variable(self.ui.data))),
             ("Edit...", self.edit_variable),
             ("Measurement...", self.edit_measure),
+            ("Knob, keypad or slider...", self.edit_input),
             ("Delete", lambda: self.delete("variables", self.variables)),
         ).pack(side="bottom", anchor="w", pady=(8, 0))
         self.variables.panel.pack(fill="both", expand=True)
@@ -1696,6 +1701,8 @@ class LogicWindow:
                 start = "= " + logic.calculation(d, v)
             if v.get("measure") is not None:
                 start = "measured from " + logic.label(d, v["measure"].get("source", ""))
+            if v.get("input") is not None:
+                start += ", " + mcu_inputs.text(d, v)
             if v["keep"]:
                 start += ", then the stored value"
             used = ", ".join(logic.where_used(d, v["id"]))
@@ -1754,6 +1761,14 @@ class LogicWindow:
         if i is None:
             return self.ui.error("Choose the variable that takes the measured value first.")
         MeasureDialog(self.ui, self.ui.data["variables"][i]["id"])
+
+    def edit_input(self):
+        from bench_mcu_inputs import InputDialog
+
+        i = self.index("variables", self.variables)
+        if i is None:
+            return self.ui.error("Choose the variable that the input drives first.")
+        InputDialog(self.ui, self.ui.data["variables"][i]["id"])
 
     def edit_variable(self):
         i = self.index("variables", self.variables)

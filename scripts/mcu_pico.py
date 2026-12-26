@@ -1,10 +1,12 @@
 """Native Pico SDK projects and family-checked BOOTSEL upload."""
 
-from pathlib import Path
 import os
 import shutil
 import struct
 import sys
+from pathlib import Path
+
+import mcu_logic
 
 
 def pwm(clock, hz, bits):
@@ -233,6 +235,9 @@ pico_add_extra_outputs(bench)
     handlers = []
     irq_init = []
     loop = ["user_loop();"]
+    needs = ["hardware_flash"] * bool(mcu_logic.kept(d)) + ["hardware_powman"] * any(s["mode"] == "Deep" for s in mcu_logic.sleeps(d))
+    if needs:
+        out["CMakeLists.txt"] += f"\ntarget_link_libraries(bench {' '.join(needs)})\n"
     if watchdog:
         code.append('#include "hardware/watchdog.h"')
         loop.append("watchdog_update();")
