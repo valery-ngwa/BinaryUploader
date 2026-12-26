@@ -184,7 +184,8 @@ class Firmware(unittest.TestCase):
                     script.append(f"p {i} {value}")
                     e.levels[own[i]] = value
             elif kind == "Keypad" and rng.random() < 0.05:
-                key = rng.randint(1, x["rows"] * (n - x["rows"]))
+                down = sorted(k for _, k in e.keys)
+                key = rng.choice(down) if down and rng.random() < 0.7 else rng.randint(1, x["rows"] * (n - x["rows"]))
                 e.keys ^= {(v, key)}
                 script.append(f"k {key} {int((v, key) in e.keys)}")
             elif kind in ("Slider", "Wheel") and rng.random() < 0.05:
