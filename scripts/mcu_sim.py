@@ -217,6 +217,7 @@ class Engine:
         self.called = set()
         self.ports = [mcu_link.Port(self, d, k) for k in mcu_link.links(d)]
         self.frames = {r["trigger"]["source"]: r["id"] for r in self.first if r["trigger"]["type"] == "Frame"}
+        self.changes = {(r["trigger"]["source"], r["trigger"]["up"]): r["id"] for r in self.first if r["trigger"]["type"] == "Connection"}
         items = logic.variables(d)
         self.calculated = [(items[i]["id"], items[i].get("calc")) for i in logic.calculated(d)]
         self.meters = {v["id"]: mcu_measure.Meter(v["measure"]) for v in items if v.get("measure") is not None}
@@ -319,7 +320,16 @@ class Engine:
         if message in self.frames:
             self.emit("rule", self.frames[message], 0, 0)
 
-    def transmit(self, link, data):
+    def linked(self, link, up):
+        self.record("connection", link, up, text=f"{logic.label(self.d, link)} " + ("connected" if up else "lost its connection"))
+        if (link, up) in self.changes:
+            self.emit("rule", self.changes[link, up], 0, 0)
+
+    def transmit(self, link, data, message=None):
+        if message is not None:
+            shown = data.decode() if link["kind"] in mcu_link.TEXT else data.hex(" ").upper()
+            self.record("tx", link["id"], data, text=f"{link['name']} sends {message['name']} {shown}".rstrip())
+            return
         self.record("tx", link["id"], data, text=f"{link['name']} sends {data.hex(' ').upper()}")
 
     # ---- messages, storage and sleep
@@ -680,6 +690,9 @@ class Engine:
             for i, touch in self.touches.items():
                 touch.felt = touch.feel(self.readings.get(self.inputs[i][0], 0))
         for port in self.ports:
+            if mcu_link.states(port.k):
+                port.change()
+        for port in self.ports:
             port.poll()
         self.controls.poll()
         for key, calc in self.calculated:
@@ -736,7 +749,7 @@ class Engine:
 
 HELP = (
     "One line per change: time in ms, name, value. Buttons take press or release, ADC and touch inputs a "
-    "number, variables a value or unknown, protocols received bytes such as AA 55 01. message is received text. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
+    "number, variables a value or unknown, protocols received bytes such as AA 55 01, or for CAN and networks a message and its content, up or down. message is received text. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
 )
 
 
@@ -772,6 +785,20 @@ def parse(d, text):
     return sorted(out, key=lambda x: x[0])
 
 
+def packet(k, text, where):
+    """(code, data, kept) for a line such as "speed 12 00", "speed 5, 6" or "speed 5 kept"."""
+    name, _, rest = text.strip().partition(" ")
+    m = next((m for m in mcu_link.items(k) if not m["send"] and m["name"].lower() == name.lower()), None)
+    try:
+        code = m["code"] if m else int(name, 0)
+        kept = rest.lower().endswith("kept") and k["kind"] == "MQTT"
+        rest = rest[: -4 * kept or None].strip()
+        return code, rest.encode("ascii") if k["kind"] in mcu_link.TEXT else bytes.fromhex(rest), kept
+    except ValueError:
+        example = "5, 6" if k["kind"] in mcu_link.TEXT else "0C 00"
+        raise ValueError(f"{where}: use the name of a received message and its content, such as speed {example}.") from None
+
+
 def _value(d, target, value, n):
     kind, key = mcu_project.ids(d)[target]
     if kind == "signal" and d["pins"][key]["mode"] == "Input":
@@ -781,6 +808,11 @@ def _value(d, target, value, n):
             return 0
         raise ValueError(f"Line {n}: use press or release.")
     if kind == "link":
+        k = mcu_link.links(d)[key]
+        if value in ("up", "down") and mcu_link.states(k):
+            return value == "up"
+        if mcu_link.packets(k):
+            return packet(k, value, f"Line {n}")
         try:
             return bytes.fromhex(value)
         except ValueError:
@@ -818,7 +850,13 @@ def play(d, script, length):
                 continue
             kind, key = ids[target]
             if kind == "link":
-                engine.ports[key].waiting += value
+                port = engine.ports[key]
+                if isinstance(value, bool):
+                    port.up = value
+                elif isinstance(value, tuple):
+                    port.arriving.append(value)
+                else:
+                    port.waiting += value
                 continue
             if kind == "variable":
                 if value is None:

@@ -1,6 +1,7 @@
 """ESP-IDF driver configuration, targeting the pinned PlatformIO platform."""
 
 import mcu_logic
+import mcu_net
 
 
 def peripherals(d, code, init):
@@ -8,7 +9,7 @@ def peripherals(d, code, init):
         a, b = [p[2:] for p in c["pins"][:2]]
         rate = c["rate"]
         if name == "TWAI":
-            twai(code, init, a, b, rate)
+            twai(code, init, a, b, rate, mcu_net.can_mode(d), any(k.get("bus") == "TWAI" for k in d.get("links", [])))
         if name == "I2C":
             ten = c.get("address_bits", 7) == 10
             bias = ", .flags.enable_internal_pullup=true" if c.get("pullups") else ""
@@ -212,7 +213,7 @@ def interrupt(p, c, s, code, init):
     )
 
 
-def twai(code, init, tx, rx, rate):
+def twai(code, init, tx, rx, rate, mode="LISTEN_ONLY", long=False):
     timing = "1MBITS" if rate == 1000000 else f"{rate//1000}KBITS"
     code.extend(
         [
@@ -222,7 +223,8 @@ def twai(code, init, tx, rx, rate):
     )
     init.extend(
         [
-            f"twai_general_config_t can_bus=TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_{tx},GPIO_NUM_{rx},TWAI_MODE_LISTEN_ONLY);",
+            f"twai_general_config_t can_bus=TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_{tx},GPIO_NUM_{rx},TWAI_MODE_{mode});",
+            *(["can_bus.rx_queue_len=32;"] if long else []),
             f"twai_timing_config_t timing=TWAI_TIMING_CONFIG_{timing}();",
             "twai_filter_config_t filter=TWAI_FILTER_CONFIG_ACCEPT_ALL();",
             "ESP_ERROR_CHECK(twai_driver_install(&can_bus,&timing,&filter));",

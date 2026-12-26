@@ -505,7 +505,7 @@ class Editors(test_mcu_logic.Editors):
         self.assertNotIn("links", ui.data)
         dialog = LinkDialog(view, None)
         dialog.form.vars["kind"].set("Modbus server")
-        self.assertEqual(dialog.form.vars["gap"].get(), "4")
+        self.assertEqual(dialog.extra.vars["gap"].get(), "4")
         dialog.accept()
         dialog = RegisterDialog(view, 0, None)
         dialog.accept()

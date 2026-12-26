@@ -43,7 +43,7 @@ TOUCH = dict(press=20, release=10, direction="Falling")
 TYPES = ("Whole number", "Yes / No", "State")
 VARIABLE = dict(name="value", type="Whole number", low=0, high=100, initial=0, known=True, age=0, unit="", keep=False)
 
-TRIGGERS = ("Button", "Threshold", "Timer", "Start", "Variable", "State", "Message", "Function", "Frame")
+TRIGGERS = ("Button", "Threshold", "Timer", "Start", "Variable", "State", "Message", "Function", "Frame", "Connection")
 MOVES = ("Enter", "Leave", "After")
 OPS = (">", ">=", "<", "<=")
 COMPARE = ("==", "!=") + OPS
@@ -141,6 +141,7 @@ TRIGGER = dict(
     Message=dict(text="", store=""),
     Function=dict(),
     Frame=dict(source=""),
+    Connection=dict(source="", up=True),
 )
 
 
@@ -489,6 +490,8 @@ def trigger_text(d, t):
         return f'message "{t["text"]}"' + (f" with a number for {label(d, t['store'])}" if t["store"] else "")
     if kind == "Frame":
         return f"{label(d, t['source'])} arrives"
+    if kind == "Connection":
+        return f"{label(d, t['source'])} " + ("is connected" if t["up"] else "loses its connection")
     if kind == "Function":
         return "called by another rule"
     return "start-up"
@@ -803,6 +806,9 @@ def _check_trigger(d, t):
         k, x = _frame(d, t["source"])
         if x.get("send"):
             raise ValueError(f"waits for {label(d, t['source'])}, which this board sends")
+    if kind == "Connection":
+        if not mcu_link.states({**mcu_link.LINK, **_target(d, t["source"], ("link",))}):
+            raise ValueError(f"waits for a connection of {label(d, t['source'])}, which cannot tell")
     if kind == "Message":
         _check_text(t["text"])
         if t["store"] and _target(d, t["store"], ("variable",)).get("calc", _target(d, t["store"], ("variable",)).get("measure")) is not None:
@@ -886,6 +892,8 @@ def _check_step(d, s, last):
         k, x = _frame(d, s["target"])
         if k["kind"] == "Modbus server" or not x["write" if mcu_link.modbus(k) else "send"]:
             raise ValueError(f"sends {label(d, s['target'])}, which this board only receives")
+        if k["kind"] == "HTTP server":
+            raise ValueError(f"sends {label(d, s['target'])}. An HTTP server only answers, so no rule is needed")
     if do == "Callback":
         from mcu_model import valid_label
 
@@ -1024,6 +1032,7 @@ def validate(d, error, warn):
     mcu_inputs.validate(d, error, warn)
     mcu_tasks.validate(d, error, warn)
     mcu_link.validate(d, error, warn)
+    mcu_link.restrictions(d, error)
     try:
         calculated(d)
     except ValueError as exc:

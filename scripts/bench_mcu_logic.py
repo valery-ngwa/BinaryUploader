@@ -777,7 +777,7 @@ def frames(d, send):
             if mcu_link.modbus(k):
                 fits = x["write"] and k["kind"] == mcu_link.KINDS[3] if send else True
             else:
-                fits = x["send"] == send
+                fits = x["send"] == send and not (send and k["kind"] == "HTTP server")
             if fits:
                 out[f"{k['name']}.{x['name']}"] = x["id"]
     return out
@@ -1088,6 +1088,10 @@ class RuleDialog:
         if kind == "Frame":
             table = frames(self.d, False)
             f.add("source", "Message", t["source"] or first(table), table)
+        if kind == "Connection":
+            table = {k["name"]: k["id"] for k in mcu_link.links(self.d) if mcu_link.states(k)}
+            f.add("source", "Protocol", t["source"] or first(table), table)
+            f.add("up", "When it connects", t["up"], note="otherwise when the connection is lost")
         if kind == "Function":
             ttk.Label(self.slot, text="Only when another rule calls it. Several rules can share it.\nPass values in variables, return results the same way.").pack(anchor="w", pady=6)
 

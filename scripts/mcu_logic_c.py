@@ -11,6 +11,7 @@ import mcu_keep
 import mcu_link
 import mcu_logic as logic
 import mcu_measure
+import mcu_net
 import mcu_project
 import mcu_pwm
 import mcu_sleep
@@ -587,7 +588,8 @@ class Writer:
             yield "}"
         if self.d.get("links"):
             rules = {r["trigger"]["source"]: i for i, r in self.first if r["trigger"]["type"] == "Frame"}
-            yield "\n".join(mcu_link.generate(self.d, self.variable, rules))
+            changes = {(r["trigger"]["source"], r["trigger"]["up"]): i for i, r in self.first if r["trigger"]["type"] == "Connection"}
+            yield "\n".join(mcu_link.generate(self.d, self.variable, rules, changes))
         if self.calculated:
             plain = len(self.calculated) > len(self.meters)
             if self.meters:
@@ -766,7 +768,8 @@ static void bf_call(uint8_t i) {
             return lines + [f"  bf_wait(s, 0, {n}); return; }}"]
         if do == "Transmit":
             i, item = mcu_link.target(self.d, s["target"])
-            return [f"bf_transmit{'_register' * mcu_link.modbus(mcu_link.links(self.d)[i])}({i}, {item});"]
+            k = mcu_link.links(self.d)[i]
+            return [f"bf_transmit{'_register' * mcu_link.modbus(k)}{'_packet' * mcu_link.packets(k)}({i}, {item});"]
         if do == "Send":
             if not s["source"]:
                 return [f"bf_send({quote(s['text'])}, 0, 0);"]
@@ -847,6 +850,8 @@ static void bf_call(uint8_t i) {
                 )
             out.append("  }")
         if self.d.get("links"):
+            if any(r["trigger"]["type"] == "Connection" for _, r in self.first):
+                out.append("  for (n = 0; n < BF_LINKS; ++n) bf_link_change(n);")
             out.append("  for (n = 0; n < BF_LINKS; ++n) bf_link_poll(n);")
         out += mcu_inputs.polls(self.d)
         if self.calculated:
@@ -1064,6 +1069,8 @@ def _services(d, b, w, code, init, name):
     """Storage, serial and sleep functions, each only when the project needs it."""
     arduino = d["framework"] == "Arduino"
     talks = w.messages or logic.uses(d, "Send")
+    if arduino and not talks and any(k["bus"] == "USB" for k in d.get("links", [])):
+        init.append("Serial.begin(115200);")
     if w.kept:
         code.append(mcu_keep.code(d, init))
     if talks and logic.serial(d) and not d["diagnostic"]:
@@ -1215,9 +1222,11 @@ def attach(d, b, out, code, init, symbol):
     _services(d, b, w, code, init, name)
     if d.get("links"):
         drive_direction = lambda p: [write(p, x).removesuffix(" break;") for x in ("1", "0")]
-        reads, writes = mcu_link.adapters(d, name, drive_direction)
-        switch("int16_t bf_link_read(uint8_t i)", reads, "return -1;")
-        switch("void bf_link_write(uint8_t i, const uint8_t *data, uint16_t n)", writes, "break;")
+        mcu_net.attach(d, code, init, switch, any(r["trigger"]["type"] == "Connection" for r in w.rules))
+        if not all(mcu_link.packets(k) for k in mcu_link.links(d)):
+            reads, writes = mcu_link.adapters(d, name, drive_direction)
+            switch("int16_t bf_link_read(uint8_t i)", reads, "return -1;")
+            switch("void bf_link_write(uint8_t i, const uint8_t *data, uint16_t n)", writes, "break;")
     code.append('#include "bench_logic.h"')
     after, tasks = [FALLBACK], ""
     if d.get("tasks"):
@@ -1226,6 +1235,7 @@ def attach(d, b, out, code, init, symbol):
             head = '#include "esp_timer.h"\n#include "esp_task_wdt.h"\n' + head
         code.append(head)
         after, tasks = [FALLBACK, mcu_tasks.FALLBACK, body], "bench_tasks(); "
+    tasks = "".join(x + " " for x in mcu_net.polls(d)) + tasks
     if w.messages and logic.serial(d) and not d["diagnostic"]:
         return after, "while (Serial.available()) bench_receive((char)Serial.read()); bench_poll(); " + tasks
     return after, "bench_poll(); " + tasks

@@ -12,6 +12,7 @@ import mcu_idf
 import mcu_keep
 import mcu_logic
 import mcu_logic_c
+import mcu_net
 import mcu_ports
 import mcu_parts
 import mcu_pwm
@@ -67,10 +68,12 @@ def files(d, top="../../include/"):
             "cmake_minimum_required(VERSION 3.16)\ninclude($ENV{IDF_PATH}/tools/cmake/project.cmake)\nproject(bench_mcu)\n"
         )
         out["src/CMakeLists.txt"] = 'idf_component_register(SRCS "main.c" INCLUDE_DIRS ".")\n'
-        out["sdkconfig.defaults"] = f"CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_{b.mhz}=y\n"
+        out["sdkconfig.defaults"] = f"CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_{b.mhz}=y\n" + mcu_net.settings(d)
         out["src/main.c"] = idf(d, out)
     else:
         out["src/main.c"] = hal(d, b, out)
+    if (text := mcu_net.example(d)) is not None:
+        out["src/bench_secrets.example.h"] = text
     if b.family == "ESP":
         ini = mcu_idf.flash(d, b, out, ini)
     if mcu_logic.kept(d):
@@ -121,7 +124,7 @@ def arduino(d, b, out, parts=None):
             )
             init.extend(f"{obj}.set{method}({pin});" for method, pin in zip(methods, pins))
         if key == "TWAI":
-            mcu_idf.twai(head, init, *pins, hz)
+            mcu_idf.twai(head, init, *pins, hz, mcu_net.can_mode(d), any(k.get("bus") == "TWAI" for k in d.get("links", [])))
         elif key == "I2C":
             head.append("#include <Wire.h>")
             if c.get("target"):

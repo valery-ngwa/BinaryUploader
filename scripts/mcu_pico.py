@@ -375,6 +375,11 @@ pico_add_extra_outputs(bench)
         code.extend(diagnostics(d, token, symbol))
         init.append("stdio_init_all();")
         loop.insert(loop.index("user_loop();"), "bf_poll();")
+    elif any(k["bus"] == "USB" for k in d.get("links", [])):
+        out["CMakeLists.txt"] += "\npico_enable_stdio_uart(bench 0)\npico_enable_stdio_usb(bench 1)\n"
+        code.append("#include <stdio.h>")
+        init.append("stdio_init_all(); stdio_set_translate_crlf(&stdio_usb, false);")
+        code.append('#include "pico/stdio_usb.h"')
     if watchdog:
         init.append(f"watchdog_enable({watchdog},true);")
     import mcu_logic_c

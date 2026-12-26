@@ -8,6 +8,7 @@ from tkinter import filedialog, ttk
 
 import mcu_link as link
 import mcu_logic as logic
+import mcu_net
 import mcu_model as model
 import mcu_project
 import mcu_sim
@@ -40,6 +41,29 @@ def recorded(text):
     return out
 
 
+def recorded_packets(k, text):
+    """(ms, packet) of each line. A line is "120: speed 12 00", with the name of a message and its content."""
+    out, now = [], 0
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        time, mark, rest = line.partition(":")
+        if mark:
+            try:
+                now = int(time)
+            except ValueError:
+                raise ValueError(f"Line {n}: use a time, a colon and a message.") from None
+        value = mcu_sim.packet(k, rest if mark else line, f"Line {n}")
+        if not 0 <= now <= 600000 or (out and now < out[-1][0]):
+            raise ValueError(f"Line {n}: use rising times up to 600000 ms.")
+        out.append((now, value))
+        now += 100
+    if len(out) > LIMIT // 8:
+        raise ValueError(f"Use at most {LIMIT // 8} messages.")
+    return out
+
+
 def parsed(d, k, chunks):
     """Lines of the preview for bytes that one link receives. Rules and timers run too."""
     script = [(at, k["id"], data) for at, data in chunks]
@@ -47,6 +71,17 @@ def parsed(d, k, chunks):
     port = engine.ports[[x["id"] for x in d["links"]].index(k["id"])]
     # The simulator records nothing for skipped bytes, so the counters are part of the result.
     return engine.trace, dict(port.count)
+
+
+HINTS = {
+    "CAN": "Set the bus speed on the Buses page. Each message has an identifier and at most 8 bytes.",
+    "MQTT": "The board joins your Wi-Fi network and the broker. Both are named only in bench_secrets.h, never in the project.",
+    "HTTP server": "The board answers in your Wi-Fi network. Reading needs a token when you set one in bench_secrets.h, changing always does. The connection is not encrypted.",
+    "ESP-NOW": "Boards talk directly without a network. The other board needs the same messages and channel.",
+    "BLE": "A phone or computer finds the board by its name. Each message is one characteristic.",
+    "TCP": "One partner at a time. The Wi-Fi network is named only in bench_secrets.h, never in the project.",
+    "USB": "Uses the USB serial port of the board. Live diagnostics and text messages of rules need the same port, so they have to be off.",
+}
 
 
 class LinkWindow:
@@ -61,7 +96,7 @@ class LinkWindow:
         self.links = tree(page, columns, 4)
         self.links.panel.pack(fill="x")
         buttons_row(
-            page, ("Add...", lambda: LinkDialog(self, None)), ("Edit...", self.edit), ("Delete", self.delete), ("Supported combinations", self.matrix)
+            page, ("Add...", lambda: LinkDialog(self, None)), ("Edit...", self.edit), ("Delete", self.delete), ("Supported combinations", self.matrix), ("Networks and passwords", self.private)
         ).pack(anchor="w", pady=(8, 12))
         self.title = ttk.Label(page)
         self.title.pack(anchor="w", pady=(0, 4))
@@ -83,7 +118,7 @@ class LinkWindow:
         self.tabs.add(page, text="Offline test")
         ttk.Label(
             page, wraplength=1000,
-            text="Bytes that the selected protocol receives, one line for each moment: time in ms, a colon and the bytes. Nothing is sent to a board.",
+            text="What the selected protocol receives, one line for each moment: time in ms, a colon and the bytes. CAN and network protocols use the name of the message before its bytes or numbers. Nothing is sent to a board.",
         ).pack(anchor="w")
         self.bytes = text_box(self.ui, page, height=9)
         self.bytes.configure(state="normal")
@@ -105,7 +140,7 @@ class LinkWindow:
         found = [(level, text) for level, _, text in model.validate(d)]
         for i, k in enumerate(link.links(d)):
             mine = [t.partition(f"Protocol {k['name']}")[2].lstrip(":, ") for _, t in sorted(found, key=lambda x: x[0] != "Error") if t.startswith(f"Protocol {k['name']}")]
-            check = "CRC16" if link.modbus(k) else k["check"]
+            check = "CRC16" if link.modbus(k) else "from the driver" if link.packets(k) else k["check"]
             self.links.insert("", "end", iid=str(i), values=(k["name"], k["kind"], k["bus"], check, mine[0] if mine else "OK"))
         rows = self.links.get_children()
         if rows:
@@ -127,7 +162,7 @@ class LinkWindow:
         d, i = self.ui.data, self.index()
         self.items.delete(*self.items.get_children())
         if i is None:
-            self.title.configure(text="Add a protocol to a configured UART bus.")
+            self.title.configure(text="Add a protocol for a UART, CAN, USB or network connection.")
             return self.show_layout()
         k = link.links(d)[i]
         self.title.configure(text=("Registers of " if link.modbus(k) else "Messages of ") + k["name"])
@@ -139,7 +174,9 @@ class LinkWindow:
                 row = (x["name"], way, f"{x['table']} {x['address']}", f"{logic.label(d, x['var'])} ({kind})")
             else:
                 text = ", ".join(f"{f['name']} {f['type']} = " + (logic.label(d, f["var"]) if f["var"] else str(f["value"]) if x["send"] else "ignored") for f in x["fields"])
-                row = (x["name"], "sent by a rule" if x["send"] else "received", f"{x['code']} (0x{x['code']:02X})", text or "no fields")
+                way = "read by others" if x["send"] and k["kind"] == "HTTP server" else "sent by a rule" if x["send"] else "received"
+                code = mcu_net.path(x) if k["kind"] == "HTTP server" else link.topic(x) if k["kind"] == "MQTT" else f"{x['code']} (0x{x['code']:02X})"
+                row = (x["name"], way, code, text or "no fields")
             self.items.insert("", "end", iid=str(n), values=row)
         self.show_layout()
 
@@ -150,10 +187,17 @@ class LinkWindow:
             k = link.links(self.ui.data)[i]
             if link.modbus(k):
                 text = "Addresses count from 0 here. A device manual that writes 40001 means holding register 0."
+            elif k["kind"] in link.TEXT:
+                x = link.items(k)[int(chosen[0])]
+                text = "Text such as " + (", ".join(str(n + 1) for n in range(len(x["fields"]))) or "nothing") + ", one whole number for each field. The number type is not used."
+                if k["kind"] == "HTTP server":
+                    text += f" {'Read' if x['send'] else 'Change'} it with {'GET' if x['send'] else 'POST'} http://<address of the board>:{k['port']}{mcu_net.path(x)}. Changes need the token from bench_secrets.h."
             else:
                 x = link.items(k)[int(chosen[0])]
                 text = f"{link.length(k, x)} bytes: " + " | ".join(f"{name} {size}" for name, size in link.layout(k, x))
                 text += ". SLIP adds a mark before and after, and one byte for each C0 or DB inside." if k["kind"] == link.KINDS[1] else ""
+                if k["kind"] == "BLE":
+                    text += f"\nService {mcu_net.uuid_text(k)}, characteristic {mcu_net.uuid_text(k, x['code'])}. " + ("The phone turns on notifications." if x["send"] else "The phone writes it.")
         self.layout.configure(text=text)
 
     # ---- changes
@@ -207,6 +251,15 @@ class LinkWindow:
             own[at] = value
         return self.commit(d)
 
+    def private(self):
+        text = mcu_net.example(self.ui.data)
+        intro = (
+            "The names of networks, passwords and broker addresses are never stored in a project. An export contains the file "
+            "src/bench_secrets.example.h. Copy it to src/bench_secrets.h and enter your values there. Bench Flasher does not read that file. "
+            "Keep it out of version control. Without it the project builds, but the board stays offline.\n\n"
+        )
+        show_text(self.ui, "Networks and passwords", intro + (text or "This project needs no private values."))
+
     def matrix(self):
         rows = [f"{what}\n    {where}\n    {note}" for what, where, note in link.MATRIX]
         show_text(self.ui, "Supported combinations", "\n\n".join(rows))
@@ -218,7 +271,8 @@ class LinkWindow:
         if not k:
             return
         try:
-            chunks = recorded(self.bytes.get("1.0", "end"))
+            text = self.bytes.get("1.0", "end")
+            chunks = recorded_packets(k, text) if link.packets(k) else recorded(text)
             trace, count = parsed(self.ui.data, k, chunks)
         except ValueError as exc:
             return self.ui.error(exc)
@@ -247,16 +301,20 @@ class LinkWindow:
             data += link.checksum("CRC16", data)
         elif x["send"]:
             return self.ui.error("Choose a received message.")
+        elif link.packets(k):
+            zeros = b"\1" * k["sequence"] + bytes(link.length(k, x) - k["sequence"])
+            data = f"{x['name']} " + (", ".join("0" for _ in x["fields"]) if k["kind"] in link.TEXT else zeros.hex(" ").upper())
         else:
             data = address * k["addressed"] + bytes([x["code"]]) + b"\1" * k["sequence"] + bytes(sum(link.SIZE[f["type"]] for f in x["fields"]))
             data += link.checksum(k["check"], data)
             data = link.slip(data) if k["kind"] == link.KINDS[1] else link.starts(k) + data
         text = self.bytes.get("1.0", "end").strip()
         try:
-            at = recorded(text)[-1][0] + 100 if text else 100
+            at = (recorded_packets(k, text) if link.packets(k) else recorded(text))[-1][0] + 100 if text else 100
         except (ValueError, IndexError):
             at = 100
-        self.bytes.insert("end", f"{at}: {data.hex(' ').upper()}\n")
+        content = data if isinstance(data, str) else data.hex(" ").upper()
+        self.bytes.insert("end", f"{at}: {content}\n")
 
     def open(self):
         path = filedialog.askopenfilename(parent=self.win, filetypes=[("Recorded bytes", "*.txt"), ("All files", "*.*")])
@@ -265,7 +323,9 @@ class LinkWindow:
                 if Path(path).stat().st_size > 5 * LIMIT:
                     raise ValueError("The file is too large.")
                 text = Path(path).read_text(encoding="utf8")
-                recorded(text)
+                k = self.current()
+                if k and not link.packets(k):
+                    recorded(text)
             except (OSError, ValueError) as exc:
                 return self.ui.error(exc)
             self.bytes.delete("1.0", "end")
@@ -284,36 +344,70 @@ class LinkDialog:
     def __init__(self, owner, index):
         self.owner, self.ui, self.index = owner, owner.ui, index
         d = self.ui.data
-        buses = [b for b in d["buses"] if b.startswith("UART")]
-        if not buses:
+        kinds = [x for x in link.KINDS if link.carriers(d, x)]
+        if not kinds:
             return self.ui.error("Configure a UART on the Buses page first.")
-        self.k = k = link.links(d)[index] if index is not None else link.fresh(d)
+        self.k = k = link.links(d)[index] if index is not None else dict(link.fresh(d), kind=kinds[0])
+        if index is not None:  # The kind can change only while the messages keep their meaning.
+            group = lambda x: "Modbus" if x.startswith("Modbus") else x if x in link.PACKETS else ""
+            kinds = [x for x in link.KINDS if group(x) == group(k["kind"])]
         self.win = win = window(self.ui, "Protocol")
         body = ttk.Frame(win, padding=16)
         body.pack(fill="both", expand=True)
         footer(body, win, "Apply", self.accept)
         self.form = f = Form(body)
         f.frame.pack(fill="x")
-        f.add("name", "Name", k["name"])
-        kind = f.add("kind", "Kind", k["kind"], link.KINDS if index is None else [x for x in link.KINDS if x.startswith("Modbus") == link.modbus(k)])
-        f.add("bus", "Bus", k["bus"], buses)
-        f.add("direction", "RS485 direction pin", k["direction"], {"None": "", **names(d, "output")}, note="active while sending")
-        f.add("gap", "Pause that ends a frame", k["gap"], note="ms, about 4 for Modbus")
-        f.add("address", "Address", k["address"], note="1-247 for Modbus")
+        f.add("name", "Name", k["name"], note="shown to phones" if k["kind"] == "BLE" else "")
+        kind = f.add("kind", "Kind", k["kind"], kinds)
         kind.trace_add("write", lambda *_: self.more())
         self.slot = ttk.Frame(body)
         self.slot.pack(fill="x", pady=(8, 0))
+        self.hint = ttk.Label(body, wraplength=520, justify="left")
+        self.hint.pack(anchor="w", pady=(10, 0))
         self.more()
 
-    def more(self):
+    def more(self, bus=None):
         for w in self.slot.winfo_children():
             w.destroy()
-        k, kind = self.k, self.form.vars["kind"].get()
+        d, k, kind = self.ui.data, self.k, self.form.vars["kind"].get()
         self.extra = f = Form(self.slot)
         f.frame.pack(fill="x")
+        buses = link.carriers(d, kind)
+        bus = bus or (k["bus"] if k["bus"] in buses else next(iter(buses), ""))
+        chosen = f.add("bus", "Connection", bus, buses)
+        chosen.trace_add("write", lambda *_: self.more(chosen.get()))
+        self.hint.configure(text=HINTS.get(kind, HINTS.get(bus, "")))
+        order = lambda: f.add("order", "Byte order of numbers", k["order"], {"Low byte first": "Little", "High byte first": "Big"})
+        if kind == "CAN":
+            f.add("extended", "Long identifiers", k["extended"], note="29 instead of 11 bits")
+            f.add("listen", "Only listen", k["listen"], note="never disturbs the bus, not even with an acknowledge")
+            order()
+        elif kind == "MQTT":
+            f.add("stale", "Accept kept values", k["stale"], note="old values that the broker sends after a new connection")
+            f.add("retain", "Broker keeps sent values", k["retain"])
+        elif kind == "HTTP server":
+            f.add("port", "Port", k["port"] if self.index is not None else 80)
+        elif kind == "ESP-NOW":
+            f.add("peer", "Hardware address of the other board", k["peer"], note="such as 24:6F:28:01:02:03, empty for all")
+            f.add("channel", "Radio channel", k["channel"], note="1-13. A Wi-Fi network decides it otherwise")
+            order()
+        elif kind == "BLE":
+            f.add("secure", "Only paired devices", k["secure"])
+            order()
+        if kind in ("CAN", "ESP-NOW", "BLE"):
+            f.add("sequence", "Messages contain a number", k["sequence"], note="a repeated number is ignored")
+            f.add("window", "Ignore a repeat for", k["window"], note="ms, 0 always")
+        if kind in link.PACKETS:
+            return
+        if bus == "TCP":
+            f.add("peer", "Connect to", k["peer"], note="address such as 192.168.1.20, empty to wait for a partner")
+            f.add("port", "Port", k["port"])
+        elif bus != "USB":
+            f.add("direction", "RS485 direction pin", k["direction"], {"None": "", **names(d, "output")}, note="active while sending")
+        gap = 4 if kind.startswith("Modbus") and self.index is None and k["gap"] == link.LINK["gap"] else k["gap"]
+        f.add("gap", "Pause that ends a frame", gap, note="ms, about 4 for Modbus on a wire, more on a network")
+        f.add("address", "Address", k["address"], note="1-247 for Modbus")
         if kind.startswith("Modbus"):
-            if self.index is None and self.form.vars["gap"].get() == str(link.LINK["gap"]):
-                self.form.vars["gap"].set("4")
             if kind == link.KINDS[3]:
                 f.add("period", "Read all registers every", k["period"], note="ms")
                 f.add("timeout", "Wait for an answer", k["timeout"], note="ms")
@@ -323,7 +417,7 @@ class LinkDialog:
         if kind == link.KINDS[0]:
             f.add("start", "Start bytes", k["start"], note="one or two, such as AA 55")
         f.add("check", "Checksum", k["check"], link.CHECKS)
-        f.add("order", "Byte order of numbers", k["order"], {"Low byte first": "Little", "High byte first": "Big"})
+        order()
         f.add("sequence", "Frames contain a number", k["sequence"], note="a repeated number is ignored")
         f.add("window", "Ignore a repeat for", k["window"], note="ms, 0 always")
 
@@ -332,6 +426,9 @@ class LinkDialog:
             k = {**self.k, **self.form.get(), **self.extra.get()}
         except ValueError as exc:
             return self.ui.error(exc)
+        for key in ("direction", "sequence", "peer"):  # A hidden setting must not stay in force.
+            if key not in self.extra.vars:
+                k[key] = link.LINK[key]
         d = deepcopy(self.ui.data)
         own = d.setdefault("links", [])
         if self.index is None:
@@ -364,8 +461,14 @@ class MessageDialog:
         self.form = f = Form(body)
         f.frame.pack(fill="x")
         f.add("name", "Name", m["name"])
-        f.add("code", "Code", m["code"], note="0-255, tells messages apart")
-        f.add("send", "Sent by this board", m["send"], note="otherwise it is received")
+        if k["kind"] in link.TEXT:
+            what = "Topic" if k["kind"] == "MQTT" else "Path"
+            f.add("topic", what, m["topic"], note="such as home/lamp, empty for the name")
+        else:
+            f.add("code", "Identifier" if k["kind"] == "CAN" else "Code", m["code"], note="also as 0x1A0" if k["kind"] == "CAN" else "0-255, tells messages apart")
+            f.numbers.discard("code")
+        read = k["kind"] == "HTTP server"
+        f.add("send", "Others read it" if read else "Sent by this board", m["send"], note="otherwise they change it" if read else "otherwise it is received")
         box = ttk.LabelFrame(body, text="Fields in their order", padding=8)
         box.pack(fill="both", expand=True, pady=(12, 0))
         line = ttk.Frame(box)
@@ -450,8 +553,9 @@ class MessageDialog:
     def accept(self):
         try:
             m = {**self.m, **self.form.get()}
-        except ValueError as exc:
-            return self.ui.error(exc)
+            m["code"] = int(str(m["code"]).strip(), 0)
+        except ValueError:
+            return self.ui.error("Use a whole number as code, such as 12 or 0x0C.")
         if self.owner.put(self.index, "messages", self.at, m):
             self.win.destroy()
 

@@ -1,13 +1,18 @@
-"""Binary frames and Modbus RTU over a UART: settings, checks, C runtime and the same logic in Python.
+"""Protocols: binary frames, Modbus RTU, CAN and network messages. Settings, checks, C runtime and the same logic in Python.
 
 Ports follows C step by step. test_mcu_link.py feeds both the same bytes and compares every result.
 """
+
+import re
 
 import mcu_logic as logic
 import mcu_project
 from mcu_devices import BOARDS
 
-KINDS = ("Start bytes", "SLIP", "Modbus server", "Modbus client")
+KINDS = ("Start bytes", "SLIP", "Modbus server", "Modbus client", "CAN", "MQTT", "HTTP server", "ESP-NOW", "BLE")
+PACKETS = KINDS[4:]  # Arrive as a whole, from a driver or a network task.
+TEXT = ("MQTT", "HTTP server")  # Numbers as text, separated by commas.
+NETWORK = KINDS[5:]
 CHECKS = ("None", "Sum8", "CRC8", "CRC16")
 TYPES = ("u8", "i8", "u16", "i16", "u32", "i32")
 SIZE = dict(zip(TYPES, (1, 1, 2, 2, 4, 4)))
@@ -15,8 +20,9 @@ TABLES = ("Coil", "Discrete input", "Input register", "Holding register")
 LINK = dict(
     name="link", bus="", kind=KINDS[0], direction="", address=1, addressed=False, start="AA 55", check="CRC16",
     order="Little", sequence=False, window=0, gap=50, period=1000, timeout=200, retries=2,
+    peer="", port=4000, extended=False, listen=False, retain=False, stale=False, channel=1, secure=True,
 )
-MESSAGE = dict(name="message", code=1, send=False)
+MESSAGE = dict(name="message", code=1, send=False, topic="")
 FIELD = dict(name="value", type="u16", var="", value=0)
 REGISTER = dict(name="register", table=TABLES[3], address=0, type="u16", swap=False, var="", write=False)
 PAYLOAD, ITEMS, FIELDS = 64, 32, 16
@@ -24,10 +30,14 @@ MATRIX = [
     ("Framed serial and SLIP, UART or RS485", "Arduino, ESP-IDF, Pico SDK, STM32Cube with receive DMA", "Compiled and compared with the preview. Not tried on a board."),
     ("Modbus RTU server and client", "Arduino, ESP-IDF, Pico SDK, STM32Cube with receive DMA", "Compiled and compared with the preview. Not tried on a board."),
     ("Any of these with AVR C", "Not available", "The generated AVR C project has no serial receiver."),
-    ("Modbus TCP", "Not available", "Needs a network stack in the generated project."),
-    ("CAN and CAN FD messages", "Not available", "The CAN bus can be configured and read by the live test. Messages need your own code."),
-    ("MQTT, HTTP, BLE, ESP-NOW", "Not available", "Wireless settings are not part of the generated project."),
-    ("USB classes", "Not available", "Only the USB serial port of the board is used."),
+    ("CAN messages", "ESP32 boards with a TWAI bus, Uno R4 with the CAN port", "Compiled and compared with the preview. Not tried on a bus."),
+    ("Frames and Modbus RTU over TCP", "ESP32 boards, Arduino and ESP-IDF", "Compiled. Not tried on a network."),
+    ("Frames and Modbus RTU over the USB serial port", "Arduino boards with a USB serial port and Pico SDK, without live diagnostics", "Compiled. Not tried on a board."),
+    ("MQTT, HTTP server, ESP-NOW", "ESP32 boards, Arduino and ESP-IDF", "Compiled and compared with the preview. Not tried on a network."),
+    ("BLE", "ESP32 boards except ESP32-S2, Arduino and ESP-IDF", "Compiled and compared with the preview. Not tried with a phone."),
+    ("CAN FD, bit positions and scaling of CAN signals", "Not available", "Fields are whole bytes in their order."),
+    ("Modbus TCP, HTTP client, network on ESP8266, Uno R4 and Pico", "Not available", ""),
+    ("USB keyboard, mouse, storage and host", "Not available", "Only the serial port is used."),
 ]
 
 
@@ -37,6 +47,35 @@ def full(k):
 
 def modbus(k):
     return k["kind"].startswith("Modbus")
+
+
+def packets(k):
+    return k["kind"] in PACKETS
+
+
+def networked(k):
+    return k["kind"] in NETWORK or k["bus"] == "TCP"
+
+
+def carriers(d, kind):
+    """Buses that a kind of protocol can use in this project."""
+    b, fw = BOARDS[d["board"]], d["framework"]
+    if kind == "CAN":
+        return [x for x in d["buses"] if x == "TWAI"] + ["CAN"] * bool(d.get("ports", {}).get("can"))
+    if kind in NETWORK:
+        return [kind] if b.family == "ESP" and not (kind == "BLE" and d["board"].startswith("esp32-s2")) else []
+    out = [x for x in d["buses"] if x.startswith("UART")] if fw != "AVR C" else []
+    usb = fw == "Arduino" and b.family != "STM32" and "UART" not in d["buses"] or fw == "Pico SDK"
+    return out + ["TCP"] * (b.family == "ESP") + ["USB"] * bool(usb and not d["diagnostic"])
+
+
+def states(k):
+    """True when the board can tell whether the other side is there."""
+    return k["bus"] == "TCP" or packets(k) and k["kind"] != "ESP-NOW"
+
+
+def topic(m):
+    return m["topic"] or m["name"]
 
 
 def items(k):
@@ -81,6 +120,8 @@ def starts(k):
 
 def layout(k, m):
     """(name, size) of each part of a frame, before SLIP adds its marks."""
+    if packets(k):
+        return [("number", 1)] * k["sequence"] + [(f["name"], SIZE.get(f["type"], 1)) for f in m["fields"]]
     parts = [("start", len(starts(k)))] if starts(k) else []
     parts += [("address", 1)] * k["addressed"] + [("code", 1)] + [("number", 1)] * k["sequence"]
     parts += [(f["name"], SIZE.get(f["type"], 1)) for f in m["fields"]]
@@ -118,14 +159,31 @@ def validate(d, error, warn):
             error("", text + " needs a unique name with only letters, digits and underscores.")
         names.add(k["name"].upper())
         bus = d["buses"].get(k["bus"])
-        if bus is None or not k["bus"].startswith("UART"):
-            error("", text + " needs a configured UART bus.")
+        if k["kind"] not in KINDS:
+            error("", text + " has an unknown setting.")
+            continue
+        if k["bus"] not in carriers(d, k["kind"]):
+            what = "CAN bus" if k["kind"] == "CAN" else "UART bus" if k["bus"] not in ("TCP", "USB", *NETWORK) else ""
+            error("", f"{text} needs a configured {what}." if what else f"{text}: {k['bus']} is not available with this board and these settings.")
             continue
         if k["bus"] in buses:
             error("", f"{text}: {k['bus']} is already used by another protocol.")
         buses.add(k["bus"])
+        if packets(k):
+            _packets(d, k, text, listened, error, warn)
+            continue
+        if k["bus"] == "TCP":
+            if k["peer"] and not address(k["peer"]):
+                error("", text + " needs an address such as 192.168.1.20, or none to wait for a connection.")
+            if not 1 <= k["port"] <= 65535:
+                error("", text + " needs a port from 1 to 65535.")
+            warn("", text + " is neither encrypted nor protected by a password. Use it only in a network that you trust.")
+        if k["bus"] == "USB" and (logic.uses(d, "Send") or logic.uses(d, "Message")):
+            error("", text + " needs the USB serial port alone. Rules use it for text messages.")
+        if k["bus"] in ("TCP", "USB") and k["direction"]:
+            error("", text + " has a direction pin, which only a UART needs.")
         number = k["bus"][4:] or "0"
-        if fw == "STM32Cube" and not bus.get("dma"):
+        if fw == "STM32Cube" and bus and not bus.get("dma"):
             error("", f"{text} needs receive DMA for {k['bus']}.")
         if any(d.get("ports", {}).get(x) for x in (f"uart{number}_rx", f"uart{number}_tx", f"uart{number}_pdc", "uart_tx")):
             error("", f"{text}: turn off the DMA example of {k['bus']} on the Ports page.")
@@ -174,6 +232,87 @@ def validate(d, error, warn):
             _message(d, x, f"{text}, message {x['name']}", error)
 
 
+def address(text):
+    """Four bytes of an IPv4 address, or None."""
+    parts = text.split(".")
+    good = len(parts) == 4 and all(x.isascii() and x.isdigit() and len(x) < 4 and int(x) < 256 for x in parts)
+    return bytes(map(int, parts)) if good else None
+
+
+def hardware(text):
+    """Six bytes of a hardware address, or None. Nothing means everyone."""
+    if not text:
+        return b"\xff" * 6
+    return bytes.fromhex(text.replace(":", "")) if re.fullmatch(r"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", text) else None
+
+
+def _packets(d, k, text, listened, error, warn):
+    from mcu_model import valid_label
+
+    kind, own = k["kind"], items(k)
+    most = 16 if kind == "BLE" else ITEMS
+    if not 1 <= len(own) <= most:
+        error("", f"{text} needs 1 to {most} messages.")
+    labels = [x["name"].upper() for x in own]
+    if len(labels) != len(set(labels)) or not all(map(valid_label, labels)):
+        error("", text + " needs unique message or register names with only letters, digits and underscores.")
+    if k["order"] not in ("Little", "Big") or not 0 <= k["window"] <= 3600000:
+        error("", text + " has an unknown setting.")
+    if kind in TEXT and k["sequence"]:
+        error("", text + " sends numbers as text, so it cannot have a frame number.")
+    receive = [x for x in own if not x["send"]]
+    limit = (0x1FFFFFFF if k["extended"] else 0x7FF) if kind == "CAN" else 255
+    for group in (own,) if kind == "BLE" else (receive, [x for x in own if x["send"]] if kind == "HTTP server" else []):
+        for values, what in (([x["code"] for x in group], "code"), ([topic(x) for x in group] if kind in TEXT else [], "topic or path")):
+            if len(values) != len(set(values)):
+                error("", f"{text} has two {'' if kind == 'BLE' else 'received '}messages with the same {what}.")
+    for x in own:
+        _message(d, x, f"{text}, message {x['name']}", error, limit)
+        if kind == "CAN" and length(k, x) > 8:
+            error("", f"{text}, message {x['name']} has more than the 8 bytes of a CAN message.")
+        if kind == "BLE" and length(k, x) > 60:
+            error("", f"{text}, message {x['name']} has more than 60 bytes.")
+        if kind in TEXT and not re.fullmatch(r"[A-Za-z0-9_\-/.]{1,80}", topic(x)):
+            error("", f"{text}, message {x['name']} needs a topic or path of letters, digits and _ - / . only.")
+    if not k["sequence"] and kind in ("ESP-NOW", "CAN") and any(x.get("id") in listened for x in receive):
+        warn("", text + " has no frame number, so a message that arrives twice runs its rules twice.")
+    if kind == "CAN":
+        if k["listen"] and any(x["send"] for x in own):
+            error("", text + " only listens, so it cannot send.")
+        if k["listen"] and k["bus"] == "CAN":
+            error("", text + ": this board cannot only listen.")
+        warn("", text + " needs a CAN transceiver, and 120 ohm at both ends of the bus.")
+        return
+    if d["framework"] == "Arduino" and any(x["kind"] == "BLE" for x in links(d)) and any(x["kind"] in NETWORK[:3] for x in links(d)):
+        warn("", text + ": BLE and Wi-Fi together may not fit into the program memory. Build the project to find out.")
+    if kind == "ESP-NOW":
+        if hardware(k["peer"]) is None:
+            error("", text + " needs a hardware address such as 24:6F:28:01:02:03, or none for every board nearby.")
+        if not 1 <= k["channel"] <= 13:
+            error("", text + " needs a channel from 1 to 13.")
+        warn("", text + " is not encrypted. Any board nearby can imitate it.")
+    if kind == "BLE" and not k["secure"] and receive:
+        warn("", text + " can be changed by any phone nearby. Turn on pairing.")
+    if kind == "MQTT" and receive:
+        warn("", text + ": everyone who may write to these topics can change the variables. Limit this at the broker.")
+
+
+def restrictions(d, error):
+    """Settings of the project that do not work together with a network."""
+    found = [k for k in links(d) if networked(k)]
+    if not found:
+        return
+    if any(s["mode"] == "Light" for s in logic.sleeps(d)):
+        error("", f"Protocol {found[0]['name']} would lose its connection in light sleep. Use deep sleep or remove the sleep step.")
+    from mcu_sleep import chip
+
+    if any(k["kind"] != "BLE" for k in found):
+        second = {"esp32": {0, 2, 4, 12, 13, 14, 15, 25, 26, 27}, "esp32-c3": {5}, "esp32-c6": set()}.get(chip(d["board"]), set(range(11, 21)))
+        for p, c in d["pins"].items():
+            if c["mode"] == "ADC" and int("".join(filter(str.isdigit, p)) or -1) in second:
+                error(p, "The radio needs this ADC for itself. Choose a pin of ADC1.")
+
+
 def _variable(d, value, write, text, error):
     v = numeric(d, value)
     if v is None:
@@ -182,11 +321,11 @@ def _variable(d, value, write, text, error):
         error("", f"{text} would change {v['name']}, which is calculated or measured.")
 
 
-def _message(d, m, text, error):
+def _message(d, m, text, error, most=255):
     from mcu_model import valid_label
 
-    if not 0 <= m["code"] <= 255:
-        error("", text + " needs a code from 0 to 255.")
+    if not 0 <= m["code"] <= most:
+        error("", f"{text} needs a code from 0 to {most}.")
     if len(m["fields"]) > FIELDS or sum(SIZE.get(f["type"], 99) for f in m["fields"]) > PAYLOAD:
         return error("", f"{text} needs at most {FIELDS} known fields and {PAYLOAD} bytes.")
     names = [f["name"].upper() for f in m["fields"]]
@@ -272,6 +411,8 @@ def capacity(d):
     small = BOARDS[d["board"]].family.startswith("AVR")
     out = 16
     for k in links(d):
+        if packets(k):
+            continue
         out = max([out, (64 if small else 256) if modbus(k) else 0] + ([] if modbus(k) else [length(k, m) for m in items(k)]))
     return out
 
@@ -286,6 +427,8 @@ class Port:
         self.capacity = capacity(d)
         self.start, self.big = starts(k), k["order"] == "Big"
         self.data, self.waiting = b"", b""
+        self.arriving = []  # Whole packets as (code, data, kept by the broker).
+        self.up, self.was = True, False
         self.bad = self.escaped = False
         self.last = self.sent = self.number_at = self.asked = self.freed = self.tries = 0
         self.number = self.busy = None
@@ -307,6 +450,11 @@ class Port:
     def poll(self):
         if self.cycle is None:
             self.cycle = (self.engine.clock - self.k["period"]) % (1 << 32)
+        if packets(self.k):
+            got, self.arriving = self.arriving[:32], self.arriving[32:]
+            for x in got:
+                self.packet(*x)
+            return
         got, self.waiting = self.waiting[:256], self.waiting[256:]
         for b in got:
             self.last = self.engine.clock
@@ -328,6 +476,56 @@ class Port:
         elif quiet:
             self.note("bad", "incomplete frame")
             self.clear()
+
+    def change(self):
+        """Tell the rules about a new or lost connection."""
+        if self.up != self.was:
+            self.was = self.up
+            self.engine.linked(self.k["id"], self.up)
+
+    def packet(self, code, data, stale):
+        k = self.k
+        if stale and not k["stale"]:
+            return self.note("repeated", "value kept by the broker ignored")
+        m = next((m for m in self.items if not m["send"] and m["code"] == code), None)
+        if m is None:
+            return None if k["kind"] == "CAN" else self.note("bad", "unknown code")
+        number = None
+        if k["kind"] in TEXT:
+            parts = data.split(b",") if m["fields"] else []
+            good = len(parts) == len(m["fields"]) and all(re.fullmatch(rb" *-?[0-9]{1,10} *", x) for x in parts)
+            values = [int(x) for x in parts] if good else [1 << 40]
+            if not all(-(1 << 31) <= x < 1 << 31 for x in values):
+                return self.note("bad", "text without the expected numbers")
+        else:
+            if len(data) != length(k, m):
+                return self.note("bad", "wrong length")
+            if k["sequence"]:
+                number, data = data[0], data[1:]
+                if number == self.number and (not k["window"] or self.since(self.number_at) < k["window"]):
+                    return self.note("repeated", f"{m['name']} repeated, ignored")
+            values = []
+            for f in m["fields"]:
+                values.append(unpack(f["type"], data[: SIZE[f["type"]]], self.big))
+                data = data[SIZE[f["type"]] :]
+        for f, v in zip(m["fields"], values):
+            if v is None or f["var"] and not self.in_range(f["var"], v):
+                return self.note("rejected", f"{m['name']} rejected, {f['name']} is out of range")
+        if k["sequence"]:
+            self.number, self.number_at = number, self.engine.clock
+        self.note("good", f"{m['name']} " + ", ".join(f"{f['name']}={v}" for f, v in zip(m["fields"], values)))
+        for f, v in zip(m["fields"], values):
+            if f["var"]:
+                self.engine.set(f["var"], v)
+        self.engine.arrived(m["id"])
+
+    def body(self, m):
+        """What a packet message carries now, or None when a value is unknown or too large."""
+        values = [self.value(f["var"]) if f["var"] else f["value"] for f in m["fields"]]
+        if self.k["kind"] in TEXT:
+            return None if None in values else ",".join(map(str, values)).encode()
+        parts = [pack(f["type"], v, self.big) for f, v in zip(m["fields"], values)]
+        return None if None in parts else bytes([self.sent] * self.k["sequence"]) + b"".join(parts)
 
     def clear(self):
         self.data, self.bad, self.escaped = b"", False, False
@@ -429,6 +627,12 @@ class Port:
         if modbus(k):
             self.pending.add(index)
             return
+        if packets(k):
+            body = self.body(m)
+            if body is None or not self.up:
+                return self.note("unsent", f"{m['name']} not sent, " + ("a value is unknown or too large" if body is None else "there is no connection"))
+            self.sent = (self.sent + 1) & 255
+            return self.engine.transmit(k, body, m)
         body = bytes([k["address"]] * k["addressed"] + [m["code"]] + [self.sent] * k["sequence"])
         for f in m["fields"]:
             part = pack(f["type"], self.value(f["var"]) if f["var"] else f["value"], self.big)
@@ -932,8 +1136,123 @@ static void bf_master(uint8_t i, uint16_t n) {
 """
 
 
+PACKET_TYPE = "typedef struct { uint32_t code; uint16_t n; uint8_t stale, data[BF_PACKET]; } bf_packet_data;"
+PACKET = r"""
+/* Whole messages from CAN, a network or BLE. kind: 4 CAN, 5 MQTT, 6 HTTP, 7 ESP-NOW, 8 BLE */
+static uint8_t bf_digits(const uint8_t *p, uint16_t n, uint16_t *at, int32_t *v) {
+  int64_t x = 0;
+  uint8_t minus = 0, digits = 0;
+  while (*at < n && p[*at] == ' ') ++*at;
+  if (*at < n && p[*at] == '-') { minus = 1; ++*at; }
+  while (*at < n && p[*at] >= '0' && p[*at] <= '9') { if (++digits > 10) return 0; x = x * 10 + (p[(*at)++] - '0'); }
+  while (*at < n && p[*at] == ' ') ++*at;
+  if (minus) x = -x;
+  if (!digits || x > 2147483647LL || x < -2147483647LL - 1) return 0;
+  *v = (int32_t)x;
+  return 1;
+}
+static void bf_packet(uint8_t i, uint32_t code, const uint8_t *p, uint16_t n, uint8_t stale) {
+  const bf_link *l = &bf_links[i];
+  bf_port *s = &bf_ports[i];
+  const bf_message_type *m = &bf_messages[l->first];
+  int32_t v[BF_MOST];
+  uint16_t at = 0;
+  uint8_t k, number = 0;
+  if (stale && !(l->flags & 8)) { ++bench_links[i].repeated; return; }
+  for (k = 0; k < l->count && (m->send || m->code != code); ++k) ++m;
+  if (k == l->count) { if (l->kind != 4) ++bench_links[i].bad; return; } /* Other CAN messages are normal. */
+  if (l->kind == 5 || l->kind == 6) {
+    for (k = 0; k < m->count; ++k)
+      if (!bf_digits(p, n, &at, &v[k]) || (k + 1 < m->count ? at >= n || p[at++] != ',' : at != n)) { ++bench_links[i].bad; return; }
+  } else {
+    if (n != m->size + ((l->flags & 2) ? 1 : 0)) { ++bench_links[i].bad; return; }
+    if (l->flags & 2) {
+      number = *p++;
+      if (s->known && number == s->number && (!l->window || bf_clock - s->number_at < l->window)) { ++bench_links[i].repeated; return; }
+    }
+    for (k = 0; k < m->count; ++k) {
+      if (!bf_unpack(bf_fields[m->first + k].type, l->flags & 1, p, &v[k])) { ++bench_links[i].rejected; return; }
+      p += bf_sizes[bf_fields[m->first + k].type];
+    }
+  }
+  for (k = 0; k < m->count; ++k) /* Nothing changes unless every field is valid. */
+    if (bf_fields[m->first + k].variable != 255 && !bf_within(bf_fields[m->first + k].variable, v[k])) { ++bench_links[i].rejected; return; }
+  s->number = number; s->known = 1; s->number_at = bf_clock;
+  ++bench_links[i].good;
+  for (k = 0; k < m->count; ++k) if (bf_fields[m->first + k].variable != 255) bf_set(bf_fields[m->first + k].variable, v[k]);
+  if (m->rule != 255) bf_emit(0xff, m->rule, 0, 0);
+}
+/* Writes what a message carries now. 0xffff when a value is unknown or does not fit. */
+static uint16_t bf_body(uint8_t i, uint8_t index, uint8_t *out) {
+  const bf_link *l = &bf_links[i];
+  const bf_message_type *m = &bf_messages[l->first + index];
+  uint8_t text = l->kind == 5 || l->kind == 6, k;
+  uint16_t n = 0;
+  if (l->flags & 2) out[n++] = bf_ports[i].sent;
+  for (k = 0; k < m->count; ++k) {
+    const bf_field *f = &bf_fields[m->first + k];
+    int32_t v = f->value;
+    if (f->variable != 255) {
+      if (!bf_variables[f->variable].known) return 0xffff;
+      v = bf_variables[f->variable].value;
+    }
+    if (text) {
+      char digits[10];
+      uint8_t size = 0;
+      uint32_t x = v < 0 ? 0U - (uint32_t)v : (uint32_t)v;
+      if (k) out[n++] = ',';
+      if (v < 0) out[n++] = '-';
+      do digits[size++] = (char)('0' + x % 10); while (x /= 10);
+      while (size) out[n++] = (uint8_t)digits[--size];
+    } else {
+      if (!bf_pack(f->type, l->flags & 1, v, out + n)) return 0xffff;
+      n = (uint16_t)(n + bf_sizes[f->type]);
+    }
+  }
+  return n;
+}
+static void bf_transmit_packet(uint8_t i, uint8_t index) {
+  uint8_t body[BF_PACKET];
+  uint16_t n = bf_body(i, index, body);
+  if (n == 0xffff || !bf_packet_send(i, index, bf_messages[bf_links[i].first + index].code, body, n)) { ++bench_links[i].unsent; return; }
+  ++bf_ports[i].sent;
+}
+"""
+ARRIVE = r"""
+  if (bf_links[i].kind > 3) {
+    static bf_packet_data p;
+    uint8_t k;
+    for (k = 0; k < 32 && bf_packet_read(i, &p); ++k) bf_packet(i, p.code, p.data, p.n, p.stale);
+    return;
+  }"""
+
+
+def packet_size(d):
+    """Room for the largest whole message."""
+    kinds = {k["kind"] for k in links(d)}
+    return 200 if kinds & set(TEXT) else 68 if kinds & {"ESP-NOW", "BLE"} else 8
+
+
+def connections(d, rules):
+    """Rules that wait for a connection. rules maps (link ID, up) to the rule to start."""
+    if not rules:
+        return
+    table = ", ".join(f"{{{rules.get((k['id'], False), 255)}, {rules.get((k['id'], True), 255)}}}" for k in d["links"])
+    yield f"static const uint8_t bf_link_rules[BF_LINKS][2] = {{{table}}}; /* lost, connected */"
+    yield """static uint8_t bf_link_was[BF_LINKS];
+static void bf_link_change(uint8_t i) {
+  uint8_t up = bf_link_up(i) != 0;
+  if (up == bf_link_was[i]) return;
+  bf_link_was[i] = up;
+  if (bf_link_rules[i][up] != 255) bf_emit(0xff, bf_link_rules[i][up], 0, 0);
+}"""
+
+
 def poll(kinds):
     """bf_link_poll with only the parts that the project uses."""
+    whole_messages = ARRIVE if max(kinds) > 3 else ""
+    if min(kinds) > 3:
+        return "\nstatic void bf_link_poll(uint8_t i) {" + whole_messages + "\n}"
     slip_ = r"""
     if (l->kind == 1) {
       if (b == 0xc0) { if (s->n || s->bad) bf_framed(i); s->n = 0; s->bad = s->escaped = 0; continue; }
@@ -963,7 +1282,7 @@ static void bf_link_poll(uint8_t i) {
   const bf_link *l = &bf_links[i];
   bf_port *s = &bf_ports[i];
   uint16_t most;
-  uint8_t quiet;
+  uint8_t quiet;""" + whole_messages + r"""
   for (most = 0; most < 256; ++most) {
     int16_t b = bf_link_read(i);
     if (b < 0) break;
@@ -982,15 +1301,15 @@ def target(d, value):
     return key if kind == "message" else None
 
 
-def generate(d, variable, rules):
-    """C of all links. variable maps variable IDs to indexes, rules maps item IDs to the rule to start."""
+def generate(d, variable, rules, changes=None):
+    """C of all links. variable maps variable IDs to indexes, rules maps item IDs to the rule to start, changes see connections."""
     found = links(d)
     kinds = {KINDS.index(k["kind"]) for k in found}
     number = lambda key: variable[key] if key else 255
     rows, messages, fields, registers = [], [], [], []
     for k in found:
         s = (*starts(k), 0, 0)[:2]
-        flags = (k["order"] == "Big") + 2 * k["sequence"] + 4 * k["addressed"]
+        flags = (k["order"] == "Big") + 2 * k["sequence"] + 4 * k["addressed"] + 8 * k["stale"]
         first = len(registers if modbus(k) else messages)
         own = items(k)
         rows.append(
@@ -1009,7 +1328,11 @@ def generate(d, variable, rules):
             fields += [f"{{{TYPES.index(f['type'])}, {number(f['var'])}, {f['value']}L}}" for f in x["fields"]]
     most = max([len(m["fields"]) for k in found if not modbus(k) for m in items(k)] + [1])
     yield f"#include <string.h>\n#define BF_LINKS {len(found)}\n#define BF_BUFFER {capacity(d)}\n#define BF_MOST {most}"
-    head, tail = C.split("static bf_port", 1)
+    common = C
+    if min(kinds) > 3:  # Whole messages have the checksum of their driver.
+        a, b = common.index("static uint8_t bf_checksum"), common.index("static uint8_t bf_unpack")
+        common = common[:a] + common[b:]
+    head, tail = common.split("static bf_port", 1)
     yield head
     yield f"static const bf_link bf_links[BF_LINKS] = {{{', '.join(rows)}}};"
     yield "static bf_port" + tail
@@ -1019,17 +1342,25 @@ def generate(d, variable, rules):
         return head + f"}} {type_};\nstatic const {type_} {name}[{len(values)}] = {{{', '.join(values)}}};" + tail
 
     if messages:
-        text = table(FRAMES, "bf_field", "bf_fields", fields or ["{0, 255, 0L}"])
+        frames = FRAMES
+        if max(kinds) > 3:
+            frames = frames.replace("typedef struct { uint8_t code, send,", "typedef struct { uint32_t code; uint8_t send,")
+        if not kinds & {0, 1}:
+            frames = frames[: frames.index("static void bf_accept")]
+        text = table(frames, "bf_field", "bf_fields", fields or ["{0, 255, 0L}"])
         text = table(text, "bf_message_type", "bf_messages", messages)
         parts = [("static void bf_drop", "static void bf_framed", 0), ("static void bf_framed", "static void bf_transmit(", 1)]
         for start, end, kind in parts:
-            if kind not in kinds:
+            if kind not in kinds and kinds & {0, 1}:
                 a, b = text.index(start), text.index(end)
                 text = text[:a] + text[b:]
         yield text
+        if max(kinds) > 3:
+            yield PACKET
     if registers:
         yield table(MODBUS, "bf_register", "bf_registers", registers)
         yield from (text for kind, text in ((2, SERVER), (3, CLIENT)) if kind in kinds)
+    yield from connections(d, changes)
     yield poll(kinds)
 
 
@@ -1039,10 +1370,20 @@ def adapters(d, name, switch):
     reads, writes = [], []
     for k in links(d):
         bus = k["bus"]
+        if packets(k):
+            reads.append("return -1;")
+            writes.append("break;")
+            continue
         n = bus[4:] or "0"
         pin = mcu_project.ids(d)[k["direction"]][1] if k["direction"] else ""
-        if fw == "Arduino":
-            port = "Serial" + bus[4:]
+        if bus == "TCP":
+            read, write, wait = "return bf_tcp_read();", "bf_tcp_write(data, n);", ""
+        elif bus == "USB" and fw == "Pico SDK":
+            read = "{ int c = getchar_timeout_us(0); return c < 0 ? -1 : (int16_t)c; }"
+            write, wait = "while (n--) putchar_raw(*data++);", "stdio_flush();"
+            write, wait = f"{write} {wait}", ""
+        elif fw == "Arduino":
+            port = "Serial" + ("" if bus == "USB" else bus[4:])
             read, write, wait = f"return {port}.available() ? (int16_t){port}.read() : -1;", f"{port}.write(data, n);", f"{port}.flush();"
         elif fw == "ESP-IDF":
             port = "UART_NUM_" + n
