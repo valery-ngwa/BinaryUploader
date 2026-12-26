@@ -1,6 +1,6 @@
 {
-"version": "1.25.0",
-"date": "2026-12-25",
+"version": "1.26.0",
+"date": "2026-12-26",
 "results": {
 "esp32dev|Arduino|Smallest project|Catalogue": [
 "Pass",
@@ -119,6 +119,174 @@
 "No test board"
 ],
 "esp32dev|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -242,6 +410,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32dev|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32dev|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32dev|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32dev|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32dev|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -359,6 +695,174 @@
 "No test board"
 ],
 "esp32-s3-devkitc-1|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -482,6 +986,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s3-devkitc-1|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1-n8r8|ESP-IDF|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -602,6 +1274,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1-n8r8|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -719,6 +1559,174 @@
 "No test board"
 ],
 "esp32-s3-devkitc-1-n8r8|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n8r8|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -842,6 +1850,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1-n16|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -959,6 +2135,174 @@
 "No test board"
 ],
 "esp32-s3-devkitc-1-n16|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -1082,6 +2426,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1-n16r2|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -1199,6 +2711,174 @@
 "No test board"
 ],
 "esp32-s3-devkitc-1-n16r2|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r2|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -1322,6 +3002,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1-n16r8|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -1439,6 +3287,174 @@
 "No test board"
 ],
 "esp32-s3-devkitc-1-n16r8|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n16r8|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -1562,6 +3578,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-s3-devkitc-1-n32r8v|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -1679,6 +3863,174 @@
 "No test board"
 ],
 "esp32-s3-devkitc-1-n32r8v|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s3-devkitc-1-n32r8v|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -1802,6 +4154,174 @@
 "Blocked",
 "No test board"
 ],
+"uno|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"uno|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"uno|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"uno|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"uno|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "uno|AVR C|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -1919,6 +4439,174 @@
 "The board or framework does not offer this."
 ],
 "uno|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Stored variable|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|AVR C|Stored variable|Simulation": [
+"Pass",
+""
+],
+"uno|AVR C|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Knob|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Knob|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|AVR C|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno|AVR C|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"uno|AVR C|Light sleep|Generation": [
+"Pass",
+""
+],
+"uno|AVR C|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno|AVR C|Light sleep|Simulation": [
+"Pass",
+""
+],
+"uno|AVR C|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"uno|AVR C|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno|AVR C|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -2042,6 +4730,174 @@
 "Blocked",
 "No test board"
 ],
+"megaatmega2560|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"megaatmega2560|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "megaatmega2560|AVR C|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -2159,6 +5015,174 @@
 "The board or framework does not offer this."
 ],
 "megaatmega2560|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Stored variable|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|AVR C|Stored variable|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Knob|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Knob|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|AVR C|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"megaatmega2560|AVR C|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Light sleep|Generation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"megaatmega2560|AVR C|Light sleep|Simulation": [
+"Pass",
+""
+],
+"megaatmega2560|AVR C|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"megaatmega2560|AVR C|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"megaatmega2560|AVR C|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -2282,6 +5306,174 @@
 "Blocked",
 "No test board"
 ],
+"nanoatmega328|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nanoatmega328|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "nanoatmega328|AVR C|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -2399,6 +5591,174 @@
 "The board or framework does not offer this."
 ],
 "nanoatmega328|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Stored variable|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|AVR C|Stored variable|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Knob|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Knob|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|AVR C|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nanoatmega328|AVR C|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Light sleep|Generation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nanoatmega328|AVR C|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nanoatmega328|AVR C|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nanoatmega328|AVR C|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nanoatmega328|AVR C|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -2522,6 +5882,174 @@
 "Blocked",
 "No test board"
 ],
+"bluepill_f103c8|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"bluepill_f103c8|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "bluepill_f103c8|STM32Cube|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -2639,6 +6167,174 @@
 "The board or framework does not offer this."
 ],
 "bluepill_f103c8|STM32Cube|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Stored variable|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|STM32Cube|Stored variable|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Knob|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Knob|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|STM32Cube|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"bluepill_f103c8|STM32Cube|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Light sleep|Generation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"bluepill_f103c8|STM32Cube|Light sleep|Simulation": [
+"Pass",
+""
+],
+"bluepill_f103c8|STM32Cube|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"bluepill_f103c8|STM32Cube|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"bluepill_f103c8|STM32Cube|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -2762,6 +6458,174 @@
 "Blocked",
 "No test board"
 ],
+"blackpill_f401cc|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"blackpill_f401cc|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "blackpill_f401cc|STM32Cube|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -2879,6 +6743,174 @@
 "The board or framework does not offer this."
 ],
 "blackpill_f401cc|STM32Cube|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Stored variable|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|STM32Cube|Stored variable|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Knob|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Knob|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|STM32Cube|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"blackpill_f401cc|STM32Cube|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Light sleep|Generation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"blackpill_f401cc|STM32Cube|Light sleep|Simulation": [
+"Pass",
+""
+],
+"blackpill_f401cc|STM32Cube|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"blackpill_f401cc|STM32Cube|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"blackpill_f401cc|STM32Cube|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -3002,6 +7034,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-s2-saola-1|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s2-saola-1|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s2-saola-1|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s2-saola-1|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-s2-saola-1|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-s2-saola-1|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-s2-saola-1|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-s2-saola-1|ESP-IDF|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"esp32-s2-saola-1|ESP-IDF|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "esp32-c3-devkitm-1|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -3119,6 +7319,174 @@
 "No test board"
 ],
 "esp32-c3-devkitm-1|Arduino|Driver package|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|Arduino|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|Arduino|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|Arduino|BLE messages|Physical": [
 "Blocked",
 "No test board"
 ],
@@ -3242,6 +7610,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"esp32-c3-devkitm-1|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-c3-devkitm-1|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c3-devkitm-1|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c3-devkitm-1|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
+],
 "esp32-c6-devkitc-1|ESP-IDF|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -3361,6 +7897,174 @@
 "esp32-c6-devkitc-1|ESP-IDF|Driver package|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
+],
+"esp32-c6-devkitc-1|ESP-IDF|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Stored variable|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Stored variable|Simulation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Knob|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Knob|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Light sleep|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Light sleep|Simulation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|MQTT messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|MQTT messages|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|MQTT messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|MQTT messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c6-devkitc-1|ESP-IDF|MQTT messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|MQTT messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|HTTP server messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|HTTP server messages|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|HTTP server messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|HTTP server messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c6-devkitc-1|ESP-IDF|HTTP server messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|HTTP server messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|ESP-NOW messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|ESP-NOW messages|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|ESP-NOW messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|ESP-NOW messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c6-devkitc-1|ESP-IDF|ESP-NOW messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|ESP-NOW messages|Physical": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|BLE messages|Catalogue": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|BLE messages|Generation": [
+"Pass",
+""
+],
+"esp32-c6-devkitc-1|ESP-IDF|BLE messages|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|BLE messages|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"esp32-c6-devkitc-1|ESP-IDF|BLE messages|Programming": [
+"Blocked",
+"No test board"
+],
+"esp32-c6-devkitc-1|ESP-IDF|BLE messages|Physical": [
+"Blocked",
+"No test board"
 ],
 "nodemcuv2|Arduino|Smallest project|Catalogue": [
 "Pass",
@@ -3482,6 +8186,174 @@
 "Blocked",
 "No test board"
 ],
+"nodemcuv2|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nodemcuv2|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nodemcuv2|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nodemcuv2|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nodemcuv2|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nodemcuv2|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "leonardo|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -3601,6 +8473,174 @@
 "leonardo|Arduino|Driver package|Physical": [
 "Blocked",
 "No test board"
+],
+"leonardo|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"leonardo|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"leonardo|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"leonardo|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"leonardo|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"leonardo|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"leonardo|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
 ],
 "micro|Arduino|Smallest project|Catalogue": [
 "Pass",
@@ -3722,6 +8762,174 @@
 "Blocked",
 "No test board"
 ],
+"micro|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"micro|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"micro|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"micro|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"micro|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"micro|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"micro|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"micro|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"micro|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "pro16MHzatmega328|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -3842,6 +9050,174 @@
 "Blocked",
 "No test board"
 ],
+"pro16MHzatmega328|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pro16MHzatmega328|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "pro16MHzatmega328|AVR C|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -3959,6 +9335,174 @@
 "The board or framework does not offer this."
 ],
 "pro16MHzatmega328|AVR C|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Stored variable|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|AVR C|Stored variable|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Knob|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Knob|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|AVR C|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pro16MHzatmega328|AVR C|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Light sleep|Generation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pro16MHzatmega328|AVR C|Light sleep|Simulation": [
+"Pass",
+""
+],
+"pro16MHzatmega328|AVR C|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"pro16MHzatmega328|AVR C|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pro16MHzatmega328|AVR C|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -4082,6 +9626,174 @@
 "Blocked",
 "No test board"
 ],
+"uno_r4_minima|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno_r4_minima|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_r4_minima|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"uno_r4_minima|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_r4_minima|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_r4_minima|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "due|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -4201,6 +9913,174 @@
 "due|Arduino|Driver package|Physical": [
 "Blocked",
 "No test board"
+],
+"due|Arduino|Stored variable|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|Stored variable|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|Stored variable|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|Stored variable|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|Stored variable|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|Stored variable|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"due|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"due|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"due|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"due|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"due|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"due|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"due|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"due|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
 ],
 "nucleo_f072rb|Arduino|Smallest project|Catalogue": [
 "Pass",
@@ -4322,6 +10202,174 @@
 "Blocked",
 "No test board"
 ],
+"nucleo_f072rb|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_f072rb|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f072rb|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nucleo_f072rb|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f072rb|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f072rb|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "nucleo_f767zi|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -4441,6 +10489,174 @@
 "nucleo_f767zi|Arduino|Driver package|Physical": [
 "Blocked",
 "No test board"
+],
+"nucleo_f767zi|Arduino|Stored variable|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|Stored variable|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|Stored variable|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|Stored variable|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|Stored variable|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|Stored variable|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f767zi|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_f767zi|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_f767zi|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nucleo_f767zi|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_f767zi|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_f767zi|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
 ],
 "nucleo_g071rb|Arduino|Smallest project|Catalogue": [
 "Pass",
@@ -4562,6 +10778,174 @@
 "Blocked",
 "No test board"
 ],
+"nucleo_g071rb|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_g071rb|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_g071rb|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nucleo_g071rb|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_g071rb|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_g071rb|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "nucleo_h743zi|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -4681,6 +11065,174 @@
 "nucleo_h743zi|Arduino|Driver package|Physical": [
 "Blocked",
 "No test board"
+],
+"nucleo_h743zi|Arduino|Stored variable|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|Stored variable|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|Stored variable|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|Stored variable|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|Stored variable|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|Stored variable|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_h743zi|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_h743zi|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_h743zi|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nucleo_h743zi|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_h743zi|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_h743zi|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
 ],
 "nucleo_l476rg|Arduino|Smallest project|Catalogue": [
 "Pass",
@@ -4802,6 +11354,174 @@
 "Blocked",
 "No test board"
 ],
+"nucleo_l476rg|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"nucleo_l476rg|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"nucleo_l476rg|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"nucleo_l476rg|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"nucleo_l476rg|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"nucleo_l476rg|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "pico|Pico SDK|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -4919,6 +11639,174 @@
 "The board or framework does not offer this."
 ],
 "pico|Pico SDK|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Stored variable|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico|Pico SDK|Stored variable|Simulation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Knob|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Knob|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico|Pico SDK|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pico|Pico SDK|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"pico|Pico SDK|Light sleep|Generation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico|Pico SDK|Light sleep|Simulation": [
+"Pass",
+""
+],
+"pico|Pico SDK|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"pico|Pico SDK|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico|Pico SDK|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -5042,6 +11930,174 @@
 "Not applicable",
 "The board or framework does not offer this."
 ],
+"pico2|Pico SDK|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Stored variable|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico2|Pico SDK|Stored variable|Simulation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Knob|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Knob|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico2|Pico SDK|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"pico2|Pico SDK|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Light sleep|Generation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"pico2|Pico SDK|Light sleep|Simulation": [
+"Pass",
+""
+],
+"pico2|Pico SDK|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"pico2|Pico SDK|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"pico2|Pico SDK|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
 "uno_pic32|Arduino|Smallest project|Catalogue": [
 "Pass",
 ""
@@ -5159,6 +12215,174 @@
 "The board or framework does not offer this."
 ],
 "uno_pic32|Arduino|Driver package|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Stored variable|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Stored variable|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Stored variable|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Stored variable|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Stored variable|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Stored variable|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_pic32|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"uno_pic32|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"uno_pic32|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"uno_pic32|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"uno_pic32|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"uno_pic32|Arduino|BLE messages|Physical": [
 "Not applicable",
 "The board or framework does not offer this."
 ],
@@ -5281,33 +12505,201 @@
 "adafruit_feather_nrf52840|Arduino|Driver package|Physical": [
 "Blocked",
 "No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Stored variable|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Stored variable|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Stored variable|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Stored variable|Simulation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Stored variable|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Stored variable|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Knob|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Knob|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Knob|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Knob|Simulation": [
+"Not applicable",
+"Nothing to simulate"
+],
+"adafruit_feather_nrf52840|Arduino|Knob|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Knob|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Light sleep|Catalogue": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Light sleep|Generation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Light sleep|Compilation": [
+"Not run",
+"No recorded build of this feature for the board"
+],
+"adafruit_feather_nrf52840|Arduino|Light sleep|Simulation": [
+"Pass",
+""
+],
+"adafruit_feather_nrf52840|Arduino|Light sleep|Programming": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|Light sleep|Physical": [
+"Blocked",
+"No test board"
+],
+"adafruit_feather_nrf52840|Arduino|MQTT messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|MQTT messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|MQTT messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|MQTT messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|MQTT messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|MQTT messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|HTTP server messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|HTTP server messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|HTTP server messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|HTTP server messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|HTTP server messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|HTTP server messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|ESP-NOW messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|ESP-NOW messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|ESP-NOW messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|ESP-NOW messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|ESP-NOW messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|ESP-NOW messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|BLE messages|Catalogue": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|BLE messages|Generation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|BLE messages|Compilation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|BLE messages|Simulation": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|BLE messages|Programming": [
+"Not applicable",
+"The board or framework does not offer this."
+],
+"adafruit_feather_nrf52840|Arduino|BLE messages|Physical": [
+"Not applicable",
+"The board or framework does not offer this."
 ]
 },
 "speed": {
 "small": {
-"open": 0.3,
-"check": 0.4,
-"generate": 1.7,
-"wiring": 0.3,
-"simulate one minute": 26.2,
-"save": 0.6
+"open": 0.5,
+"check": 0.9,
+"generate": 3.8,
+"wiring": 0.6,
+"simulate one minute": 57.0,
+"save": 1.1
 },
 "medium": {
-"open": 0.3,
-"check": 1.0,
-"generate": 4.2,
-"wiring": 0.3,
-"simulate one minute": 150.6,
-"save": 0.7
+"open": 0.9,
+"check": 2.5,
+"generate": 10.4,
+"wiring": 0.7,
+"simulate one minute": 354.9,
+"save": 1.5
 },
 "large": {
-"open": 0.5,
-"check": 2.7,
-"generate": 8.7,
-"wiring": 0.3,
-"simulate one minute": 480.1,
-"save": 0.8
+"open": 1.3,
+"check": 6.9,
+"generate": 26.0,
+"wiring": 0.7,
+"simulate one minute": 1230.3,
+"save": 1.4
 }
 },
-"growth": 8612
+"growth": 10700
 }

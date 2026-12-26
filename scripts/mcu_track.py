@@ -329,6 +329,12 @@ def check(track, c):
     return Result(PASS if good else FAIL, f"The first time is {first[0]} ms.", first[0])
 
 
+def next_stop(track, after, name, what):
+    """The first moment after a time when a signal gets a value or a rule runs, like a breakpoint. None when it never does."""
+    ident, kind, value = check_target(track.d, name, what)
+    return next((r[0] for r in track.of(ident, kind) if r[0] > after and (value is None or r[3] == value)), None)
+
+
 def start_value(d, ident, kind):
     key = mcu_project.ids(d)[ident][1]
     if kind == "V":

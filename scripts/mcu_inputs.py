@@ -303,6 +303,71 @@ HELPERS = {
 }
 
 
+# ---- lines of a preview script
+
+CYCLE = (3, 2, 0, 1)  # The states of both contacts while an encoder turns up.
+EDGE_MS = 2
+
+
+def gesture(x, text, where):
+    """(what, number) for a line such as "turn 3", "press 5" or "touch 50". None when the text is something else."""
+    word, _, rest = text.partition(" ")
+    if word not in ("turn", "press", "release", "touch"):
+        return None
+    wanted = {"Encoder": ("turn",), "Keypad": ("press", "release")}.get(x["kind"], ("touch",))
+    rest = rest.strip()
+    try:
+        number = -1 if word == "touch" and rest == "none" else int(rest)
+        low, high = {"turn": (-1000, 1000), "touch": (-1 if rest == "none" else 0, 100)}.get(word, (1, x["rows"] * (len(x["pins"]) - x["rows"])))
+        if word not in wanted or not low <= number <= high:
+            raise ValueError
+    except ValueError:
+        example = {"Encoder": "turn 3 or turn -3", "Keypad": "press 5 and release 5"}.get(x["kind"], "touch 50 for the middle and touch none")
+        raise ValueError(f"{where}: use {example}.") from None
+    return word, number
+
+
+class Player:
+    """Turns gestures into contact levels, readings and pressed keys. put(pin, value) gives a pin its level or reading."""
+
+    def __init__(self, engine, d, put):
+        self.engine, self.put = engine, put
+        self.items = {key: (x, pins, limits) for key, x, pins, limits, _ in engine.controls.items}
+        self.edges, self.phase, self.free = {}, {}, {}
+
+    def rest(self, key):
+        """Readings of untouched pads. Only for a script that touches them."""
+        _, pins, limits = self.items[key]
+        for p, (press, _, _) in zip(pins, limits):
+            self.put(p, max(1000, 8 * press))
+
+    def play(self, key, what, number, now):
+        x, pins, limits = self.items[key]
+        if what in ("press", "release"):
+            (self.engine.keys.add if what == "press" else self.engine.keys.discard)((key, number))
+        elif what == "turn":
+            at = max(now, self.free.get(key, 0))
+            for _ in range(abs(number) * x["pulses"]):
+                self.phase[key] = (self.phase.get(key, 0) + (1 if number > 0 else -1)) % 4
+                state = CYCLE[self.phase[key]]
+                self.edges.setdefault(at, []).extend(zip(pins, (state & 1, state >> 1)))
+                at += EDGE_MS
+            self.free[key] = at
+        else:
+            n = len(pins)
+            place = number / 100 * (n if x["kind"] == "Wheel" else n - 1)
+            for i, (p, (press, _, rising)) in enumerate(zip(pins, limits)):
+                away = abs(place - i)
+                if x["kind"] == "Wheel":
+                    away = min(away, n - away)
+                strength = round(4 * press * max(0, 1 - away)) if number >= 0 else 0
+                self.put(p, max(1000, 8 * press) + (strength if rising else -strength))
+
+    def poll(self, now):
+        for p, level in self.edges.pop(now, ()):
+            self.put(p, level)
+
+
 # ---- the same in Python
 
 

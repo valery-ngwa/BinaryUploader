@@ -5,7 +5,7 @@ import tkinter as tk
 from bisect import bisect_left, bisect_right
 from copy import deepcopy
 from pathlib import Path
-from tkinter import filedialog, ttk
+from tkinter import filedialog, simpledialog, ttk
 
 import mcu_history as history
 import mcu_logic as logic
@@ -227,6 +227,7 @@ class InspectWindow:
     # ---- timeline
 
     def make_timeline(self):
+        self.stop_text = ""
         page = ttk.Frame(self.tabs, padding=10)
         self.tabs.add(page, text="Timeline")
         bar = ttk.Frame(page)
@@ -244,7 +245,7 @@ class InspectWindow:
         move.pack(fill="x", pady=8)
         for text, fn in (
             ("Previous event", lambda: self.timeline.step(-1)), ("Next event", lambda: self.timeline.step(1)),
-            ("Next of selected", self.next_of), ("Set marker", lambda: self.timeline.mark()),
+            ("Next of selected", self.next_of), ("Run to...", self.run_to), ("Set marker", lambda: self.timeline.mark()),
             ("Zoom in", lambda: self.timeline.zoom(0.5)), ("Zoom out", lambda: self.timeline.zoom(2)),
             ("Hide selected", self.hide), ("Show all", self.show_all),
         ):
@@ -387,6 +388,27 @@ class InspectWindow:
             return self.ui.error("Select a signal in the table first.")
         if not self.timeline.step(1, self.timeline.times[key]):
             self.ui.app.status.configure(text="There is no later change of this signal.")
+
+    def run_to(self):
+        """Go to the next moment when a condition becomes true, like a breakpoint."""
+        if not self.track:
+            return self.ui.error("Run a scenario or open a recording first.")
+        text = simpledialog.askstring(
+            "Run to", "Signal, variable or rule, and its value, such as LAMP on, temperature 40 or a rule name.\nWithout a value every change counts.",
+            initialvalue=self.stop_text, parent=self.win,
+        )
+        if not text or not text.strip():
+            return
+        self.stop_text = text.strip()
+        name, _, what = self.stop_text.partition(" ")
+        try:
+            at = track.next_stop(self.track, self.timeline.cursor, name, what.strip())
+        except ValueError as exc:
+            return self.ui.error(exc)
+        if at is None:
+            self.ui.app.status.configure(text=f"{self.stop_text} does not happen after the cursor.")
+        else:
+            self.timeline.go(at)
 
     def hide(self):
         key = self.selected()

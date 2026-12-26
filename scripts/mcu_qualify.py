@@ -20,6 +20,8 @@ import mcu_compat
 import mcu_debug
 import mcu_driver
 import mcu_expr
+import mcu_keep
+import mcu_link
 import mcu_logic as logic
 import mcu_measure
 import mcu_model as model
@@ -92,7 +94,47 @@ def packaged(board, fw):
     return mcu_project.fill_ids(d)
 
 
-FEATURES = {"Smallest project": minimal, "Rules and variables": rules, "Calculated variables": calculated, "Sensor measurement": measured, "Driver package": packaged}
+def stored(board, fw):
+    d = rules(board, fw)
+    d["variables"][0]["keep"] = True
+    return d if mcu_keep.supported(d) and not _errors(d) else None
+
+
+def knob(board, fw):
+    d = minimal(board, fw)
+    b = BOARDS[board]
+    for label in ("KNOB_A", "KNOB_B"):
+        d = next(filter(None, (accepted(d, p, "Input", label=label) for p in b.pins if p not in b.reserved and p not in d["pins"])), None)
+        if d is None:
+            return None
+    pins = [c["id"] for c in d["pins"].values() if c["mode"] == "Input"]
+    d["variables"] = [dict(logic.fresh_variable(d, "level"), input=dict(kind="Encoder", pins=pins))]
+    return mcu_project.fill_ids(d)
+
+
+def sleeping(board, fw):
+    d = rules(board, fw)
+    d["rules"][0]["then"].append(dict(do="Sleep", ms=1000))
+    return d if not _errors(d) else None
+
+
+def _messages(kind):
+    def make(board, fw):
+        d = minimal(board, fw)
+        if kind not in mcu_link.carriers(d, kind):
+            return None
+        d["variables"] = [dict(logic.fresh_variable(d, "speed"), high=200)]
+        field = dict(name="speed", type="u8", var=d["variables"][0]["id"])
+        d["links"] = [dict(mcu_link.fresh(d), name="net", kind=kind, bus=kind, start="", check="None", messages=[dict(name="set", code=1, fields=[field])])]
+        return mcu_project.fill_ids(d)
+
+    return make
+
+
+FEATURES = {"Smallest project": minimal, "Rules and variables": rules, "Calculated variables": calculated, "Sensor measurement": measured, "Driver package": packaged, "Stored variable": stored, "Knob": knob, "Light sleep": sleeping, **{x + " messages": _messages(x) for x in mcu_link.NETWORK}}
+
+
+UNSIMULATED = {"Driver package", "Knob", *(x + " messages" for x in mcu_link.NETWORK)}  # Without input nothing happens. The other tests simulate them.
 
 
 def play(engine, ms, step=10):
@@ -129,7 +171,7 @@ def inventory(boards=None):
                 found = mcu_compat.EVIDENCE.get(f"{board}|{fw}")
                 # The recorded builds are of one sample, which has no rules.
                 out[keys["Compilation"]] = (PASS, f"Recorded sample build of {found['date']}") if found and feature == "Smallest project" else (NOT_RUN, "No recorded build of this feature for the board")
-                if logic.used(d) and feature != "Driver package":
+                if logic.used(d) and feature not in UNSIMULATED:
                     try:
                         engine = mcu_sim.Engine(d)
                         engine.readings = {p: 500 for p in engine.analog.values()}

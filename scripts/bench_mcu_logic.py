@@ -16,7 +16,7 @@ import mcu_pwm
 import mcu_sim
 import mcu_sleep
 import mcu_tasks
-from bench_mcu_dialogs import fill, text_box, tree, window
+from bench_mcu_dialogs import fill, show_text, text_box, tree, window
 
 
 class Form:
@@ -691,6 +691,24 @@ def first(table):
     return next(iter(table.values()), "")
 
 
+def starting_step(d, do):
+    """A new step with something to act on. Raises ValueError when the project has nothing for it."""
+    step = dict(do=do)
+    sources = dict(Output="output", Pulse="output", PWM="pwm", Variable="number", Cancel="rule")
+    missing = dict(
+        Call="There is no function yet. Make a rule with the trigger Function first.",
+        Transmit="There is no message to send yet. Add one under Protocols first.",
+    )
+    if do == "Check":
+        step["when"] = None
+    elif do in ("Call", "Transmit", *sources):
+        table = functions(d) if do == "Call" else frames(d, True) if do == "Transmit" else names(d, sources[do])
+        if not table:
+            raise ValueError(missing.get(do, f"There is nothing to choose for {do} yet. Configure it first."))
+        step["target"] = first(table)
+    return step
+
+
 class StepDialog:
     """Edit one step. result is None unless accepted."""
 
@@ -1117,26 +1135,10 @@ class RuleDialog:
         return found[0] if found else None
 
     def add_step(self):
-        do = self.new_step.get()
-        step = dict(do=do)
-        if do == "Check":
-            step["when"] = None
-        sources = dict(Output="output", Pulse="output", PWM="pwm", Variable="number", Cancel="rule")
-        if do == "Call":
-            table = functions(self.d)
-            if not table:
-                return self.ui.error("There is no function yet. Make a rule with the trigger Function first.")
-            step["target"] = first(table)
-        if do == "Transmit":
-            table = frames(self.d, True)
-            if not table:
-                return self.ui.error("There is no message to send yet. Add one under Protocols first.")
-            step["target"] = first(table)
-        if do in sources:
-            table = names(self.d, sources[do])
-            if not table:
-                return self.ui.error(f"There is nothing to choose for {do} yet. Configure it first.")
-            step["target"] = first(table)
+        try:
+            step = starting_step(self.d, self.new_step.get())
+        except ValueError as exc:
+            return self.ui.error(exc)
         result = self.ask(step)
         if result:
             at = self.selected()
@@ -1396,6 +1398,20 @@ class TaskDialog:
         self.win.destroy()
 
 
+BRANCH_TITLES = {v: k for k, v in BRANCH_NAMES.items()}
+DRAW_HELP = """Drag a step from the list on the left to the place where it belongs. Drag a box to move it.
+
+The same with the keyboard, when the diagram has the focus:
+Left, Right          choose a box
+Up, Down             choose another branch
+Ctrl+Left, Ctrl+Right  move the chosen step
+Insert               add the step chosen in the list after the chosen box
+Enter                edit the chosen box
+Delete               remove the chosen step
+
+Every change can be undone with Ctrl+Z in the main window."""
+
+
 class LogicWindow:
     """Rules, variables and the offline preview of one project."""
 
@@ -1468,10 +1484,24 @@ class LogicWindow:
         self.drawn = ttk.Combobox(line, state="readonly", width=30)
         self.drawn.pack(side="left", padx=8)
         self.drawn.bind("<<ComboboxSelected>>", lambda event: self.draw_choice())
-        ttk.Label(line, text="Double-click a box to edit it.").pack(side="left")
+        ttk.Button(line, text="New rule...", command=lambda: self.edit_drawn(new=True)).pack(side="left")
+        ttk.Button(line, text="Keys", command=lambda: show_text(self.ui, "Diagram", DRAW_HELP)).pack(side="left", padx=6)
+        self.drop_hint = ttk.Label(line, text="Drag a step into the diagram, or a box to a new place. Double-click edits.")
+        self.drop_hint.pack(side="left", padx=6)
         pal = self.ui.app.palette
         frame = ttk.Frame(page)
         frame.pack(fill="both", expand=True)
+        side = ttk.Frame(frame)
+        side.pack(side="left", fill="y", padx=(0, 8))
+        self.palette = p = tk.Listbox(
+            side, exportselection=False, width=13, background=pal["field"], foreground=pal["text"], relief="flat",
+            highlightthickness=1, highlightbackground=pal["border"], highlightcolor=pal["accent"],
+        )
+        p.insert("end", *logic.STEPS)
+        p.selection_set(0)
+        p.pack(fill="both", expand=True)
+        p.bind("<ButtonPress-1>", self.pick_new, add="+")
+        p.bind("<Return>", lambda event: self.insert_step())
         self.diagram = c = tk.Canvas(frame, background=pal["field"], highlightthickness=0)
         across = ttk.Scrollbar(frame, orient="horizontal", command=c.xview)
         down = ttk.Scrollbar(frame, command=c.yview)
@@ -1479,12 +1509,26 @@ class LogicWindow:
         across.pack(side="bottom", fill="x")
         down.pack(side="right", fill="y")
         c.pack(fill="both", expand=True)
+        c.configure(takefocus=1, highlightthickness=1, highlightbackground=pal["border"], highlightcolor=pal["accent"])
         c.bind("<Double-1>", self.open_box)
+        c.bind("<ButtonPress-1>", self.pick_box)
+        for w in (c, p):
+            w.bind("<B1-Motion>", self.drag)
+            w.bind("<ButtonRelease-1>", self.drop, add="+")
+        self.dragged = self.marked = None  # What the mouse carries, and the selected box as (branch, index).
+        self.slots = []
+        self.shown_rule = None
+        for key, fn in (
+            ("<Left>", lambda: self.walk(-1)), ("<Right>", lambda: self.walk(1)), ("<Up>", lambda: self.climb(-1)), ("<Down>", lambda: self.climb(1)),
+            ("<Control-Left>", lambda: self.nudge(-1)), ("<Control-Right>", lambda: self.nudge(1)), ("<Delete>", self.delete_step),
+            ("<Return>", lambda: self.edit_drawn(self.marked)), ("<Insert>", self.insert_step),
+        ):
+            c.bind(key, lambda event, fn=fn: (fn(), "break")[1])
 
     def draw_choice(self):
         """The diagram and the table show the same selected rule."""
-        self.query.set("")
         key = self.ui.data["rules"][self.drawn.current()]["id"]
+        self.query.set("")  # This redraws with the old selection.
         self.rules.selection_set(key)
         self.rules.see(key)
         self.draw_rule()
@@ -1498,10 +1542,15 @@ class LogicWindow:
         i = self.index("rules", self.rules)
         if i is None and items:
             i = 0
+        self.slots = []
         if i is None:
             self.drawn.set("")
+            self.shown_rule = None
+            c.create_text(20, 20, anchor="nw", text="Choose New rule... to start.", fill=pal["text"])
             return
         self.drawn.current(i)
+        if self.shown_rule != items[i]["id"]:
+            self.marked = None
         self.shown_rule = items[i]["id"]
         nodes, links = logic.diagram(d, items[i])
         width, high, gap, step = 200, 46, 50, 72
@@ -1522,27 +1571,184 @@ class LogicWindow:
         for n in nodes:
             x, y = place(n)
             outline = pal["accent"] if n["kind"] in ("trigger", "condition") else pal["border"]
-            box = c.create_rectangle(x, y, x + width, y + high, fill=pal["bg"], outline=outline, width=2)
+            chosen = n["at"] == self.marked
+            box = c.create_rectangle(x, y, x + width, y + high, fill=pal["bg"], outline=pal["text"] if chosen else outline, width=4 if chosen else 2)
             text = c.create_text(
                 x + width / 2, y + high / 2, text=n["text"], width=width - 12, fill=pal["text"], font=("Segoe UI", 9)
             )
             self.boxes[box] = self.boxes[text] = n["at"]
             while c.bbox(text)[3] - c.bbox(text)[1] > high - 4 and len(c.itemcget(text, "text")) > 8:
                 c.itemconfigure(text, text=c.itemcget(text, "text").rstrip(".")[:-4].rstrip() + "...")
+        # Places where a step can be dropped: before, between and after the steps of each branch.
+        r = items[i]
+        rows = {n["at"][0]: n["row"] for n in nodes if n["kind"] == "step"}
+        base = 2 if r.get("when") else 1
+        free = max([n["row"] for n in nodes if n["kind"] == "step"], default=-1) + 1
+        checked = any(s["do"] == "Check" for b in logic.BRANCHES for s in r.get(b, []))
+        for branch in logic.BRANCHES:
+            if branch not in rows:
+                if branch != "then" and not (r.get("when") or checked):
+                    continue
+                x, y = place(dict(column=base, row=free))
+                c.create_rectangle(x, y, x + width, y + high, outline=pal["muted"], dash=(4, 4))
+                c.create_text(x + width / 2, y + high / 2, text=BRANCH_TITLES[branch] + ": drop a step here", fill=pal["muted"], font=("Segoe UI", 9), width=width - 12)
+                self.slots.append((branch, 0, x + width / 2, y))
+                free += 1
+                continue
+            for k in range(len(r[branch]) + 1):
+                x, y = place(dict(column=base + k, row=rows[branch]))
+                self.slots.append((branch, k, x - gap / 2, y))
         left, top, right, bottom = c.bbox("all")
+        right = max([right, *(x + gap for _, _, x, _ in self.slots)])  # The last place has to be reachable.
         c.configure(scrollregion=(0, 0, right + 20, bottom + 20))
 
+    def rule_shown(self):
+        return next((r for r in self.ui.data.get("rules", []) if r["id"] == self.shown_rule), None)
+
+    def box_at(self, event):
+        c = self.diagram
+        x, y = c.canvasx(event.x_root - c.winfo_rootx()), c.canvasy(event.y_root - c.winfo_rooty())
+        return next((self.boxes[i] for i in reversed(c.find_overlapping(x, y, x, y)) if i in self.boxes), None)
+
+    def slot_at(self, event):
+        """The nearest place for a step, or None outside the diagram."""
+        c = self.diagram
+        x, y = event.x_root - c.winfo_rootx(), event.y_root - c.winfo_rooty()
+        if not self.slots or not (0 <= x < c.winfo_width() and 0 <= y < c.winfo_height()):
+            return None
+        x, y = c.canvasx(x), c.canvasy(y)
+        return min(self.slots, key=lambda s: (abs(s[3] + 23 - y) // 36, abs(s[2] - x)))
+
+    def pick_new(self, event):
+        self.dragged = ("new", logic.STEPS[self.palette.nearest(event.y)], event.x_root, event.y_root)
+
+    def pick_box(self, event):
+        self.diagram.focus_set()
+        at = self.box_at(event)
+        self.marked = at
+        self.dragged = ("move", at, event.x_root, event.y_root) if at and at[0] in logic.BRANCHES else None
+        self.draw_rule()
+
+    def drag(self, event):
+        c = self.diagram
+        c.delete("drop")
+        if not self.dragged or abs(event.x_root - self.dragged[2]) + abs(event.y_root - self.dragged[3]) < 8:
+            return "break"
+        x, y = event.x_root - c.winfo_rootx(), event.y_root - c.winfo_rooty()
+        for value, size, scroll in ((x, c.winfo_width(), c.xview_scroll), (y, c.winfo_height(), c.yview_scroll)):  # Reach places outside the view.
+            if -30 < value < 30 or size - 30 < value < size + 30:
+                scroll(-1 if value < 30 else 1, "units")
+        slot = self.slot_at(event)
+        if slot:
+            branch, k, x, y = slot
+            c.create_line(x, y - 6, x, y + 52, fill=self.ui.app.palette["accent"], width=5, tags="drop")
+        self.drop_hint.configure(text=f"{BRANCH_TITLES[slot[0]]}, place {slot[1] + 1}" if slot else "Release here to cancel.")
+        return "break"
+
+    def drop(self, event):
+        found, self.dragged = self.dragged, None
+        self.diagram.delete("drop")
+        self.drop_hint.configure(text="Drag a step into the diagram, or a box to a new place. Double-click edits.")
+        if not found or abs(event.x_root - found[2]) + abs(event.y_root - found[3]) < 8:
+            return
+        slot = self.slot_at(event)
+        if slot:
+            self.insert_step(slot[:2], found[1]) if found[0] == "new" else self.move_step(found[1], slot[:2])
+
+    def change_rule(self, change, mark):
+        """Apply a change to the shown rule as one undo step. True when it was accepted."""
+        d = deepcopy(self.ui.data)
+        r = next(r for r in d["rules"] if r["id"] == self.shown_rule)
+        for branch in logic.BRANCHES:
+            r.setdefault(branch, [])
+        change(r)
+        try:
+            logic.check(d)
+        except ValueError as exc:
+            self.ui.error(exc)
+            return False
+        issues = new_errors(self.ui.data, d)
+        if issues:
+            self.ui.error("\n".join(issues))
+            return False
+        self.marked = mark
+        self.ui.commit(d)
+        self.draw_rule()
+        return True
+
+    def insert_step(self, at=None, do=None):
+        r = self.rule_shown()
+        if not r:
+            return self.ui.error("Choose New rule... first.")
+        if at is None:  # From the keyboard: after the selected box.
+            at = (self.marked[0], self.marked[1] + 1) if self.marked and self.marked[0] in logic.BRANCHES else ("then", len(r.get("then", [])))
+        try:
+            step = starting_step(self.ui.data, do or self.palette.get("active"))
+        except ValueError as exc:
+            return self.ui.error(exc)
+        dialog = (CheckDialog if step["do"] == "Check" else StepDialog)(self, self.ui.data, step)
+        self.win.wait_window(dialog.win)
+        if dialog.result:
+            self.change_rule(lambda r: r[at[0]].insert(at[1], dialog.result), at)
+
+    def move_step(self, a, b):
+        """Move the step at a to the gap b, both as (branch, index)."""
+        to = (b[0], b[1] - (a[0] == b[0] and b[1] > a[1]))
+        if to != a:
+            self.change_rule(lambda r: r[to[0]].insert(to[1], r[a[0]].pop(a[1])), to)
+
+    def delete_step(self):
+        at = self.marked
+        if at and at[0] in logic.BRANCHES:
+            left = len(self.rule_shown()[at[0]]) - 1
+            self.change_rule(lambda r: r[at[0]].pop(at[1]), (at[0], min(at[1], left - 1)) if left else ("trigger", 0))
+
+    def nudge(self, by):
+        at = self.marked
+        if at and at[0] in logic.BRANCHES and 0 <= at[1] + by < len(self.rule_shown()[at[0]]):
+            self.move_step(at, (at[0], at[1] + by + (by > 0)))
+
+    def lanes(self):
+        r = self.rule_shown()
+        if not r:
+            return []
+        head = [("trigger", 0)] + [("when", 0)] * bool(r.get("when"))
+        found = [[(b, i) for i in range(len(r.get(b, [])))] for b in logic.BRANCHES]
+        return [head + found[0]] + [x for x in found[1:] if x]
+
+    def walk(self, by):
+        for lane in self.lanes():
+            if self.marked in lane:
+                self.marked = lane[max(0, min(len(lane) - 1, lane.index(self.marked) + by))]
+                break
+        else:
+            self.marked = ("trigger", 0)
+        self.draw_rule()
+
+    def climb(self, by):
+        lanes = self.lanes()
+        here = next((i for i, lane in enumerate(lanes) if self.marked in lane), 0)
+        to = max(0, min(len(lanes) - 1, here + by))
+        if lanes and to != here:
+            self.marked = lanes[to][0]
+            self.draw_rule()
+
+    def edit_drawn(self, at=None, new=False):
+        rule = None if new else self.rule_shown()
+        if new:
+            rule = logic.fresh_rule(self.ui.data)
+        if not rule:
+            return
+        self.editor = RuleDialog(self.ui, rule)
+        if at and at[0] in logic.BRANCHES:
+            self.editor.branch.set(next(k for k, v in BRANCH_NAMES.items() if v == at[0]))
+            self.editor.show_steps(at[1])
+
     def open_box(self, event):
-        found = self.diagram.find_overlapping(*[f(v) for f, v in (
-            (self.diagram.canvasx, event.x), (self.diagram.canvasy, event.y)
-        )] * 2)
-        at = next((self.boxes[i] for i in reversed(found) if i in self.boxes), None)
-        rule = next((r for r in self.ui.data.get("rules", []) if r["id"] == self.shown_rule), None) if at else None
-        if rule:
-            self.editor = RuleDialog(self.ui, rule)
-            if at[0] in logic.BRANCHES:
-                self.editor.branch.set(next(k for k, v in BRANCH_NAMES.items() if v == at[0]))
-                self.editor.show_steps(at[1])
+        self.dragged = None
+        at = self.box_at(event)
+        if at:
+            self.edit_drawn(at)
 
     def make_variables(self):
         page = ttk.Frame(self.tabs, padding=10)

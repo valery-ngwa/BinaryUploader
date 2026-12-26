@@ -463,7 +463,7 @@ class TemplateWindow:
 
     def __init__(self, ui):
         self.ui = ui
-        self.win = window(ui, "Templates", (900, 520))
+        self.win = window(ui, "Templates", (1020, 520))
         body = ttk.Frame(self.win, padding=14)
         body.pack(fill="both", expand=True)
         columns = {"name": ("Template", 200), "version": ("Version", 60), "board": ("Made on", 190), "parts": ("Contains", 210), "text": ("Description", 300)}
@@ -473,7 +473,7 @@ class TemplateWindow:
         self.state.pack(anchor="w", pady=6)
         actions = ttk.Frame(body)
         actions.pack(fill="x")
-        for text, fn in (("Save from project...", self.create), ("Import...", self.load), ("Export...", self.save), ("Delete", self.delete)):
+        for text, fn in (("Save from project...", self.create), ("Import...", self.load), ("Export...", self.save), ("Delete", self.delete), ("Used in this project...", self.used)):
             ttk.Button(actions, text=text, command=fn).pack(side="left", padx=(0, 8))
         ttk.Button(actions, text="Close", command=self.win.destroy).pack(side="right")
         ttk.Button(actions, text="Add to project...", style="Primary.TButton", command=self.insert).pack(side="right", padx=8)
@@ -537,6 +537,111 @@ class TemplateWindow:
             BindWindow(self, t)
 
 
+    def used(self):
+        if not self.ui.data.get(templates.RECORDS):
+            return self.ui.error_info("No template was added to this project since version 1.26.")
+        UsedWindow(self.ui)
+
+
+class UsedWindow:
+    """Templates that were added to the project, compared with the stored version."""
+
+    def __init__(self, ui):
+        self.ui = ui
+        self.win = window(ui, "Templates in this project", (980, 560))
+        body = ttk.Frame(self.win, padding=14)
+        body.pack(fill="both", expand=True)
+        self.records = tree(body, {"name": ("Template", 240), "used": ("Version here", 110), "stored": ("Stored version", 120), "state": ("State", 420)}, 5)
+        self.records.panel.pack(fill="x")
+        self.records.bind("<<TreeviewSelect>>", lambda e: self.compare())
+        self.note = ttk.Label(body, wraplength=940)
+        self.note.pack(anchor="w", pady=8)
+        columns = {"take": ("Take over", 80), "state": ("Difference", 190), "name": ("Item", 150), "field": ("Setting", 100), "old": ("Original", 130), "own": ("Here", 130), "new": ("New version", 130)}
+        self.table = tree(body, columns, 10)
+        self.table.panel.pack(fill="both", expand=True)
+        for event in ("<Double-1>", "<space>"):
+            self.table.bind(event, self.toggle)
+        line = ttk.Frame(body)
+        line.pack(fill="x", pady=(8, 0))
+        self.detach_button = ttk.Button(line, text="Detach", command=self.detach)
+        self.detach_button.pack(side="left")
+        ttk.Button(line, text="Close", command=self.win.destroy).pack(side="right")
+        self.apply = ttk.Button(line, text="Take over the marked changes", style="Primary.TButton", command=self.accept)
+        self.apply.pack(side="right", padx=8)
+        self.fill()
+
+    def fill(self):
+        self.stored = {t["id"]: t for t in templates.stored()[0]}
+        self.shown = self.ui.data
+        self.records.delete(*self.records.get_children())
+        for i, r in enumerate(self.shown.get(templates.RECORDS, [])):
+            t = self.stored.get(r["id"])
+            state = "The template is no longer stored here" if not t else "A newer version is stored" if t["version"] > r["version"] else "Up to date"
+            self.records.insert("", "end", iid=str(i), values=(r["name"], r["version"], t["version"] if t else "", state))
+        if self.records.get_children():
+            self.records.selection_set("0")
+        else:
+            self.win.destroy()
+
+    def compare(self):
+        chosen = self.records.selection()
+        self.rows, self.taken = [], set()
+        if chosen and self.shown is self.ui.data:
+            self.index = int(chosen[0])
+            record = self.shown[templates.RECORDS][self.index]
+            self.t = self.stored.get(record["id"])
+            if self.t:
+                self.rows = templates.compare(self.shown, record, self.t)
+                self.taken = {i for i, r in enumerate(self.rows) if r[0] == "new"}
+        self.show()
+
+    def show(self, keep=None):
+        self.table.delete(*self.table.get_children())
+        for i, (state, _, name, field, *values) in enumerate(self.rows):
+            mark = ("Yes" if i in self.taken else "No") if state in ("new", "both") else ""
+            self.table.insert("", "end", iid=str(i), values=(mark, templates.LABELS[state], name, field, *("" if v is None else history._short(v) for v in values)))
+        if keep is not None:
+            self.table.selection_set(keep)
+            self.table.focus(keep)
+        newer = bool(self.rows) and self.t["version"] > self.shown[templates.RECORDS][self.index]["version"]
+        self.apply.state(["!disabled" if newer else "disabled"])
+        self.note.configure(text=(
+            "Double-click or press Space to mark a change. Your own changes stay unless you mark them. "
+            "Pins, buses and names always stay. Items that are new in the template are only listed: add the template again to get them."
+            if newer else "There is no newer version to compare with. Save the template again under the same name to make one."
+        ))
+
+    def toggle(self, event=None):
+        chosen = self.table.selection()
+        if chosen and self.rows[int(chosen[0])][0] in ("new", "both"):
+            self.taken ^= {int(chosen[0])}
+            self.show(chosen[0])
+        return "break"
+
+    def current(self):
+        if self.shown is self.ui.data and self.records.selection():
+            return True
+        self.ui.error_info("The project has changed. The list is read again.")
+        self.fill()
+        return False
+
+    def accept(self):
+        if not self.current():
+            return
+        d = templates.update(self.shown, self.index, self.t, [r for i, r in enumerate(self.rows) if i in self.taken])
+        old = {m for level, _, m in model.validate(self.shown) if level == "Error"}
+        new = [f"{p} {m}".strip() for level, p, m in model.validate(d) if level == "Error" and m not in old]
+        if new and not messagebox.askyesno("New problems", "\n".join(new[:8]) + "\n\nTake it over anyway?", parent=self.win):
+            return
+        self.ui.commit(d)
+        self.fill()
+
+    def detach(self):
+        if self.current():
+            self.ui.commit(templates.detach(self.shown, self.index))
+            self.fill()
+
+
 class TemplateForm:
     def __init__(self, owner):
         self.owner = owner
@@ -592,7 +697,17 @@ class TemplateForm:
     def accept(self):
         try:
             chosen = None if self.chosen == set(self.items) else self.chosen
-            templates.keep(templates.create(self.d, self.name.get().strip(), self.text.get().strip()[:300], chosen))
+            t = templates.create(self.d, self.name.get().strip(), self.text.get().strip()[:300], chosen)
+            old = next((x for x in self.owner.items if x["name"] == t["name"]), None)
+            if old:
+                answer = messagebox.askyesnocancel(
+                    "Same name", f"{t['name']} exists as version {old['version']}. Save this as its next version?\n\nNo saves a separate template.", parent=self.win
+                )
+                if answer is None:
+                    return
+                if answer:
+                    t["id"] = old["id"]
+            templates.keep(t)
         except (OSError, ValueError) as exc:
             return self.owner.ui.error(exc)
         self.win.destroy()

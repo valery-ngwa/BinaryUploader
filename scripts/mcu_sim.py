@@ -4,12 +4,14 @@ Engine follows bench_logic.h step by step, with the same order and the same inte
 test_mcu_logic.py feeds both the same input and compares every output.
 """
 
+import random
 import re
+from dataclasses import dataclass
 
 import mcu_expr
+import mcu_inputs
 import mcu_link
 import mcu_logic as logic
-import mcu_inputs
 import mcu_measure
 import mcu_project
 import mcu_pwm
@@ -222,6 +224,7 @@ class Engine:
         self.calculated = [(items[i]["id"], items[i].get("calc")) for i in logic.calculated(d)]
         self.meters = {v["id"]: mcu_measure.Meter(v["measure"]) for v in items if v.get("measure") is not None}
         self.metered = {}
+        self.held = set()  # Variables that a scenario holds for a time.
         self.keys = set()  # Pressed keypad keys as (variable ID, key number).
         self.controls = mcu_inputs.Controls(self, d)
         self.queue = []
@@ -243,11 +246,13 @@ class Engine:
 
     # ---- values
 
-    def set(self, value_id, value):
+    def set(self, value_id, value, force=False):
         v = self.variables[value_id]
         changed = not v.known or v.value != value
         if not v.low <= value <= v.high:
             return False
+        if value_id in self.held and not force:
+            return True  # The scenario holds this value. Everything else is ignored until it ends.
         watched = value_id in self.watched
         if changed and v.known and watched:
             self.emit("leave", value_id, v.value, 0)
@@ -264,6 +269,8 @@ class Engine:
         return True
 
     def invalidate(self, value_id):
+        if value_id in self.held:
+            return
         self.variables[value_id].known = 0
 
     def measure(self, key):
@@ -405,9 +412,9 @@ class Engine:
         if not moved and not (step["ms"] and elapsed(now, since) >= step["ms"]):
             return False
         if step["mode"] == "Deep":
-            log, trace, levels, readings = self.log, self.trace, self.levels, self.readings
+            log, trace, levels, readings, held = self.log, self.trace, self.levels, self.readings, self.held
             self.__init__(self.d, now, self.stored)
-            self.log, self.trace, self.levels, self.readings = log, trace, levels, readings
+            self.log, self.trace, self.levels, self.readings, self.held = log, trace, levels, readings, held
             self.trace.append((self.clock, "Restart after deep sleep"))
             return True
         self.clock, self.rest, self.asleep = now, None, None
@@ -681,7 +688,7 @@ class Engine:
                     self.emit("rule", r["id"], 0, 0)
             self.started = True
         for v in self.variables.values():
-            if v.known and v.age and elapsed(self.clock, v.at) > v.age:
+            if v.known and v.age and elapsed(self.clock, v.at) > v.age and v not in [self.variables[x] for x in self.held]:
                 v.known = 0
         if elapsed(self.clock, self.sample_at) >= logic.SAMPLE_MS:
             self.sample_at = self.clock
@@ -749,7 +756,11 @@ class Engine:
 
 HELP = (
     "One line per change: time in ms, name, value. Buttons take press or release, ADC and touch inputs a "
-    "number, variables a value or unknown, protocols received bytes such as AA 55 01, or for CAN and networks a message and its content, up or down. message is received text. Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
+    "number, variables a value or unknown, protocols received bytes such as AA 55 01, or for CAN and networks a "
+    "message and its content. up and down connect and unplug a protocol. message is received text. An input or variable also takes "
+    "'hold 90 for 2000' to stay at 90 for 2000 ms. An ADC input takes 'noise 5' for random changes up to 5, and unknown for a missing sensor. "
+    "A knob takes turn 3 or turn -3, a keypad press 5 and release 5, a slider touch 50 (percent) and touch none. "
+    "Example:\n0 LAMP_BUTTON press\n120 LAMP_BUTTON release\n500 temperature 41"
 )
 
 
@@ -785,6 +796,23 @@ def parse(d, text):
     return sorted(out, key=lambda x: x[0])
 
 
+@dataclass(frozen=True)
+class Hold:
+    value: object
+    ms: int
+
+
+@dataclass(frozen=True)
+class Noise:
+    size: int
+
+
+@dataclass(frozen=True)
+class Gesture:
+    what: str
+    number: int
+
+
 def packet(k, text, where):
     """(code, data, kept) for a line such as "speed 12 00", "speed 5, 6" or "speed 5 kept"."""
     name, _, rest = text.strip().partition(" ")
@@ -801,6 +829,22 @@ def packet(k, text, where):
 
 def _value(d, target, value, n):
     kind, key = mcu_project.ids(d)[target]
+    if kind == "variable" and d["variables"][key].get("input") is not None:
+        found = mcu_inputs.gesture(mcu_inputs.full(d["variables"][key]["input"]), value, f"Line {n}")
+        if found:
+            return Gesture(*found)
+    if kind in ("signal", "variable") and value.startswith("hold "):
+        what, _, time = value[5:].rpartition(" for ")
+        if not re.fullmatch(r"[0-9]{1,7}", time) or not 1 <= int(time) <= 3600000 or what.startswith(("hold", "noise")):
+            raise ValueError(f"Line {n}: use hold, a value, for and a time in ms, such as hold 90 for 2000.")
+        kept = _value(d, target, what.strip(), n)
+        if isinstance(kept, Gesture):
+            raise ValueError(f"Line {n}: only a value can be held.")
+        return Hold(kept, int(time))
+    if kind == "signal" and value.startswith("noise "):
+        if d["pins"][key]["mode"] == "Input" or not re.fullmatch(r"[0-9]{1,6}", value[6:]):
+            raise ValueError(f"Line {n}: noise needs a whole number and an analog or touch input.")
+        return Noise(int(value[6:]))
     if kind == "signal" and d["pins"][key]["mode"] == "Input":
         if value in ("press", "on", "1"):
             return 1
@@ -809,7 +853,7 @@ def _value(d, target, value, n):
         raise ValueError(f"Line {n}: use press or release.")
     if kind == "link":
         k = mcu_link.links(d)[key]
-        if value in ("up", "down") and mcu_link.states(k):
+        if value in ("up", "down"):
             return value == "up"
         if mcu_link.packets(k):
             return packet(k, value, f"Line {n}")
@@ -838,9 +882,42 @@ def play(d, script, length):
     ids = mcu_project.ids(d)
     active = {p: b["active"] == "HIGH" for p, _, b in logic.buttons(d)}
     waiting = list(script)
+    ends, noise = {}, {}  # Held targets with their end, readings with their noise.
+    base = {}  # What each input has without a hold and without noise.
+    top = (1 << (d.get("adc_bits") or 12)) - 1
+
+    def show(key):
+        """Give an input to the engine as the script wants it now."""
+        value = base.get(key)
+        if d["pins"][key]["mode"] == "Input":
+            engine.levels[key] = int(active[key] == bool(value))
+            return
+        if value is not None and key in noise:
+            rng, size = noise[key]
+            value = max(0, value + rng.randint(-size, size))
+            value = min(value, top) if d["pins"][key]["mode"] == "ADC" else value
+        engine.readings[key] = value
+
+    def put(key, value):
+        if key in player_pins:
+            engine.levels[key] = value
+        else:
+            engine.readings[key] = value
+
+    player_pins = {p for _, x, pins, limits, _ in engine.controls.items if not limits for p in pins}
+    player = mcu_inputs.Player(engine, d, put)
+    for target in dict.fromkeys(x for _, x, value in waiting if isinstance(value, Gesture) and value.what == "touch"):
+        player.rest(target)
     for now in range(length + 1):
         if not engine.asleep:
             engine.clock = now
+        for target in [x for x, (end, _) in ends.items() if end <= now]:
+            _, before = ends.pop(target)
+            engine.held.discard(target)
+            if ids[target][0] == "signal":
+                base[ids[target][1]] = before
+                show(ids[target][1])
+            engine.trace.append((now, f"{logic.label(d, target)} is no longer held"))
         while waiting and waiting[0][0] <= now:
             _, target, value = waiting.pop(0)
             if target == "message":
@@ -858,15 +935,35 @@ def play(d, script, length):
                 else:
                     port.waiting += value
                 continue
+            if isinstance(value, Gesture):
+                player.play(target, value.what, value.number, now)
+                continue
+            if isinstance(value, Noise):
+                noise[key] = random.Random(f"{key} {now} {value.size}"), value.size
+                continue
+            if isinstance(value, Hold):
+                before = ends[target][1] if target in ends else base.get(key, 0 if d["pins"][key]["mode"] == "Input" else None) if kind == "signal" else None
+                ends[target] = now + value.ms, before
+                engine.trace.append((now, f"{logic.label(d, target)} is held for {logic.duration(value.ms)}"))
+                engine.held.discard(target)
+                value = value.value
+            elif target in ends:
+                if kind == "signal":
+                    ends[target] = ends[target][0], value  # Takes effect after the hold.
+                continue
             if kind == "variable":
                 if value is None:
                     engine.invalidate(target)
                 elif not engine.set(target, value):
                     engine.trace.append((now, f"{logic.label(d, target)}: {value} is out of range, ignored"))
-            elif d["pins"][key]["mode"] == "Input":
-                engine.levels[key] = int(active[key] == bool(value))
+                if target in ends:
+                    engine.held.add(target)
             else:
-                engine.readings[key] = value
+                base[key] = value
+                show(key)
+        for key in noise:
+            show(key)
+        player.poll(now)
         engine.poll(now)
         if now % 500 == 499:
             yield engine

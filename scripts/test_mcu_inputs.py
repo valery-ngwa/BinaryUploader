@@ -53,6 +53,28 @@ def errors(d):
 
 
 class Rules(unittest.TestCase):
+    def test_preview_lines(self):
+        def value(d, text, length=1500):
+            e = mcu_sim.run(d, mcu_sim.parse(d, text), length)
+            return next(iter(e.variables.values())).value
+
+        for settings in ({}, dict(pulses=2), dict(pulses=1)):
+            d = knob(**settings)
+            self.assertEqual([value(d, x) for x in ("5 level turn 5", "5 level turn 5\n5 level turn -2", "5 level turn 5\n300 level turn 100")], [5, 3, 12], settings)
+        self.assertEqual(value(knob(reverse=True, wrap=True), "5 level turn 1"), 12)
+        d = keypad()
+        self.assertEqual([value(d, "100 level press 5\n300 level release 5", t) for t in (250, 450)], [5, 0])
+        for direction in ("Falling", "Rising"):
+            for kind, wanted in (("Slider", (0, 50, 100)), ("Wheel", (0, 50, 0))):
+                d = strip(kind, direction=direction, smooth=0)
+                found = [value(d, f"700 level touch {n}") for n in (0, 50, 100)]
+                high = d["variables"][0]["high"]
+                for a, b in zip(found, wanted):
+                    self.assertLessEqual(abs(a - b * high / 100), high / 50, (kind, direction, found))
+        for d, text in ((knob(), "touch 5"), (knob(), "turn x"), (keypad(), "press 7"), (strip(), "touch 101"), (knob(), "hold turn 5 for 9")):
+            with self.assertRaises(ValueError):
+                mcu_sim.parse(d, "0 level " + text)
+
     def test_encoder(self):
         d = knob()
         self.assertEqual(errors(d), [])

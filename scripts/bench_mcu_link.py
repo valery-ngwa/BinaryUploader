@@ -140,7 +140,7 @@ class LinkWindow:
         found = [(level, text) for level, _, text in model.validate(d)]
         for i, k in enumerate(link.links(d)):
             mine = [t.partition(f"Protocol {k['name']}")[2].lstrip(":, ") for _, t in sorted(found, key=lambda x: x[0] != "Error") if t.startswith(f"Protocol {k['name']}")]
-            check = "CRC16" if link.modbus(k) else "from the driver" if link.packets(k) else k["check"]
+            check = "CRC16" if link.modbus(k) else "driver" if link.packets(k) else k["check"]
             self.links.insert("", "end", iid=str(i), values=(k["name"], k["kind"], k["bus"], check, mine[0] if mine else "OK"))
         rows = self.links.get_children()
         if rows:

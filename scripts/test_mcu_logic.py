@@ -6,11 +6,13 @@ import shutil
 import subprocess
 import tkinter as tk
 import unittest
+from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import bench_mcu_logic
 import mcu_codegen as gen
 import mcu_expr
 import mcu_link
@@ -452,6 +454,28 @@ class Services(unittest.TestCase):
             self.assertEqual(code.count("Serial.begin"), 1)
             self.assertIn("bench_receive", code)
 
+    def test_scenario_holds_noise_and_faults(self):
+        d = make(A0=m.pin_config("ADC", label="SENSOR"), D2=button(("Press",), label="KEY"), D4=m.pin_config("Output"))
+        v = variable(d, "speed", low=0, high=100)
+        up = [dict(do="Variable", target=v, op="Add", value=1)]
+        rule(d, dict(type="Timer", ms=100), up, name="tick")
+        key = d["pins"]["A0"]["id"]
+        rule(d, dict(type="Threshold", source=key, op=">", level=1000), up, name="high")
+        rule(d, dict(type="Button", source=d["pins"]["D2"]["id"], event="Press"), up, name="press")
+        self.assertEqual(errors(d), [])
+        play = lambda text, length: mcu_sim.run(d, mcu_sim.parse(d, text), length)
+        self.assertEqual(play("150 speed hold 50 for 400", 540).variables[v].value, 50)
+        self.assertEqual(play("150 speed hold 50 for 400", 640).variables[v].value, 51)
+        self.assertEqual([play("0 SENSOR 300\n100 SENSOR hold 900 for 200\n150 SENSOR 310", t).sampled[key] for t in (90, 250, 400)], [300, 900, 310])
+        seen = {play("0 SENSOR 300\n1 SENSOR noise 5", t).sampled[key] for t in range(100, 1000, 100)}
+        self.assertTrue(len(seen) > 2 and min(seen) >= 295 and max(seen) <= 305, seen)
+        self.assertEqual(play("0 SENSOR 300\n1 SENSOR noise 5", 700).sampled, play("0 SENSOR 300\n1 SENSOR noise 5", 700).sampled)
+        self.assertIsNone(play("0 SENSOR 300\n50 SENSOR unknown", 200).sampled[key])
+        self.assertEqual([play("100 KEY hold press for 200", t).levels["D2"] for t in (90, 250, 400)], [1, 0, 1])
+        for text in ("0 speed hold 5", "0 speed hold 5 for x", "0 KEY noise 5", "0 speed hold hold 1 for 2 for 3"):
+            with self.assertRaises(ValueError):
+                mcu_sim.parse(d, text)
+
     def test_deferred_save(self):
         d = make("esp32dev", "Arduino")
         v = variable(d, "speed", keep=True)
@@ -467,9 +491,9 @@ class Services(unittest.TestCase):
         again = mcu_sim.Engine(d, 0, engine.stored)
         again.poll(0)
         self.assertEqual(again.variables[v].value, 100)
-        plain = make("bluepill_f103c8")
+        plain = make("due")
         variable(plain, "speed", keep=True)
-        self.assertTrue(any("ESP32 and ATmega" in e for e in errors(plain)))
+        self.assertTrue(any("no safe place" in e for e in errors(plain)))
 
     def test_sleep(self):
         d = make("esp32dev", "Arduino", IO18=button(("Press",)), IO19=m.pin_config("Output"))
@@ -743,7 +767,7 @@ def random_project(rng):
         }[do]
 
     def trigger():
-        kind = rng.choice([x for x in logic.TRIGGERS if x != "Frame"])
+        kind = rng.choice([x for x in logic.TRIGGERS if x not in ("Frame", "Connection")])
         if kind == "Button":
             p = rng.choice(inputs)
             b = d["pins"][p]["button"]
@@ -1257,7 +1281,7 @@ class Editors(Folder):
         variable(d, "mode", type="State", choices=["a", "b"])
         rule(d, dict(type="Start"), [dict(do="Wait", ms=5)], name="other")
         d["buses"]["UART2"] = dict(pins=["IO17", "IO16"], rate=9600, mode=0)
-        d["links"] = [dict(mcu_link.fresh(d), messages=[dict(name="a"), dict(name="b", code=2, send=True)])]
+        d["links"] = [dict(mcu_link.fresh(d), messages=[dict(name="a"), dict(name="b", code=2, send=True)]), dict(mcu_link.fresh(d), name="net", kind="MQTT", bus="MQTT", messages=[])]
         project.fill_ids(d)
         self.load(d)
         editor = RuleDialog(ui, logic.fresh_rule(d, "all"))
@@ -1366,6 +1390,78 @@ class Editors(Folder):
         self.assertEqual({tuple(at) for at in window.boxes.values()}, {n["at"] for n in nodes})
         self.assertEqual(window.drawn.get(), "blink")
         window.close()
+
+    def test_drawing(self):
+        d = make(D2=button(), D4=m.pin_config("Output"))
+        key, out = (d["pins"][p]["id"] for p in ("D2", "D4"))
+        on, off = (dict(do="Output", target=out, value=x) for x in ("On", "Off"))
+        wait = dict(do="Wait", ms=5)
+        rule(d, dict(type="Start"), [on, wait], name="blink", when=dict(left=key, op="is", right=1))
+        self.load(d)
+        for win in (self.ui.app.root, self.ui.win):  # A tool window has a size only while its owner is shown.
+            win.attributes("-alpha", 0)
+            win.deiconify()
+        view = self.ui.rules()
+        view.tabs.select(1)
+        view.win.update()
+        c = view.diagram
+        steps = lambda branch: [(s["do"], s.get("value", "")) for s in self.ui.data["rules"][0].get(branch, [])]
+
+        def at(x, y):
+            return SimpleNamespace(x=int(x - c.canvasx(0)), y=int(y), x_root=int(x - c.canvasx(0)) + c.winfo_rootx(), y_root=int(y) + c.winfo_rooty())
+
+        def box(mark):
+            x1, y1, x2, y2 = c.coords(next(i for i, a in view.boxes.items() if a == mark and c.type(i) == "rectangle"))
+            return at((x1 + x2) / 2, (y1 + y2) / 2)
+
+        def carry(start, slot):
+            view.pick_box(box(start))
+            x, y = next((x, y) for b, k, x, y in view.slots if (b, k) == slot)
+            c.xview_moveto(max(0, x - 300) / float(c.cget("scrollregion").split()[2]))
+            view.drag(at(x, y + 20))
+            self.assertTrue(c.find_withtag("drop"), (c.winfo_width(), c.winfo_height(), c.canvasx(0), x, y, view.dragged, view.slots))
+            view.drop(at(x, y + 20))
+
+        self.assertEqual([x[:2] for x in view.slots], [("then", 0), ("then", 1), ("then", 2), ("else", 0), ("unavailable", 0)])
+        carry(("then", 0), ("then", 2))
+        self.assertEqual(steps("then"), [("Wait", ""), ("Output", "On")])
+        carry(("then", 0), ("else", 0))
+        self.assertEqual((steps("then"), steps("else")), ([("Output", "On")], [("Wait", "")]))
+        self.assertEqual(view.marked, ("else", 0))
+        view.pick_box(box(("else", 0)))  # A click without moving changes nothing.
+        view.drop(box(("else", 0)))
+        self.assertEqual(steps("else"), [("Wait", "")])
+        result = {}
+        view.win.wait_window = lambda win: (result.update(title=win.title()), win.children["!frame"].winfo_exists(), result["fn"](), None)[-1]
+        opened = []
+        real = bench_mcu_logic.StepDialog
+        self.addCleanup(setattr, bench_mcu_logic, "StepDialog", real)
+        bench_mcu_logic.StepDialog = lambda *a: opened.append(real(*a)) or opened[-1]
+        result["fn"] = lambda: opened[-1].accept()
+        view.dragged = ("new", "Output", -500, -500)
+        x, y = next((x, y) for b, k, x, y in view.slots if (b, k) == ("else", 1))
+        view.drop(at(x, y + 20))
+        self.assertEqual([s[0] for s in steps("else")], ["Wait", "Output"])
+        view.nudge(-1)
+        self.assertEqual([s[0] for s in steps("else")], ["Output", "Wait"])
+        view.climb(-1)
+        self.assertEqual(view.marked, ("trigger", 0))
+        view.walk(1)
+        view.walk(1)
+        self.assertEqual(view.marked, ("then", 0))
+        view.delete_step()
+        self.assertEqual((steps("then"), view.marked), ([], ("trigger", 0)))
+        view.palette.activate(logic.STEPS.index("Transmit"))
+        view.insert_step()
+        self.assertIn("no message to send", self.errors.pop())
+        view.marked = ("else", 0)
+        view.palette.activate(logic.STEPS.index("Wait"))
+        view.insert_step()
+        self.assertEqual([s[0] for s in steps("else")], ["Output", "Wait", "Wait"])
+        self.assertEqual(self.errors, [])
+        self.ui.history(False)
+        self.assertEqual([s[0] for s in steps("else")], ["Output", "Wait"])
+        view.close()
 
     def test_condition_tree(self):
         d = make(D2=button())

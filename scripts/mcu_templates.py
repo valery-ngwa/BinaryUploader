@@ -6,6 +6,7 @@ from copy import deepcopy
 
 import mcu_catalog
 import mcu_export
+import mcu_history
 import mcu_logic
 import mcu_model as model
 import mcu_project
@@ -111,6 +112,93 @@ def choices(d, t, ident):
     return reuse + sorted(free, key=lambda p: (p in b.input_only, p in b.warning))
 
 
+RECORDS = "templates"
+MARK = "t:"  # Keeps the IDs of the template apart from those of the project, so that a copy of the project does not change them.
+LABELS = {"new": "The new version changes it", "own": "You changed it", "both": "Both changed it", "added": "New in the template", "removed": "No longer in the template", "gone": "You removed it"}
+PLACED = ("id", "legacy_id", "pin", "pins", "locked", "bus", "name", "label")  # Decided by the project that uses the template.
+
+
+def check_records(items):
+    good = isinstance(items, list) and all(
+        isinstance(r, dict) and all(type(r.get(k)) is kind for k, kind in dict(id=str, version=int, name=str, ids=dict, data=str).items())
+        and all(isinstance(x, str) for x in r["ids"].values()) for r in items
+    )
+    if not good:
+        raise ValueError("Invalid record of an inserted template.")
+
+
+def _named(data):
+    """Objects of a template or project by ID. The messages of a protocol are part of it."""
+    return {c["id"]: (kind, key, c) for kind, key, c in mcu_project.objects({**dict.fromkeys(PARTS[2:], []), "pins": {}, "buses": {}, **data}) if kind != "message" and "id" in c}
+
+
+def _unwired(options):
+    """Options of a part without its pins, which belong to the project."""
+    roles = {role for x in model.AUX.values() for role in x}
+    return {k: v for k, v in (options or {}).items() if k not in roles and not k.startswith("wire.")}
+
+
+def compare(d, record, t):
+    """Rows (kind, ID in the project or template, name, field, original, own, new) for a newer version of an inserted template.
+
+    Values are given with the IDs of the project, so they can be compared and applied.
+    """
+    swap = lambda x: mcu_project._rewrite(deepcopy(x), {k.removeprefix(MARK): v for k, v in record["ids"].items()})
+    old, new, own, rows = _named(swap(json.loads(record["data"]))), _named(swap(check(t)["data"])), _named(d), []
+    # A callback gets another name when the project already has one with that name.
+    called = {s["id"]: s["name"] for r in d.get("rules", []) for *_, s in mcu_logic.steps(r) if s["do"] == "Callback"}
+    for _, _, c in [x for table in (old, new) for x in table.values() if x[0] == "rule"]:
+        for *_, s in mcu_logic.steps(c):
+            if s["do"] == "Callback":
+                s["name"] = called.get(s["id"], s["name"])
+    for ident in [*old, *(i for i in new if i not in old)]:
+        kind, key, c = new.get(ident) or old[ident]
+        title = mcu_history.name(kind, key, c)
+        if ident not in new or ident not in old:
+            rows.append(("removed" if ident not in new else "added", ident, title, "", "", "", ""))
+            continue
+        if ident not in own:
+            rows.append(("gone", ident, title, "", "", "", ""))
+            continue
+        a, b, x = old[ident][2], c, own[ident][2]
+        for field in dict.fromkeys([*a, *b, *x]):
+            if field in PLACED:
+                continue
+            one, two, mine = (_unwired(o) if field == "options" else o for o in (a.get(field), b.get(field), x.get(field)))
+            if one == two and one == mine or two == mine:
+                continue
+            state = "own" if one == two else "new" if one == mine else "both"
+            rows.append((state, ident, mcu_history.name(kind, key, x), field, one, mine, two))
+    return rows
+
+
+def update(d, index, t, rows):
+    """Take over the given rows of compare. Everything else stays as it is in the project."""
+    out = deepcopy(d)
+    record = out[RECORDS][index]
+    own = _named(out)
+    for state, ident, _, field, _, _, value in rows:
+        if state not in ("new", "both"):
+            continue
+        c = own[ident][2]
+        if value is None:
+            c.pop(field, None)
+        else:
+            wired = {k: v for k, v in c.get(field, {}).items() if k not in _unwired(c[field])} if field == "options" else None
+            c[field] = {**deepcopy(value), **wired} if wired else deepcopy(value)
+    record.update(version=t["version"], name=t["name"], data=json.dumps(t["data"]))
+    return out
+
+
+def detach(d, index):
+    """Forget where a part came from. The part itself stays."""
+    out = deepcopy(d)
+    del out[RECORDS][index]
+    if not out[RECORDS]:
+        del out[RECORDS]
+    return out
+
+
 def insert(d, t, pins):
     """Add a template with new IDs. pins maps signal IDs of the template to pins of the project.
 
@@ -128,15 +216,19 @@ def insert(d, t, pins):
     renamed = {}
     for i in mcu_project.references(data):
         renamed[i] = mcu_project.fresh(next(k for k, v in mcu_project.KINDS.items() if v == i[:3]))
-    place = {}
+    place = {p: pins[c["id"]] for p, c in data["pins"].items()}
     for p, c in data["pins"].items():
-        new = pins[c["id"]]
-        place[p] = new
-        if new in out["pins"]:
-            if out["pins"][new]["mode"] != c["mode"]:
-                raise ValueError(f"{new} is not {c['mode']}.")
-            renamed[c["id"]] = out["pins"][new]["id"]
-        else:
+        if place[p] in out["pins"]:
+            if out["pins"][place[p]]["mode"] != c["mode"]:
+                raise ValueError(f"{place[p]} is not {c['mode']}.")
+            renamed[c["id"]] = out["pins"][place[p]]["id"]
+    for bus, c in data["buses"].items():
+        if bus in out["buses"]:
+            renamed[c["id"]] = out["buses"][bus]["id"]
+    data = mcu_project._rewrite(data, renamed)  # Before it is added, because the project may hold the same IDs.
+    for p, c in data["pins"].items():
+        new = place[p]
+        if new not in out["pins"]:
             c = dict(c, locked=False)
             taken = {x["label"].casefold() for x in out["pins"].values()}
             n, label = 2, c["label"]
@@ -146,7 +238,6 @@ def insert(d, t, pins):
             out["pins"][new] = dict(c, label=label)
     for bus, c in data["buses"].items():
         if bus in out["buses"]:
-            renamed[c["id"]] = out["buses"][bus]["id"]
             place.update(zip(c["pins"], out["buses"][bus]["pins"]))
         else:
             made = model.assign(out, [bus])["buses"][bus]
@@ -173,8 +264,10 @@ def insert(d, t, pins):
         out.pop("rules", None)
     if not out.get("variables"):
         out.pop("variables", None)
-    renamed = {k: v for k, v in renamed.items() if k not in mcu_project.references(d)}
-    return mcu_project.fill_ids(mcu_project._rewrite(out, renamed))
+    out = mcu_project.fill_ids(out)
+    # The original and where each part went, so that a newer version can be compared later.
+    out.setdefault(RECORDS, []).append(dict(id=t["id"], version=t["version"], name=t["name"], ids={MARK + k: v for k, v in renamed.items()}, data=json.dumps(t["data"])))
+    return out
 
 
 def start(t, name):

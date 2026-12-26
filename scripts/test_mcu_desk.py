@@ -243,6 +243,42 @@ class Templates(State):
         self.assertEqual(len(e["pins"]), 4)
         self.assertEqual(e["rules"][1]["then"][0]["target"], d["pins"]["IO23"]["id"])
 
+    def test_template_updates_keep_own_changes(self):
+        d = fan()
+        t = templates.keep(templates.create(d, "Fan", chosen={d["rules"][0]["id"]}))
+        names = [i for i, _, _ in templates.inputs(t)]
+        free = {i: next(p for p in templates.choices(d, t, i) if p not in d["pins"]) for i in names[:1]}
+        for i in names[1:]:
+            free[i] = next(p for p in templates.choices(d, t, i) if p not in d["pins"] and p not in free.values())
+        own = templates.insert(d, t, free)  # Into the project it came from, which holds the same IDs.
+        self.assertEqual(errors(own), [])
+        self.assertEqual(len(own["rules"]), len(d["rules"]) + 1)
+        self.assertEqual(own["rules"][: len(d["rules"])], d["rules"])
+        record = own["templates"][0]
+        self.assertEqual(templates.compare(own, record, t), [])
+        self.assertEqual(project.identity(templates.detach(own, 0)), project.identity(own))
+        self.assertNotIn("templates", templates.detach(own, 0))
+        # The template and the project change different settings, and one setting differently.
+        newer = json.loads(json.dumps(t))
+        rule, mine = newer["data"]["rules"][0], own["rules"][-1]
+        rule["priority"], rule["enabled"], mine["enabled"] = 70, False, True
+        rule["limit"], mine["limit"] = 1000, 2000
+        newer = templates.keep(newer)
+        self.assertEqual(newer["version"], 2)
+        copy = project.duplicate(own, "Copy")
+        for x in (own, copy, json.loads(json.dumps(copy))):
+            rows = templates.compare(x, x["templates"][0], newer)
+            self.assertEqual({(r[0], r[3]) for r in rows}, {("new", "priority"), ("new", "enabled"), ("both", "limit")})
+            out = templates.update(x, 0, newer, [r for r in rows if r[0] == "new"])
+            last = out["rules"][-1]
+            self.assertEqual((last["priority"], last["enabled"], last["limit"], last["trigger"]), (70, False, 2000, x["rules"][-1]["trigger"]))
+            self.assertEqual(out["templates"][0]["version"], 2)
+            self.assertEqual({(r[0], r[3]) for r in templates.compare(out, out["templates"][0], newer)}, {("own", "limit")})
+            self.assertEqual(errors(out), [])
+        own["templates"][0]["data"] = {}
+        with self.assertRaises(ValueError):
+            m.decode(json.dumps(own))
+
     def test_versions_and_bad_files(self):
         t = templates.keep(templates.create(fan(), "x"))
         self.assertEqual(templates.keep(dict(t, description="new"))["version"], 2)
@@ -338,6 +374,22 @@ class Windows(State):
         b.win.withdraw()
         b.accept()
         self.assertEqual((len(ui.data["pins"]), errors(ui.data)), (3, []))
+        u = desk.UsedWindow(ui)
+        u.win.withdraw()
+        ui.win.update()
+        self.assertIn("no newer version", u.note.cget("text"))
+        self.assertIn("disabled", u.apply.state())
+        newer = json.loads(json.dumps(templates.stored()[0][0]))
+        newer["data"]["rules"][0]["priority"] = 71
+        templates.keep(newer)
+        u.fill()
+        ui.win.update()
+        self.assertEqual([r[0] for r in u.rows], ["new"])
+        u.accept()
+        self.assertEqual(ui.data["rules"][0]["priority"], 71)
+        ui.win.update()
+        u.detach()
+        self.assertNotIn("templates", ui.data)
 
 
 if __name__ == "__main__":

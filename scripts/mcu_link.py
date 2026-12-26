@@ -450,6 +450,8 @@ class Port:
     def poll(self):
         if self.cycle is None:
             self.cycle = (self.engine.clock - self.k["period"]) % (1 << 32)
+        if not self.up and not states(self.k):
+            self.waiting, self.arriving = b"", []  # The cable is out.
         if packets(self.k):
             got, self.arriving = self.arriving[:32], self.arriving[32:]
             for x in got:

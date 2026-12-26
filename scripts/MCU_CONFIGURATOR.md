@@ -1,4 +1,4 @@
-# MCU Configurator in Bench Flasher 1.25.0
+# MCU Configurator in Bench Flasher 1.26.0
 
 ## Workspace
 
@@ -64,6 +64,12 @@ Touch pins also have a press and a release threshold, counted from the idle valu
 
 **Calibrate touch** sets the thresholds for you. Flash the project with diagnostics, connect under **Live test**, then record the electrode idle and touched. It suggests nothing if the two do not separate clearly. Build and flash again to use the new values.
 
+### Knobs, keypads and touch sliders
+
+A variable can follow a rotary encoder, a matrix keypad, a touch slider or a touch wheel. Configure the pins first, two inputs for an encoder, one input per row and column for a keypad, or three or more touch pins. Then select the variable under **Rules > Variables** and press **Knob, keypad or slider...**.
+
+An encoder adds or subtracts a step for each click. A keypad stores the number of the pressed key, counted along the rows, and 0 when no key is pressed. A slider or wheel stores the position of the finger. Rules use the variable like any other.
+
 ### PWM timing
 
 Select a **PWM** pin and press **PWM timing**. Choose a preset for an LED, fan, DC motor, servo or passive buzzer, or enter frequency, resolution, start value and limits. The window shows the achievable frequency, period, resolution and active time. The waveform is calculated, not measured. With **Pulse width**, the pulse stays the same when the frequency changes. If pins share a timer, one checkbox applies the timing to all of them.
@@ -76,7 +82,7 @@ Open **Rules** from the menu, or select a button and press **Add rule**. A rule 
 
 | Part | Choices |
 | --- | --- |
-| When | A button or touch event, a value crossing a threshold, a timer, start-up, a changed variable, a state, or a received message |
+| When | A button or touch event, a value crossing a threshold, a timer, start-up, a changed variable, a state, a received message, or a connection that is lost or restored |
 | If | Comparisons in nested **All of**, **Any of** and **Not** groups |
 | Then, Otherwise, If unavailable | Output, pulse, PWM value or ramp, wait, check again, change a variable, call your code, cancel another rule, send text, save, sleep, repeat |
 
@@ -86,7 +92,7 @@ A value is unavailable if it is unknown or has expired. A condition that depends
 
 **Variables** hold whole numbers, yes or no, or named states. They start from their initial value after each reset, unless **Keep after restart** is on.
 
-The **Diagram** tab draws the selected rule. Double-click a box to edit it. With three or more PWM outputs, **Add colour** in the rule editor turns a colour into one PWM step per channel.
+The **Diagram** tab draws the selected rule. Drag a step from the list on the left to its place, and drag a box to move it. Double-click a box to edit it. With the keyboard, the arrow keys choose a box, Ctrl+Left and Ctrl+Right move it and Insert adds the step chosen in the list. **Undo** takes back each change. With three or more PWM outputs, **Add colour** in the rule editor turns a colour into one PWM step per channel.
 
 ### State machines
 
@@ -100,18 +106,20 @@ With Arduino both use Serial at 115200 baud, together with the live test if diag
 
 ### Stored variables
 
-**Keep after restart** stores a variable on ESP32 and ATmega boards. Changes are written two seconds after the last one, and at least once a minute while the value keeps changing. Unchanged values are never written again. Two copies take turns, so an interrupted write leaves the previous values. ATmega boards use EEPROM addresses 0 to 543 and pause for up to about a second while writing. Your code receives `BENCH_EVENT_SAVED` or `BENCH_EVENT_SAVE_FAILED`.
+**Keep after restart** stores a variable on every board except the Due, the Uno32, NUCLEO-F767ZI and NUCLEO-H743ZI. Changes are written two seconds after the last one, and at least once a minute while the value keeps changing. Unchanged values are never written again. Two copies take turns, so an interrupted write leaves the previous values. STM32 boards and the Pico reserve two areas of their flash, which the program can no longer use. They stop for the time of an erase. ATmega boards use EEPROM addresses 0 to 543 and pause for up to about a second while writing. Your code receives `BENCH_EVENT_SAVED` or `BENCH_EVENT_SAVE_FAILED`.
 
 EEPROM and flash wear out. Do not store values that change all the time.
 
 ### Sleep
 
-The **Sleep** step is available for ESP32 boards without diagnostics.
+The **Sleep** step needs a project without diagnostics.
 
-| Mode | Wakes | Then |
-| --- | --- | --- |
-| Light | After a time, or when an input with button behaviour changes | The rule continues |
-| Deep | After a time | The program restarts |
+| Mode | Boards | Wakes | Then |
+| --- | --- | --- | --- |
+| Light | All | After a time, or when an input with button behaviour changes | The rule continues |
+| Deep | ESP32 boards, Blue Pill, Black Pill, NUCLEO-F072RB, G071RB and L476RG, Pico 2 | After a time, or with the wake pin that you choose. The Pico 2 wakes only after a time | The program restarts |
+
+STM32 boards wake from deep sleep when PA0 (A0 on Nucleo boards) goes high. How much current light sleep saves differs a lot between boards. Measure it on yours.
 
 Sleep waits until pulses, ramps and button presses have ended and stored variables are saved. After ten seconds it gives up and reports `BENCH_EVENT_SLEEP_BLOCKED`. The press that wakes the chip does not count as a click.
 
@@ -134,6 +142,18 @@ The **Offline preview** tab runs the enabled rules on this PC. Enter one change 
 250 KEY release
 3000 temperature 41
 ```
+
+| Line | Effect |
+| --- | --- |
+| `500 temperature unknown` | A missing sensor |
+| `500 temperature hold 90 for 2000` | Stays at 90 for 2000 ms, whatever rules or readings say. Also works for buttons and analog inputs |
+| `0 LEVEL noise 5` | An analog input changes at random by up to 5. The same script always gives the same values |
+| `500 volume turn -3` | Three clicks of an encoder |
+| `500 code press 5`, `600 code release 5` | A keypad key |
+| `500 dimmer touch 50`, `900 dimmer touch none` | A finger in the middle of a slider, then none |
+| `500 link down`, `900 link up` | A cable or network is disconnected and connected again |
+| `500 link speed 12 00` | The message speed arrives over CAN, ESP-NOW or BLE, with its bytes |
+| `500 link speed 5, 6` | The same over MQTT or HTTP, with its numbers |
 
 ### Your code
 
@@ -163,26 +183,38 @@ A rule with the trigger **Function** can be called from several other rules. **T
 
 **Protocols** sends and receives binary frames over a UART: frames with start bytes, SLIP frames, or Modbus RTU as a server or client. Define messages and registers, then use **Example frame** and **Parse** to try them without a board. Rules can react to a received frame and send one.
 
+ESP32 boards can also use the same frames over TCP, and boards with a USB serial port over USB. These kinds exchange whole messages instead:
+
+| Kind | Boards | A message is |
+| --- | --- | --- |
+| CAN | ESP32 boards with CAN, Uno R4 | An identifier with up to 8 bytes. A CAN transceiver is needed |
+| MQTT | ESP32 boards | A topic with numbers as text |
+| HTTP server | ESP32 boards | A path. Reading it returns the values, and changing them needs the token |
+| ESP-NOW | ESP32 boards | A code with bytes, sent to one board or to all nearby |
+| BLE | ESP32 boards except the S2 | A characteristic that a phone reads, writes or is notified of |
+
+Network names, passwords, broker addresses and tokens are never part of a project. The export contains `src/bench_secrets.example.h`. Copy it to `src/bench_secrets.h` and enter your values there. Bench Flasher never reads or stores that file. Keep it out of backups and version control that other people can see.
+
+The window warns where a connection is not encrypted. TCP, the HTTP server and ESP-NOW are not, so use them only where you trust everyone in range.
+
 ### Sensor measurements
 
 **Measurement...** on a variable takes readings from an ADC pin or another variable. You set the plausible range, the largest jump, a filter (average, median or low-pass) and a calibration curve of up to 16 points. The variable becomes unknown when the reading is missing, outside its range or outside the curve. Calibration records keep the instance, equipment, date and samples. **Thermistor...** calculates a curve from the data of the sensor.
 
 ### Known limits
 
-| Area | Not available in 1.25 |
+| Area | Not available in 1.26 |
 | --- | --- |
-| Buttons | Matrix keypads and encoders |
 | PWM | Phase, dead time and fault inputs outside the existing STM32 TIM1 settings, exact timing on frameworks that manage their timers |
-| Touch | Sliders and wheels, wake-up, external controllers such as MPR121 |
-| Rules | Drawing rules by dragging boxes, network and CAN triggers |
+| Touch | Wake-up, external controllers such as MPR121 |
 | Calculations | Fractions, local values and parameters of functions. Tasks are not simulated |
-| Protocols | TCP, MQTT, HTTP, BLE, ESP-NOW, USB and CAN. AVR C projects. Sending waits until the bytes are written. AVR boards handle Modbus frames up to 64 bytes |
+| Protocols | CAN FD, scaled CAN signals, Modbus TCP, HTTP client, networks on ESP8266, Uno R4 and Pico, USB keyboard, mouse and storage, AVR C projects. Sending waits until the bytes are written. AVR boards handle Modbus frames up to 64 bytes |
 | Measurements | Sources other than an ADC pin or a variable, curves with fractions |
-| Storage | STM32, Pico and ESP8266, reading or comparing stored values from the PC, passwords |
-| Sleep | STM32 and Pico, waking from deep sleep with a pin |
-| Simulation | Your own callbacks, hardware and bus faults, random noise, temporary overrides. Stepping stops only at the next change of the selected signal |
+| Storage | Due, Uno32, NUCLEO-F767ZI and H743ZI, reading or comparing stored values from the PC, passwords |
+| Sleep | Deep sleep on the other boards, a wake pin on the Pico 2, light sleep together with a network connection |
+| Simulation | Your own callbacks and electrical faults of the hardware |
 
-ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds, PWM waveforms, sleep current, sensor readings, protocols and stored values have not been checked on physical boards.
+ADC values used by rules are read every 20 ms. The generated logic was compared with the preview on a PC and sample projects were compiled for each framework. Button feel, touch thresholds, PWM waveforms, knobs, keypads, sliders, sleep current, sensor readings, protocols, networks and stored values have not been checked on physical boards.
 
 ## Project tools
 
@@ -207,7 +239,7 @@ A failed measurement makes the variables unknown and the next one starts again w
 
 ### History, templates and other boards
 
-**History...** keeps saved revisions and named snapshots on this computer. **Templates...** inserts a reusable part of a configuration, and names are changed when they are already used. **Move to another board...** creates a separate project and lists what does not fit. **Device > Own boards...** describes a board of your own around a chip that Bench Flasher already knows. The base board still decides chip, memory, clock and framework.
+**History...** keeps saved revisions and named snapshots on this computer. **Templates...** inserts a reusable part of a configuration, and names are changed when they are already used. Save it again under the same name to make a new version. Projects that use it do not change. **Used in this project...** compares the original, your project and the new version. Changes that you did not touch are marked, your own changes stay unless you mark them, and **Detach** ends the connection. **Move to another board...** creates a separate project and lists what does not fit. **Device > Own boards...** describes a board of your own around a chip that Bench Flasher already knows. The base board still decides chip, memory, clock and framework.
 
 ### Editor and debugger
 
@@ -215,7 +247,7 @@ A failed measurement makes the variables unknown and the next one starts again w
 
 ### Inspect and simulate
 
-**Inspect** records signals from a board or the offline simulation over time. Checks describe what must happen in a scenario and can be run together. A recording always says where it came from. Playing it back never sends anything to a board.
+**Inspect** records signals from a board or the offline simulation over time. **Run to...** goes to the next moment when a signal has a value or a rule runs. Checks describe what must happen in a scenario and can be run together. A recording always says where it came from. Playing it back never sends anything to a board.
 
 ### Wiring
 
@@ -233,9 +265,9 @@ Every tool window can be used with Tab, Space, Enter and the arrow keys, and Esc
 
 ### Limits of the project tools
 
-| Area | Not available in 1.25 |
+| Area | Not available in 1.26 |
 | --- | --- |
-| Templates | Comparing an inserted template with its newer version |
+| Templates | Taking over new items of a newer version. Add the template again to get them |
 | Own boards | Another chip, memory size or clock than the base board |
 | Driver packages | SPI, UART and analog sensors, displays, frameworks other than Arduino, actions such as starting a heater, packages with own code |
 | Debugger | Starting and stepping inside Bench Flasher. The attach settings were never tried with a probe |

@@ -57,6 +57,14 @@ class Simulated(unittest.TestCase):
         self.assertEqual(check(kind=track.VALUE, target="nothing", what="on"), track.OPEN)
         self.assertIn("notify", t.notes[0])
 
+    def test_runs_to_a_condition(self):
+        t = track.simulate(fan(), "500 temperature 41\n900 temperature 20\n1500 temperature 50", 3000)
+        self.assertEqual([track.next_stop(t, at, "temperature", "") for at in (-1, 500, 900, 1500)], [500, 900, 1500, None])
+        self.assertEqual(track.next_stop(t, 0, "hot", "then"), 500)
+        self.assertEqual(track.next_stop(t, 500, "temperature", "50"), 1500)
+        with self.assertRaises(ValueError):
+            track.next_stop(t, 0, "nothing", "")
+
     def test_repeats_and_compares(self):
         script = "500 temperature 41"
         a, b = fan(), fan()

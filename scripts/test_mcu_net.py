@@ -215,7 +215,6 @@ class Firmware(unittest.TestCase):
         self.assertEqual(errors(d), [], seed)
         start = rng.choice((0, (1 << 32) - 700))
         engine = mcu_sim.Engine(d, start)
-        # The connection of ESP-NOW is never watched, and all others start connected.
         lines, expected, now = [], [], start
         for _ in range(1200):
             now = (now + rng.choice((1, 1, 2, 5))) % (1 << 32)
@@ -226,7 +225,7 @@ class Firmware(unittest.TestCase):
                 stale = k["kind"] == "MQTT" and rng.random() < 0.3
                 lines.append(f"q {i} {code} {len(data)} {int(stale)} " + " ".join(map(str, data)))
                 engine.ports[i].arriving.append((code, data, stale))
-            if rng.random() < 0.02:
+            if rng.random() < 0.02 and link.states(k):
                 engine.ports[i].up = not engine.ports[i].up
                 lines.append(f"u {i} {int(engine.ports[i].up)}")
             if rng.random() < 0.02:

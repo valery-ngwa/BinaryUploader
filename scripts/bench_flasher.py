@@ -26,7 +26,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 # Single source of truth for the version. installer\build_installer.ps1 reads this line.
-APP_VERSION = "1.25.0"
+APP_VERSION = "1.26.0"
 APP_NAME = "Bench Flasher"
 log = logging.getLogger("bench_flasher")
 

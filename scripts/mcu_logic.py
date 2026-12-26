@@ -162,6 +162,10 @@ def check(d):
         import mcu_wiring
 
         mcu_wiring.check(d["wiring"])
+    if "templates" in d:
+        import mcu_templates
+
+        mcu_templates.check_records(d["templates"])
     mcu_tasks.check(d)
     mcu_link.check(d)
     mcu_measure.check_records(d.get("calibrations", []))
